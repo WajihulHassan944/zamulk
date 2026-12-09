@@ -97,13 +97,16 @@ export function Overseas() {
         data-reveal="fade"
         className="settle-img absolute top-0 right-0 h-full w-[330px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_22%)]"
       >
-        <Image
-          src="/img/plane-window.jpg"
-          alt="Lahore and Minar-e-Pakistan seen from an airplane window"
-          fill
-          sizes="330px"
-          className="object-cover object-[50%_45%]"
-        />
+        {/* tilted + slight side-on perspective, oversized so the cabin wall covers the corners */}
+        <div className="absolute top-[-18%] right-[-24%] bottom-[-6%] left-[6%] origin-center [transform:perspective(900px)_rotateY(-16deg)_rotate(7deg)]">
+          <Image
+            src="/img/plane-window.jpg"
+            alt="Lahore and Minar-e-Pakistan seen from an airplane window"
+            fill
+            sizes="420px"
+            className="object-cover object-[50%_40%]"
+          />
+        </div>
       </div>
     </section>
   );
