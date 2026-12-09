@@ -6,7 +6,7 @@ const nav = ["Buy", "Rent", "Projects", "Agents", "Wanted", "Broker Desk", "Over
 export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[100px] max-w-[1440px] items-center px-[44px]">
+      <div className="mx-auto flex h-[108px] max-w-[1440px] items-center px-[44px]">
         <Link href="/" aria-label="Zamulk home" className="shrink-0">
           <Image
             src="/brand/zamulk-logo.png"
@@ -14,11 +14,11 @@ export function Header() {
             width={151}
             height={138}
             priority
-            className="h-[80px] w-auto"
+            className="h-[90px] w-auto"
           />
         </Link>
 
-        <nav className="ml-[88px] flex items-center gap-[44px]" aria-label="Main">
+        <nav className="ml-[80px] flex items-center gap-[44px]" aria-label="Main">
           {nav.map((item) => (
             <Link
               key={item}

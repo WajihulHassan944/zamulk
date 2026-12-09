@@ -21,7 +21,7 @@ export function PropertyTypes() {
   return (
     <section className="mx-auto max-w-[1440px] px-[30px] pt-[60px]">
       <div className="eyebrow">Browse by property type</div>
-      <h2 className="font-display mt-[10px] text-[42px] leading-none font-extrabold text-ink">
+      <h2 className="font-display mt-[10px] text-[48px] leading-none font-extrabold text-ink">
         Find the right property for you
       </h2>
       <div className="mt-[28px] grid grid-cols-6 gap-[20px]">
@@ -31,9 +31,9 @@ export function PropertyTypes() {
             href="#"
             className="card hover-lift flex h-[176px] flex-col items-center justify-center text-center"
           >
-            <Icon className="size-[52px] text-brand-600" strokeWidth={1.6} />
-            <div className="mt-[14px] text-[22px] font-bold tracking-[-0.01em] text-ink">{label}</div>
-            <div className="mt-[6px] text-[17px] text-muted">{count}</div>
+            <Icon className="size-[58px] text-brand-600" strokeWidth={1.6} />
+            <div className="mt-[14px] text-[24px] font-bold tracking-[-0.01em] text-ink">{label}</div>
+            <div className="mt-[6px] text-[18px] text-muted">{count}</div>
           </a>
         ))}
       </div>
@@ -45,7 +45,7 @@ export function Localities() {
   return (
     <section className="mx-auto max-w-[1440px] px-[30px] pt-[54px] pb-[56px]">
       <div className="eyebrow">Explore top localities</div>
-      <h2 className="font-display mt-[10px] text-[42px] leading-none font-extrabold text-ink">
+      <h2 className="font-display mt-[10px] text-[48px] leading-none font-extrabold text-ink">
         Popular areas with real, active listings
       </h2>
       <div className="mt-[28px] grid grid-cols-4 gap-[20px]">
@@ -58,7 +58,7 @@ export function Localities() {
             <Image src={l.img} alt={l.name} fill sizes="345px" className="object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,30,40,0.88)_0%,rgba(8,30,40,0.55)_30%,rgba(8,30,40,0)_58%)]" />
             <div className="absolute inset-x-[22px] bottom-[18px] text-white">
-              <div className="text-[24px] font-bold tracking-[-0.01em] drop-shadow">{l.name}</div>
+              <div className="text-[26px] font-bold tracking-[-0.01em] drop-shadow">{l.name}</div>
               <div className="mt-[6px] flex items-center gap-2 text-[16.5px] text-white/95">
                 <Building2 className="size-[20px]" strokeWidth={1.8} />
                 {l.count}

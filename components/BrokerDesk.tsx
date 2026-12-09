@@ -212,7 +212,7 @@ export function BrokerDesk() {
       <div className="relative mx-auto flex h-[620px] max-w-[1440px] items-center px-[38px]">
         <div className="w-[630px] shrink-0">
           <div className="eyebrow text-[#4fa8f8]!">Broker Desk</div>
-          <h2 className="font-display mt-[14px] text-[56px] leading-[1.02] font-extrabold text-white">
+          <h2 className="font-display mt-[14px] text-[60px] leading-[1.02] font-extrabold text-white">
             Run your agency
             <br />
             from your phone.

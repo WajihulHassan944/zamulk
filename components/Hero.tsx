@@ -7,14 +7,14 @@ export function Hero() {
   return (
     <>
       <section className="relative h-[690px] overflow-hidden bg-[#f3f6fb]">
-        <div className="absolute inset-y-0 right-0 w-[68%]">
+        <div className="absolute inset-y-0 right-0 w-[74%]">
           <Image
             src="/img/hero.jpg"
             alt="Modern luxury villa at dusk"
             fill
             priority
             sizes="70vw"
-            className="object-cover object-[70%_60%]"
+            className="object-cover object-[62%_70%]"
           />
           {/* soft left wash so the image melts into the page */}
           <div className="absolute inset-0 bg-[linear-gradient(90deg,#f3f6fb_0%,rgba(243,246,251,0.85)_14%,rgba(243,246,251,0.35)_30%,rgba(243,246,251,0)_44%)]" />
@@ -25,7 +25,7 @@ export function Hero() {
         <MosqueLineArt className="absolute bottom-[10px] left-[-6px] w-[190px] text-[#9db7da] opacity-80" />
 
         <div className="relative mx-auto h-full max-w-[1440px] px-[75px]">
-          <h1 className="font-display pt-[104px] text-[70px] leading-[1.03] font-extrabold tracking-[-0.045em] text-ink">
+          <h1 className="hero-rise font-display pt-[104px] text-[70px] leading-[1.03] font-extrabold tracking-[-0.045em] text-ink">
             Find a home that’s
             <br />
             <span className="relative inline-block">
@@ -40,11 +40,11 @@ export function Hero() {
             </span>{" "}
             available.
           </h1>
-          <p className="mt-[26px] text-[21px] text-[#45556c]">
+          <p className="hero-rise [animation-delay:120ms] mt-[26px] text-[21px] text-[#45556c]">
             Fresh, verified listings. Real brokers. Fast responses.
           </p>
 
-          <div className="absolute top-[358px] left-[167px] w-[1162px]">
+          <div className="hero-rise [animation-delay:220ms] absolute top-[358px] left-[167px] w-[1162px]">
             <SearchPanel />
           </div>
         </div>
@@ -60,8 +60,8 @@ export function Hero() {
           ].map(({ icon: Icon, label }, i) => (
             <div key={label} className="flex items-center">
               {i > 0 && <span className="mx-[66px] h-[36px] w-px bg-[#b9cde6]" />}
-              <Icon className="size-[34px] text-brand-600" strokeWidth={1.8} />
-              <span className="ml-[22px] text-[20px] font-medium text-ink">{label}</span>
+              <Icon className="size-[40px] text-brand-600" strokeWidth={1.7} />
+              <span className="ml-[22px] text-[22px] font-medium text-ink">{label}</span>
             </div>
           ))}
         </div>

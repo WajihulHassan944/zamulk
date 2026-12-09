@@ -114,18 +114,18 @@ function ListingCard({
       </div>
 
       <div className="px-[18px] pt-[14px] pb-[18px]">
-        <div className="font-display text-[25px] font-bold tracking-[-0.02em] text-ink">{l.price}</div>
-        <div className="mt-[8px] flex items-center gap-2 text-[15px] text-[#3d4b60]">
+        <div className="font-display text-[28px] font-bold tracking-[-0.02em] text-ink">{l.price}</div>
+        <div className="mt-[8px] flex items-center gap-2 text-[16px] text-[#3d4b60]">
           <MapPin className="size-[17px] shrink-0" strokeWidth={2} />
           <span className="truncate">{l.location}</span>
         </div>
-        <div className="mt-[10px] flex items-center gap-2 text-[15px] text-[#3d4b60]">
+        <div className="mt-[10px] flex items-center gap-2 text-[16px] text-[#3d4b60]">
           <BedDouble className="size-[19px] shrink-0" strokeWidth={1.8} />
           {l.specs}
         </div>
         <div className="mt-[14px] flex items-center gap-3">
           {l.mark}
-          <span className="text-[15.5px] font-semibold text-ink">{l.agency}</span>
+          <span className="text-[16.5px] font-semibold text-ink">{l.agency}</span>
         </div>
         <div className="mt-[16px] grid grid-cols-[1.35fr_1fr] gap-[12px]">
           <button className="flex h-[46px] items-center justify-center gap-2 rounded-[10px] border border-[#bfe6cd] bg-[#e9f8ef] text-[15px] font-semibold text-ink transition hover:bg-[#dbf4e5]">
@@ -152,7 +152,7 @@ export function FreshListings() {
       <div className="flex items-end justify-between">
         <div>
           <div className="eyebrow">New &amp; verified listings</div>
-          <h2 className="font-display mt-[10px] text-[46px] leading-none font-extrabold text-ink">Fresh this week</h2>
+          <h2 className="font-display mt-[10px] text-[52px] leading-none font-extrabold text-ink">Fresh this week</h2>
         </div>
         <button className="card flex h-[56px] items-center gap-3 px-[22px] text-[17px] font-semibold text-ink transition hover:text-brand-600">
           <MapPin className="size-[24px] text-brand-600" strokeWidth={2.2} />
@@ -184,7 +184,7 @@ export function FreshListings() {
                 <Image src={l.img} alt="" fill sizes="100px" className="object-cover" />
               </div>
               <div className="ml-[14px] mr-[18px]">
-                <div className="text-[17px] font-bold text-ink">{l.price}</div>
+                <div className="text-[18px] font-bold text-ink">{l.price}</div>
                 <div className="text-[15px] text-muted">{l.short}</div>
               </div>
               <button
@@ -206,7 +206,7 @@ export function FreshListings() {
       {/* Recently viewed */}
       <div className="card mt-[22px] flex h-[110px] items-center px-[24px]">
         <Clock3 className="size-[32px] text-brand-600" strokeWidth={2} />
-        <span className="ml-[16px] w-[230px] text-[22px] font-bold text-ink">Recently viewed</span>
+        <span className="ml-[16px] w-[230px] text-[24px] font-bold text-ink">Recently viewed</span>
         <div className="grid flex-1 grid-cols-3 gap-[16px]">
           {recent.map((r) => (
             <button
@@ -217,7 +217,7 @@ export function FreshListings() {
                 <Image src={r.img} alt="" fill sizes="104px" className="object-cover" />
               </div>
               <div className="ml-[14px] flex-1">
-                <div className="text-[16px] font-semibold text-ink">{r.title}</div>
+                <div className="text-[17px] font-semibold text-ink">{r.title}</div>
                 <div className="text-[15px] text-muted">{r.sub}</div>
               </div>
               <ChevronRight className="mr-2 size-[20px] text-ink" strokeWidth={2.2} />
