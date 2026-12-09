@@ -451,3 +451,582 @@ html[data-scrolled] .site-header {
     display: flex;
   }
 }
+
+/* ───────────────────────── "Under one roof" services section ─────────────────────────
+   Closed: compact invitation (villa + roof + "Step inside").
+   Open: the roof lifts, ten tiles unfold out of the house, preview + dock rise in.
+   Timings on [data-state="open"] rules drive the opening, on [data-state="closed"] the (faster) closing. */
+.uor {
+  --ease-expand: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-close: cubic-bezier(0.4, 0, 0.2, 1);
+  height: 480px;
+  background: radial-gradient(55% 45% at 88% 0%, rgb(248 226 240 / 0.55), transparent 70%),
+    linear-gradient(180deg, #f4f8fe 0%, #eef4fc 70%, #f5f8fc 100%);
+  transition: height 0.6s var(--ease-close) 0.25s;
+}
+.uor[data-state="open"] {
+  height: 950px;
+  transition: height 0.85s var(--ease-expand);
+}
+.font-urdu {
+  font-family: var(--font-urdu), serif;
+}
+.uor-gradient-text {
+  background: linear-gradient(90deg, #1875e5, #43b3f3);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.uor-blob {
+  animation: uor-drift 22s ease-in-out infinite alternate;
+}
+.uor-blob-2 {
+  animation-duration: 28s;
+  animation-direction: alternate-reverse;
+}
+@keyframes uor-drift {
+  to {
+    translate: -60px 40px;
+    scale: 1.08;
+  }
+}
+.uor-skyline {
+  opacity: 0.85;
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+/* ── layout positions per state ── */
+.uor-copy {
+  translate: 66px 58px;
+  transition: translate 0.55s var(--ease-close) 0.22s;
+}
+.uor[data-state="open"] .uor-copy {
+  translate: 50px 120px;
+  transition: translate 0.65s var(--ease-premium) 0.12s;
+}
+.uor-stage-pos {
+  transform-origin: 0 0;
+  transform: translate(449px, -98px) scale(1.1);
+  transition: transform 0.6s var(--ease-premium) 0.2s;
+}
+.uor[data-state="open"] .uor-stage-pos {
+  transform: translate(414px, 64px) scale(1);
+  transition: transform 0.8s var(--ease-premium) 0.1s;
+}
+
+/* crossfading copy variants */
+.uor-only-open,
+.uor-only-closed {
+  transition: opacity 0.3s var(--ease-micro), visibility 0s;
+}
+.uor[data-state="closed"] .uor-only-open,
+.uor[data-state="open"] .uor-only-closed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s var(--ease-micro), visibility 0s linear 0.16s;
+}
+.uor[data-state="closed"] .uor-only-closed {
+  transition-delay: 0.45s;
+}
+.uor-bullet {
+  transition: opacity 0.55s var(--ease-premium) var(--d, 0ms), translate 0.55s var(--ease-premium) var(--d, 0ms);
+}
+.uor[data-state="closed"] .uor-bullet {
+  opacity: 0;
+  translate: 0 14px;
+}
+
+/* closed-state invitation */
+.uor-invite {
+  transition: opacity 0.3s var(--ease-micro) 0.65s, translate 0.4s var(--ease-premium) 0.65s, visibility 0s 0.65s;
+}
+.uor[data-state="open"] .uor-invite {
+  opacity: 0;
+  translate: 24px 0;
+  visibility: hidden;
+  transition: opacity 0.18s var(--ease-micro), translate 0.3s var(--ease-micro), visibility 0s 0.18s;
+}
+.uor-step {
+  cursor: pointer;
+  transition: scale 0.12s var(--ease-micro);
+}
+.uor-step:active {
+  scale: 0.97;
+}
+.uor-step:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+.uor-step-arrow {
+  box-shadow: 0 8px 18px -8px rgb(24 117 229 / 0.7);
+  transition: translate 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), rotate 0.3s var(--ease-out);
+}
+.uor-step:hover .uor-step-arrow,
+.uor[data-state="closed"] .uor-stage-pos:hover ~ .uor-invite .uor-step-arrow {
+  translate: 4px 0;
+  box-shadow: 0 12px 26px -8px rgb(24 117 229 / 0.85);
+}
+
+/* minimise */
+.uor-min {
+  transition: opacity 0.4s var(--ease-premium) 0.9s, translate 0.4s var(--ease-premium) 0.9s, background-color 0.2s;
+}
+.uor-min:hover {
+  background: #e8f2ff;
+}
+.uor[data-state="closed"] .uor-min {
+  opacity: 0;
+  translate: 0 -8px;
+  pointer-events: none;
+  transition: opacity 0.15s, translate 0.15s;
+}
+
+/* preview card + dock */
+.uor-card {
+  transition: opacity 0.65s var(--ease-premium) 0.55s, translate 0.65s var(--ease-premium) 0.55s, visibility 0s;
+}
+.uor[data-state="closed"] .uor-card {
+  opacity: 0;
+  translate: 24px 0;
+  visibility: hidden;
+  transition: opacity 0.22s var(--ease-micro), translate 0.22s var(--ease-micro), visibility 0s 0.22s;
+}
+.uor-dock {
+  transition: opacity 0.45s var(--ease-premium) 0.85s, translate 0.45s var(--ease-premium) 0.85s, visibility 0s;
+}
+.uor[data-state="closed"] .uor-dock {
+  opacity: 0;
+  translate: 0 16px;
+  visibility: hidden;
+  transition: opacity 0.18s, translate 0.18s, visibility 0s 0.18s;
+}
+
+/* ── stage ── */
+.uor-stage {
+  perspective: 1300px;
+}
+.uor[data-state="closed"] .uor-stage {
+  cursor: pointer;
+}
+.uor-3d {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+}
+.uor-layer {
+  transform: translateZ(var(--z, 0px));
+  transform-style: preserve-3d;
+}
+.uor-spot {
+  background: radial-gradient(200px 200px at var(--sx, 310px) var(--sy, 292px), rgb(24 117 229 / 0.1), transparent 70%);
+}
+.uor-halo {
+  transition: opacity 0.4s var(--ease-premium), scale 0.6s var(--ease-premium);
+}
+.uor[data-state="closed"] .uor-stage:hover .uor-halo {
+  scale: 1.06;
+}
+.uor-guides {
+  transition: opacity 0.6s ease 0.6s;
+}
+.uor[data-state="closed"] .uor-guides {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.uor-orbit {
+  animation: uor-orbit 40s linear infinite;
+}
+@keyframes uor-orbit {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+.uor-villa {
+  transition: scale 0.4s var(--ease-premium);
+}
+.uor[data-state="closed"] .uor-stage:hover .uor-villa {
+  scale: 1.015;
+}
+
+/* roof */
+.uor-roof {
+  fill: none;
+  stroke-dasharray: 1;
+}
+.uor-roof-glow {
+  opacity: 0.55;
+  animation: uor-roof-breathe 5s ease-in-out infinite;
+}
+@keyframes uor-roof-breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+.uor-roofgrp {
+  transition: translate 0.4s var(--ease-premium), filter 0.4s;
+}
+.uor[data-state="closed"] .uor-stage:hover .uor-roofgrp {
+  translate: 0 -8px;
+  filter: brightness(1.08);
+}
+.uor[data-phase="opening"] .uor-roofgrp {
+  animation: uor-lid 1.05s var(--ease-premium) 0.06s both;
+}
+@keyframes uor-lid {
+  40% {
+    translate: 0 -48px;
+    filter: brightness(1.3);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+.uor-pane {
+  fill: #2a86f0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.3s;
+}
+.uor[data-state="closed"] .uor-stage:hover .uor-pane {
+  fill: #43b3f3;
+}
+.uor-gleam {
+  fill: none;
+  stroke-dasharray: 0.16 1.3;
+  stroke-dashoffset: 0.16;
+  opacity: 0.9;
+  animation: uor-gleam 0.9s var(--ease-smooth) 0.42s both;
+}
+.uor[data-state="closed"] .uor-gleam {
+  animation: uor-gleam-idle 12s var(--ease-smooth) 2.5s infinite;
+}
+@keyframes uor-gleam {
+  to {
+    stroke-dashoffset: -1.15;
+  }
+}
+@keyframes uor-gleam-idle {
+  0% {
+    stroke-dashoffset: 0.16;
+  }
+  12%,
+  100% {
+    stroke-dashoffset: -1.15;
+  }
+}
+
+/* signal from the active tile to the roof (open only) */
+.uor-sigwrap,
+.uor-link {
+  transition: opacity 0.3s;
+}
+.uor[data-state="closed"] .uor-sigwrap,
+.uor[data-state="closed"] .uor-link,
+.uor[data-phase="opening"] .uor-sigwrap {
+  opacity: 0;
+}
+.uor-signal {
+  stroke-dasharray: 0.22 1.4;
+  stroke-dashoffset: 0.22;
+  animation: uor-signal 0.6s var(--ease-smooth) both;
+}
+.uor[data-phase="open"] .uor-sigwrap .uor-signal {
+  animation-delay: 0s;
+}
+@keyframes uor-signal {
+  to {
+    stroke-dashoffset: -1.2;
+  }
+}
+.uor-link {
+  animation: uor-orbit 30s linear infinite;
+}
+
+/* ── tiles: live inside the house when closed, unfold in opposing pairs when opened ── */
+.uor-tile {
+  background: rgb(255 255 255 / 0.96);
+  border: 1px solid rgb(15 42 82 / 0.06);
+  box-shadow: 0 1px 2px rgb(15 42 82 / 0.05), 0 12px 28px -12px rgb(15 42 82 / 0.22);
+  color: var(--color-ink);
+  transform: translateZ(0) translate(var(--mx, 0px), var(--my, 0px));
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out), background-color 0.35s var(--ease-out), color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out), scale 0.45s var(--ease-premium), translate 0.3s var(--ease-out), opacity 0.3s;
+}
+.uor[data-phase="opening"] .uor-tile {
+  transition: translate 0.52s var(--ease-premium) var(--din), scale 0.52s var(--ease-premium) var(--din),
+    opacity 0.3s ease var(--din), background-color 0.35s, color 0.35s, box-shadow 0.35s;
+}
+.uor[data-state="closed"] .uor-tile {
+  translate: var(--fx) var(--fy);
+  scale: 0.55;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 0.38s var(--ease-close) var(--dout), scale 0.38s var(--ease-close) var(--dout),
+    opacity 0.25s ease calc(var(--dout) + 0.12s);
+}
+.uor-tile .uor-tile-icon {
+  color: var(--color-brand-600);
+  transition: color 0.3s, rotate 0.4s var(--ease-out);
+}
+@media (hover: hover) {
+  .uor[data-phase="open"] .uor-tile:hover {
+    translate: 0 -4px;
+    box-shadow: 0 2px 4px rgb(15 42 82 / 0.05), 0 22px 40px -16px rgb(24 117 229 / 0.45);
+  }
+  .uor-tile:hover .uor-tile-icon {
+    rotate: -8deg;
+  }
+}
+.uor-tile.is-on {
+  background: linear-gradient(160deg, #3d9bf8 0%, #1670e2 100%);
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.4);
+  scale: 1.14;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 18px 40px -12px rgb(24 117 229 / 0.65), 0 0 0 6px rgb(80 163 251 / 0.14);
+}
+.uor-tile.is-on .uor-tile-icon {
+  color: #fff;
+}
+.uor-tile-progress {
+  background: rgb(255 255 255 / 0.3);
+  overflow: hidden;
+}
+.uor-tile-progress::after,
+.uor-dock-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+.uor-dock-progress {
+  background: rgb(24 117 229 / 0.15);
+}
+.uor-dock-progress::after {
+  background: var(--color-brand-600);
+}
+
+/* dock */
+.uor-dock-item {
+  transition: background-color 0.25s var(--ease-micro);
+  cursor: pointer;
+}
+.uor-dock-item:hover {
+  background: #f4f8fe;
+}
+.uor-dock-item.is-on {
+  background: var(--color-brand-50);
+}
+.uor-dock-item.is-on .uor-dock-label {
+  color: var(--color-brand-600);
+}
+.uor-dock-item:focus-visible,
+.uor-ctl:focus-visible,
+.uor-min:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* preview card internals */
+.uor-ctl {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.uor-ctl:hover {
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-200);
+  color: var(--color-brand-600);
+}
+.uor-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: #d5e2f2;
+  transition: width 0.4s var(--ease-premium), background-color 0.3s;
+}
+.uor-dot.is-on {
+  width: 20px;
+  background: var(--color-brand-600);
+}
+.uor-swap .uor-s {
+  animation: uor-s-in 0.6s var(--ease-premium) var(--d, 0ms) both;
+}
+@keyframes uor-s-in {
+  from {
+    opacity: 0;
+    translate: var(--dx, 16px) 6px;
+    filter: blur(5px);
+  }
+}
+.uor-photo img {
+  animation: img-settle 1.4s var(--ease-premium) both;
+}
+.uor-type {
+  animation: uor-type 0.55s steps(14, end) var(--d, 0ms) both;
+}
+@keyframes uor-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.uor-field {
+  animation: reveal-soft 0.45s var(--ease-premium) var(--d, 0ms) both;
+}
+.uor-pop {
+  animation: uor-pop 0.45s var(--ease-out) var(--d, 0ms) both;
+}
+@keyframes uor-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.08;
+  }
+}
+.uor-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: uor-draw 0.45s var(--ease-smooth) var(--d, 0ms) forwards;
+}
+@keyframes uor-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.uor-grow {
+  transform-origin: left center;
+  animation: uor-grow 0.8s var(--ease-premium) var(--d, 0ms) both;
+}
+@keyframes uor-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.uor-report {
+  rotate: -2deg;
+  transition: rotate 0.5s var(--ease-premium);
+}
+.uor-report:hover {
+  rotate: 0deg;
+}
+.uor-stamp {
+  animation: uor-stamp 0.4s var(--ease-out) var(--d, 0ms) both;
+}
+@keyframes uor-stamp {
+  from {
+    opacity: 0;
+    scale: 1.8;
+    rotate: -12deg;
+  }
+}
+.uor-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: uor-draw 1.2s var(--ease-smooth) 0.3s forwards;
+}
+.uor-area {
+  animation: reveal-fade 0.8s ease 1s both;
+}
+.uor-end {
+  animation: uor-pop 0.4s var(--ease-out) 1.4s both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.uor-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: uor-ping 2s ease-out 1.6s infinite;
+}
+@keyframes uor-ping {
+  from {
+    scale: 0.6;
+    opacity: 0.5;
+  }
+  to {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+.uor-block {
+  animation: reveal-fade 0.4s ease var(--d, 0ms) both;
+}
+.uor-pin {
+  animation: uor-pin 0.55s var(--ease-out) 0.15s both;
+}
+@keyframes uor-pin {
+  from {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+  70% {
+    translate: 0 2px;
+  }
+}
+
+/* ── scroll entrance (once): roof builds from the apex, panes light up, villa rises ── */
+.js .uor:not(.uor-in) .uor-rise,
+.js .uor:not(.uor-in) .uor-villa,
+.js .uor:not(.uor-in) .uor-pane,
+.js .uor:not(.uor-in) .uor-halo,
+.js .uor:not(.uor-in) .uor-skyline {
+  opacity: 0;
+}
+.js .uor:not(.uor-in) .uor-roof {
+  stroke-dashoffset: 1;
+}
+.uor-in .uor-rise {
+  animation: reveal-up 0.7s var(--ease-premium) var(--d, 0ms) both;
+}
+.uor-in .uor-roof {
+  animation: uor-roof-build 0.9s var(--ease-smooth) 0.2s both;
+}
+.uor-in .uor-roof-glow {
+  animation: uor-roof-build 0.9s var(--ease-smooth) 0.2s both, uor-roof-breathe 5s ease-in-out 1.2s infinite;
+}
+@keyframes uor-roof-build {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.uor-in .uor-pane {
+  animation: uor-pop 0.45s var(--ease-out) calc(1s + var(--i) * 80ms) both;
+}
+.uor-in .uor-halo {
+  animation: reveal-fade 1.2s ease both;
+}
+.uor-in .uor-villa {
+  animation: uor-villa-in 1.1s var(--ease-premium) 0.35s both;
+}
+@keyframes uor-villa-in {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+    filter: blur(8px);
+  }
+}
+.uor-in .uor-skyline {
+  animation: uor-skyline-in 1.6s var(--ease-premium) 0.6s both;
+}
+@keyframes uor-skyline-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}

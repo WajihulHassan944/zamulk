@@ -9,6 +9,7 @@ import { Overseas } from "@/components/Overseas";
 import { MarketInsights, Projects } from "@/components/ProjectsInsights";
 import { Agencies, CtaBand, Footer, SmartTools, Testimonials, WantedBar } from "@/components/BottomSections";
 import { MotionRoot } from "@/components/Motion";
+import { UnderOneRoof } from "@/components/UnderOneRoof";
 
 function MobileNotice() {
   return (
@@ -38,6 +39,7 @@ export default function Home() {
         <Header />
         <main>
           <Hero />
+          <UnderOneRoof />
           <FreshListings />
           <PropertyTypes />
           <Localities />

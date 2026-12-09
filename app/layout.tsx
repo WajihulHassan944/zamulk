@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Sans_3 } from "next/font/google";
+import { Noto_Nastaliq_Urdu, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
 // The approved design is set in Source Sans 3 throughout (headings 700–800, UI 400–600).
 const sourceSans = Source_Sans_3({
   variable: "--font-source",
   subsets: ["latin"],
+});
+
+// Urdu tagline in the "Under one roof" section.
+const urdu = Noto_Nastaliq_Urdu({
+  variable: "--font-urdu",
+  subsets: ["arabic"],
+  weight: ["500"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -23,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sourceSans.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSans.variable} ${urdu.variable} antialiased`} suppressHydrationWarning>
       <head>
         {/* Enables scroll-reveal styles only when JS runs; falls back to fully visible content if motion never boots */}
         <script
