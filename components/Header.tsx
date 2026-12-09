@@ -23,7 +23,7 @@ export function Header() {
             <Link
               key={item}
               href={`#${item.toLowerCase().replace(" ", "-")}`}
-              className="nav-link text-[15.5px] font-semibold text-ink transition-colors hover:text-brand-600"
+              className="nav-link text-[14.5px] font-semibold text-ink transition-colors hover:text-brand-600"
             >
               {item}
             </Link>
@@ -31,7 +31,7 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center">
-          <div className="flex items-center gap-3 text-[15.5px] font-semibold">
+          <div className="flex items-center gap-3 text-[14.5px] font-semibold">
             <button className="text-brand-600">EN</button>
             <span className="h-5 w-px bg-line" />
             <button className="font-medium text-ink/80" lang="ur">
@@ -39,12 +39,12 @@ export function Header() {
             </button>
           </div>
           <span className="mx-6 h-8 w-px bg-line" />
-          <Link href="#signin" className="nav-link text-[15.5px] font-semibold text-ink transition-colors hover:text-brand-600">
+          <Link href="#signin" className="nav-link text-[14.5px] font-semibold text-ink transition-colors hover:text-brand-600">
             Sign in
           </Link>
           <Link
             href="#add-property"
-            className="btn-primary ml-8 inline-flex h-[46px] items-center rounded-[11px] px-[26px] text-[15.5px] font-semibold"
+            className="btn-primary ml-8 inline-flex h-[46px] items-center rounded-[11px] px-[26px] text-[14.5px] font-semibold"
           >
             Add Property
           </Link>

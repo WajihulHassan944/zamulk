@@ -82,7 +82,7 @@ function LaptopMockup() {
           {/* main */}
           <div className="flex-1 p-[16px]">
             <div className="flex items-center justify-between">
-              <div className="text-[15.5px] font-bold text-ink">Dashboard</div>
+              <div className="text-[14.5px] font-bold text-ink">Dashboard</div>
               <div className="flex items-center gap-[6px] rounded-[6px] border border-line bg-white px-[9px] py-[4px] text-[9px] text-ink/80">
                 Last 30 days <ChevronDown className="size-[10px]" />
               </div>
@@ -221,12 +221,12 @@ export function BrokerDesk() {
         <div className="w-[630px] shrink-0">
           <div data-reveal>
           <div className="eyebrow text-[#4fa8f8]!">Broker Desk</div>
-          <h2 className="font-display mt-[14px] text-[48px] leading-[1.02] font-extrabold text-white">
+          <h2 className="font-display mt-[14px] text-[40px] leading-[1.04] font-extrabold text-white">
             Run your agency
             <br />
             from your phone.
           </h2>
-          <p className="mt-[16px] text-[18.5px] leading-[1.35] text-white/85">
+          <p className="mt-[16px] text-[16.5px] leading-[1.35] text-white/85">
             Manage leads, listings, commissions, and teams
             <br />— built for Pakistani real estate agencies.
           </p>
@@ -247,10 +247,10 @@ export function BrokerDesk() {
                     Most popular
                   </span>
                 )}
-                <div className="text-[16.5px] font-semibold text-ink">{p.name}</div>
-                <div className="mt-[2px] text-[19.5px] font-bold tracking-[-0.01em] text-ink">
+                <div className="text-[15px] font-semibold text-ink">{p.name}</div>
+                <div className="mt-[2px] text-[17px] font-bold tracking-[-0.01em] text-ink">
                   {p.price}
-                  <span className="text-[14.5px] font-medium">/mo</span>
+                  <span className="text-[14px] font-medium">/mo</span>
                 </div>
                 <ul className="mt-[10px] space-y-[5px]">
                   {p.features.map((f) => (
@@ -268,7 +268,7 @@ export function BrokerDesk() {
             href="#demo"
             data-reveal="soft"
             style={delay(420)}
-            className="btn-primary mt-[28px] inline-flex h-[58px] items-center gap-3 rounded-[14px] px-[28px] text-[17.5px] font-semibold"
+            className="btn-primary mt-[28px] inline-flex h-[58px] items-center gap-3 rounded-[14px] px-[28px] text-[16px] font-semibold"
           >
             Book a free demo <ArrowRight className="size-[22px]" strokeWidth={2.4} />
           </a>

@@ -18,10 +18,10 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <div className="mb-[8px] text-[14.5px] font-semibold text-ink">{label}</div>
+      <div className="mb-[8px] text-[14px] font-semibold text-ink">{label}</div>
       <button
         type="button"
-        className="flex h-[52px] w-full items-center gap-3 rounded-[11px] border border-[#dbe3ee] bg-white px-4 text-left text-[14.5px] font-medium text-ink shadow-[0_1px_2px_rgb(15_42_82/0.05)] transition duration-200 hover:border-brand-400 focus-visible:border-brand-400 focus-visible:ring-4 focus-visible:ring-brand-400/20 focus-visible:outline-none"
+        className="flex h-[52px] w-full items-center gap-3 rounded-[11px] border border-[#dbe3ee] bg-white px-4 text-left text-[14px] font-medium text-ink shadow-[0_1px_2px_rgb(15_42_82/0.05)] transition duration-200 hover:border-brand-400 focus-visible:border-brand-400 focus-visible:ring-4 focus-visible:ring-brand-400/20 focus-visible:outline-none"
       >
         <span className="text-ink/80">{icon}</span>
         <span className="flex-1 truncate">{value}</span>
@@ -48,7 +48,7 @@ export function SearchPanel() {
             role="tab"
             aria-selected={active === t}
             onClick={() => setActive(t)}
-            className={`relative h-[42px] w-[124px] rounded-[10px] text-[16.5px] font-semibold transition-colors duration-200 ${
+            className={`relative h-[42px] w-[124px] rounded-[10px] text-[15px] font-semibold transition-colors duration-200 ${
               active === t ? "text-white" : "text-ink hover:text-brand-600"
             }`}
           >
@@ -84,7 +84,7 @@ export function SearchPanel() {
         />
         <button
           type="button"
-          className="btn-primary flex h-[52px] w-[150px] items-center justify-center gap-2 rounded-[11px] text-[16.5px] font-semibold"
+          className="btn-primary flex h-[52px] w-[150px] items-center justify-center gap-2 rounded-[11px] text-[15px] font-semibold"
         >
           <Search className="size-[20px]" strokeWidth={2.4} />
           Search

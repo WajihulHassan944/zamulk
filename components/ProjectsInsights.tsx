@@ -48,7 +48,7 @@ const projects = [
     price: "PKR 2.10 Crore",
     dev: (
       <div className="text-center leading-none text-ink">
-        <div className="font-display text-[19.5px] font-extrabold tracking-[-0.02em]">DHA</div>
+        <div className="font-display text-[17px] font-extrabold tracking-[-0.02em]">DHA</div>
         <div className="mt-[3px] text-[11px] font-semibold tracking-[0.04em]">DEVELOPERS</div>
       </div>
     ),
@@ -65,8 +65,8 @@ export function Projects() {
   return (
     <section id="projects" className="mx-auto max-w-[1440px] px-[30px] pt-[30px]">
       <div data-reveal className="flex items-end justify-between">
-        <h2 className="font-display text-[30.5px] leading-none font-extrabold text-ink">New projects by developers</h2>
-        <a href="#" className="flex items-center gap-2 text-[15.5px] font-semibold text-brand-600 hover:underline">
+        <h2 className="font-display text-[26px] leading-none font-extrabold text-ink">New projects by developers</h2>
+        <a href="#" className="flex items-center gap-2 text-[14.5px] font-semibold text-brand-600 hover:underline">
           View all projects <ArrowRight className="size-[19px]" strokeWidth={2.4} />
         </a>
       </div>
@@ -82,8 +82,8 @@ export function Projects() {
             <div className="px-[16px] pt-[12px] pb-[14px]">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="text-[17.5px] font-bold text-ink">{p.name}</div>
-                  <div className="mt-[4px] flex items-center gap-[6px] text-[14.5px] text-muted">
+                  <div className="text-[16px] font-bold text-ink">{p.name}</div>
+                  <div className="mt-[4px] flex items-center gap-[6px] text-[14px] text-muted">
                     <MapPin className="size-[16px]" /> {p.location}
                   </div>
                 </div>
@@ -91,7 +91,7 @@ export function Projects() {
               </div>
               <div className="mt-[12px] flex items-center justify-between border-t border-line pt-[12px]">
                 <div className="text-[14px] whitespace-nowrap text-muted">
-                  Starting <span className="ml-1 text-[16.5px] font-bold text-brand-600">{p.price}</span>
+                  Starting <span className="ml-1 text-[15px] font-bold text-brand-600">{p.price}</span>
                 </div>
                 <div className="flex items-center gap-[7px] text-[13.5px] whitespace-nowrap text-ink/80">
                   <CalendarDays className="size-[16px]" /> 3-year installment plan
@@ -108,10 +108,10 @@ export function Projects() {
 export function MarketInsights() {
   return (
     <section className="mx-auto max-w-[1440px] px-[30px] pt-[34px]">
-      <h2 data-reveal className="font-display text-[30.5px] leading-none font-extrabold text-ink">Market insights</h2>
+      <h2 data-reveal className="font-display text-[26px] leading-none font-extrabold text-ink">Market insights</h2>
       <div className="mt-[16px] grid grid-cols-[640px_1fr] gap-[30px]">
         <div data-reveal style={delay(80)}>
-          <div className="text-[15.5px] text-ink/85">
+          <div className="text-[14.5px] text-ink/85">
             <span className="font-bold text-ink">Bahria Town Phase 8</span>
             <span className="mx-2">·</span>10 Marla plot avg. price<span className="mx-2">·</span>last 12 months
           </div>
@@ -121,8 +121,8 @@ export function MarketInsights() {
         </div>
         <div>
           <div data-reveal style={delay(120)} className="flex items-center justify-between">
-            <div className="text-[19.5px] font-bold text-ink">Area guides &amp; market updates</div>
-            <a href="#" className="flex items-center gap-2 text-[14.5px] font-semibold text-brand-600 hover:underline">
+            <div className="text-[17px] font-bold text-ink">Area guides &amp; market updates</div>
+            <a href="#" className="flex items-center gap-2 text-[14px] font-semibold text-brand-600 hover:underline">
               View all articles <ArrowRight className="size-[18px]" strokeWidth={2.4} />
             </a>
           </div>
@@ -133,7 +133,7 @@ export function MarketInsights() {
                   <Image src={a.img} alt="" fill sizes="230px" className="object-cover" />
                 </div>
                 <div className="px-[16px] pt-[12px] pb-[16px]">
-                  <div className="text-[15.5px] leading-[1.25] font-bold text-ink">{a.title}</div>
+                  <div className="text-[14.5px] leading-[1.25] font-bold text-ink">{a.title}</div>
                   <div className="mt-[10px] text-[13.5px] text-muted">
                     {a.meta} <span className="mx-1">·</span> {a.read}
                   </div>

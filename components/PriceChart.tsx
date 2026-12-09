@@ -29,7 +29,7 @@ export function PriceChart() {
       <div className="flex items-start gap-[12px]">
         <TrendingUp className="child-up mt-[2px] size-[28px] text-[#169c46]" strokeWidth={2.4} style={delay(200)} />
         <div className="child-up" style={delay(260)}>
-          <div className="text-[24px] leading-none font-extrabold text-[#169c46]">+12.2%</div>
+          <div className="text-[22px] leading-none font-extrabold text-[#169c46]">+12.2%</div>
           <div className="mt-[4px] text-[13.5px] text-muted">vs. previous 12 months</div>
         </div>
       </div>

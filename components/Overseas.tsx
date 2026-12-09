@@ -24,12 +24,12 @@ export function Overseas() {
           <span className="eyebrow">For overseas Pakistanis</span>
           <span className="h-[2px] w-[42px] bg-brand-600" />
         </div>
-        <h2 className="font-display mt-[14px] text-[41.5px] leading-[1.0] font-extrabold text-ink">
+        <h2 className="font-display mt-[14px] text-[36px] leading-[1.02] font-extrabold text-ink">
           Your property, checked
           <br />
           by people you trust.
         </h2>
-        <p className="mt-[16px] text-[16.5px] leading-[1.3] text-[#4b5a70]">
+        <p className="mt-[16px] text-[15px] leading-[1.3] text-[#4b5a70]">
           Invest with confidence from anywhere in the world. We
           <br />
           visit, inspect and send you a dated photo report.
@@ -40,13 +40,13 @@ export function Overseas() {
           {steps.map(({ icon: Icon, title, text }, i) => (
             <div key={title} className="flex items-start">
               {i > 0 && (
-                <ChevronRight className="child-right mx-[12px] mt-[52px] size-[22px] text-ink/70" strokeWidth={2} style={delay(180 + i * 120)} />
+                <ChevronRight className="child-right mx-[12px] mt-[44px] size-[20px] text-ink/70" strokeWidth={2} style={delay(180 + i * 120)} />
               )}
               <div className="child-up w-[178px]" style={delay(120 + i * 120)}>
-                <div className="grid size-[68px] place-items-center rounded-[16px] bg-[#dcebfd]">
-                  <Icon className="size-[30px] text-brand-600" strokeWidth={1.9} />
+                <div className="grid size-[56px] place-items-center rounded-[14px] bg-[#dcebfd]">
+                  <Icon className="size-[25px] text-brand-600" strokeWidth={1.9} />
                 </div>
-                <div className="mt-[12px] text-[16.5px] leading-[1.05] font-bold whitespace-pre-line text-ink">{title}</div>
+                <div className="mt-[12px] text-[15px] leading-[1.05] font-bold whitespace-pre-line text-ink">{title}</div>
                 <div className="mt-[6px] text-[14px] leading-[1.3] whitespace-nowrap text-muted">
                   {text[0]}
                   <br />
@@ -61,7 +61,7 @@ export function Overseas() {
         <div data-reveal="report" style={delay(150)} className="absolute top-[44px] left-[735px] w-[458px] -rotate-[4deg] rounded-[22px] border border-white bg-white/95 p-[18px] shadow-[0_30px_60px_-24px_rgba(15,42,82,0.35)]">
           <div className="flex items-center gap-3 pl-[10px]">
             <ShieldCheck className="size-[40px] fill-brand-400 text-white" strokeWidth={1.6} />
-            <span className="text-[16.5px] font-bold text-ink">Property Inspection Report</span>
+            <span className="text-[15px] font-bold text-ink">Property Inspection Report</span>
           </div>
           <div className="mt-[14px] grid grid-cols-[1.75fr_1fr] gap-[8px]">
             <div className="relative h-[190px] overflow-hidden rounded-[10px]">
