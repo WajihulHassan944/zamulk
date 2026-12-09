@@ -5,21 +5,21 @@ import { SearchPanel } from "./SearchPanel";
 export function Hero() {
   return (
     <>
-      <section className="relative h-[620px] overflow-hidden bg-[#f3f6fb]">
-        <div className="absolute inset-y-0 right-0 w-[74%] overflow-hidden">
+      <section className="relative h-[640px] overflow-hidden bg-[#f3f6fb]">
+        {/* full villa photo: roof to driveway visible, like the design */}
+        <div className="absolute top-[-30px] bottom-0 right-0 w-[67%] overflow-hidden">
           <Image
-            src="/img/hero.jpg"
-            alt="Modern luxury villa at dusk"
+            src="/img/hero-villa.jpg"
+            alt="Modern luxury villa at golden hour"
             fill
             priority
-            sizes="70vw"
-            className="hero-settle object-cover object-[62%_70%]"
+            sizes="67vw"
+            className="hero-settle object-cover object-[60%_0%]"
           />
-          {/* soft left wash so the image melts into the page */}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#f3f6fb_0%,rgba(243,246,251,0.85)_14%,rgba(243,246,251,0.35)_30%,rgba(243,246,251,0)_44%)]" />
-          <div className="absolute inset-x-0 top-0 h-[120px] bg-[linear-gradient(180deg,rgba(243,246,251,0.6),rgba(243,246,251,0))]" />
+          {/* soft left wash so the photo melts into the page */}
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#f3f6fb_0%,rgba(243,246,251,0.7)_10%,rgba(243,246,251,0)_30%)]" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-[180px] bg-[linear-gradient(0deg,rgba(236,243,252,0.85),rgba(236,243,252,0))]" />
+        <div className="absolute inset-x-0 bottom-0 h-[150px] bg-[linear-gradient(0deg,rgba(236,243,252,0.9),rgba(236,243,252,0))]" />
         <Image
           src="/img/mosque-lineart.png"
           alt=""
@@ -63,7 +63,7 @@ export function Hero() {
             Fresh, verified listings. Real brokers. Fast responses.
           </p>
 
-          <div className="hero-rise [animation-delay:520ms] absolute top-[298px] left-[167px] w-[1140px]">
+          <div className="hero-rise [animation-delay:520ms] absolute top-[322px] left-[167px] w-[1140px]">
             <SearchPanel />
           </div>
         </div>
