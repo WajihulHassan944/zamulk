@@ -8,6 +8,7 @@ import { BrokerDesk } from "@/components/BrokerDesk";
 import { Overseas } from "@/components/Overseas";
 import { MarketInsights, Projects } from "@/components/ProjectsInsights";
 import { Agencies, CtaBand, Footer, SmartTools, Testimonials, WantedBar } from "@/components/BottomSections";
+import { MotionRoot } from "@/components/Motion";
 
 function MobileNotice() {
   return (
@@ -33,6 +34,7 @@ export default function Home() {
     <>
       <MobileNotice />
       <div className="desktop-site">
+        <MotionRoot />
         <Header />
         <main>
           <Hero />

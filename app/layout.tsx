@@ -27,7 +27,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Enables scroll-reveal styles only when JS runs; falls back to fully visible content if motion never boots */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');setTimeout(function(){if(!document.documentElement.hasAttribute('data-motion'))document.documentElement.classList.remove('js')},6000)",
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

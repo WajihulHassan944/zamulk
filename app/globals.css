@@ -57,29 +57,14 @@ body {
   background: linear-gradient(180deg, #2b86f2 0%, #1670e2 100%);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 8px 18px -8px rgb(24 117 229 / 0.7);
   color: #fff;
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition: filter 0.2s var(--ease-micro), scale 0.12s var(--ease-micro), box-shadow 0.2s var(--ease-micro);
 }
 .btn-primary:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.07);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 12px 24px -10px rgb(24 117 229 / 0.8);
 }
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.hero-rise {
-  animation: hero-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise {
-    animation: none;
-  }
+.btn-primary:active {
+  scale: 0.98;
 }
 
 .card {
@@ -89,19 +74,367 @@ body {
   box-shadow: var(--shadow-card);
 }
 
-.hover-lift {
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-float);
+/* ───────────────────────── Motion system ("Quiet Confidence") ───────────────────────── */
+:root {
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-micro: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.img-zoom img {
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+/* Hover: lift + tint (uses `translate` so it never fights reveal transforms) */
+.hover-lift {
+  transition: translate 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.2s var(--ease-micro);
 }
-.img-zoom:hover img {
-  transform: scale(1.045);
+@media (hover: hover) {
+  .hover-lift:hover {
+    translate: 0 -4px;
+    box-shadow: var(--shadow-float);
+    border-color: rgb(24 117 229 / 0.2);
+  }
+  .img-zoom:hover img {
+    transform: scale(1.045);
+  }
+  a:hover .lucide-arrow-right,
+  button:hover .lucide-arrow-right {
+    translate: 4px 0;
+  }
+}
+.img-zoom img {
+  transition: transform 0.6s var(--ease-premium);
+}
+.lucide-arrow-right {
+  transition: translate 0.2s var(--ease-micro);
+}
+
+/* Header */
+.site-header {
+  transition: background-color 0.3s var(--ease-micro), box-shadow 0.3s var(--ease-micro);
+}
+html[data-scrolled] .site-header {
+  background-color: rgb(255 255 255 / 0.97);
+  box-shadow: 0 10px 30px -14px rgb(15 42 82 / 0.22);
+}
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-brand-600);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s var(--ease-micro);
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+.hdr-in {
+  animation: hdr-in 0.5s var(--ease-premium) both;
+}
+@keyframes hdr-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Hero entrance (on load) */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.9s var(--ease-premium) both;
+}
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.mask-line > span {
+  display: inline-block;
+  animation: mask-up 1s var(--ease-premium) both;
+}
+@keyframes mask-up {
+  from {
+    transform: translateY(104%);
+  }
+}
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.9s var(--ease-smooth) 0.85s forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.hero-settle {
+  animation: hero-settle 1.8s var(--ease-premium) both;
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.035);
+    opacity: 0.55;
+  }
+}
+
+/* Scroll reveals: hidden only when JS is running (html.js), revealed once by MotionRoot */
+.js [data-reveal]:not(.is-in) {
+  opacity: 0;
+}
+.js [data-reveal].is-in {
+  animation: reveal-up 0.65s var(--ease-premium) var(--d, 0ms) both;
+}
+.js [data-reveal="soft"].is-in {
+  animation-name: reveal-soft;
+}
+.js [data-reveal="fade"].is-in {
+  animation: reveal-fade 0.9s var(--ease-premium) var(--d, 0ms) both;
+}
+.js [data-reveal="device"].is-in {
+  animation: reveal-device 1s var(--ease-premium) var(--d, 0ms) both;
+}
+.js [data-reveal="phone"].is-in {
+  animation: reveal-phone 0.8s var(--ease-premium) var(--d, 0ms) both;
+}
+.js [data-reveal="report"].is-in {
+  animation: reveal-report 1.05s var(--ease-premium) var(--d, 0ms) both;
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+@keyframes reveal-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reveal-device {
+  from {
+    opacity: 0;
+    transform: perspective(1600px) translate3d(0, 32px, 0) rotateX(6deg) scale(0.97);
+  }
+}
+@keyframes reveal-phone {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 12px, 0);
+  }
+}
+@keyframes reveal-report {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) rotate(-2deg);
+  }
+}
+
+/* Children that animate once their revealed parent is in view */
+.js .child-up {
+  opacity: 0;
+  translate: 0 12px;
+}
+.js .child-right {
+  opacity: 0;
+  translate: -8px 0;
+}
+.js .child-scale {
+  opacity: 0;
+  scale: 0.96;
+}
+.js .is-in .child-up,
+.js .is-in .child-right,
+.js .is-in .child-scale {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition: opacity 0.55s var(--ease-premium) var(--d, 0ms), translate 0.55s var(--ease-premium) var(--d, 0ms),
+    scale 0.55s var(--ease-premium) var(--d, 0ms);
+}
+.js .is-in .settle-img img {
+  animation: img-settle 1.3s var(--ease-premium) both;
+}
+@keyframes img-settle {
+  from {
+    scale: 1.06;
+  }
+}
+.js .grow-x {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.js .is-in .grow-x {
+  transform: none;
+  transition: transform 0.8s var(--ease-premium) var(--d, 0ms);
+}
+.js .draw-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+.js .is-in .draw-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s var(--ease-smooth) var(--d, 0ms);
+}
+
+/* Market chart: line draws left→right, area fades, points land as the line reaches them */
+.js .chart-line {
+  clip-path: inset(-44px 100% -12px -12px);
+}
+.js .is-in .chart-line {
+  clip-path: inset(-44px -12px -12px -12px);
+  transition: clip-path 1.2s linear 0.25s;
+}
+.js .chart-area {
+  opacity: 0;
+}
+.js .is-in .chart-area {
+  opacity: 1;
+  transition: opacity 0.8s ease 0.85s;
+}
+.js .chart-dot {
+  scale: 0;
+}
+.js .is-in .chart-dot {
+  scale: 1;
+  transition: scale 0.35s var(--ease-out) var(--d, 0ms);
+}
+.js .chart-tag {
+  opacity: 0;
+  translate: 0 6px;
+}
+.js .is-in .chart-tag {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.25s ease 1.5s, translate 0.25s ease 1.5s;
+}
+
+/* Micro-interactions */
+.heart-pop {
+  animation: heart-pop 0.24s var(--ease-out);
+}
+@keyframes heart-pop {
+  50% {
+    scale: 1.18;
+  }
+}
+.pop-in {
+  animation: pop-in 0.3s var(--ease-smooth) both;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.pop-out {
+  opacity: 0;
+  scale: 0.96;
+  transition: opacity 0.22s var(--ease-smooth), scale 0.22s var(--ease-smooth);
+}
+.digit-in {
+  display: inline-block;
+  animation: digit-in 0.25s var(--ease-smooth) both;
+}
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.fx-swap,
+.fx-lift,
+.fx-tilt,
+.fx-grow {
+  transition: translate 0.3s var(--ease-micro), scale 0.3s var(--ease-micro), rotate 0.3s var(--ease-micro);
+}
+@media (hover: hover) {
+  .group:hover .fx-swap {
+    animation: fx-swap 0.5s var(--ease-micro);
+  }
+  .group:hover .fx-lift {
+    translate: 0 -3px;
+  }
+  .group:hover .fx-tilt {
+    animation: fx-tilt 0.45s var(--ease-micro);
+  }
+  .group:hover .fx-grow {
+    scale: 1.1;
+  }
+}
+@keyframes fx-swap {
+  35% {
+    translate: 3px 0;
+  }
+  70% {
+    translate: -3px 0;
+  }
+}
+@keyframes fx-tilt {
+  50% {
+    rotate: 5deg;
+  }
+}
+
+/* One light sweep across the CTA band when it appears */
+.js .cta-sweep {
+  transform: translateX(-110%);
+}
+.js .is-in .cta-sweep {
+  animation: cta-sweep 1.4s var(--ease-smooth) 0.35s both;
+}
+@keyframes cta-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* Broker Desk ambient glow: very slow breathing */
+.glow-breathe {
+  animation: glow-breathe 16s ease-in-out infinite;
+}
+@keyframes glow-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .hover-lift:hover {
+    translate: none;
+  }
+  .img-zoom:hover img {
+    transform: none;
+  }
 }
 
 /* Desktop-only build: phones see a "coming soon" screen */

@@ -15,6 +15,8 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { CountUp } from "./Motion";
+import { delay } from "./motion-utils";
 
 const plans = [
   {
@@ -80,7 +82,7 @@ function LaptopMockup() {
           {/* main */}
           <div className="flex-1 p-[16px]">
             <div className="flex items-center justify-between">
-              <div className="text-[17px] font-bold text-ink">Dashboard</div>
+              <div className="text-[15.5px] font-bold text-ink">Dashboard</div>
               <div className="flex items-center gap-[6px] rounded-[6px] border border-line bg-white px-[9px] py-[4px] text-[9px] text-ink/80">
                 Last 30 days <ChevronDown className="size-[10px]" />
               </div>
@@ -89,11 +91,11 @@ function LaptopMockup() {
               <div className="rounded-[9px] bg-white p-[11px] shadow-soft">
                 <div className="text-[10.5px] font-semibold text-ink">Property Register by Sector</div>
                 <div className="mt-[10px] space-y-[8px]">
-                  {sectors.map((s) => (
+                  {sectors.map((s, i) => (
                     <div key={s.name} className="flex items-center gap-[8px] text-[8.5px] text-ink/80">
                       <span className="w-[54px]">{s.name}</span>
                       <span className="h-[7px] flex-1 rounded-full bg-[#edf2f8]">
-                        <span className="block h-full rounded-full bg-brand-600" style={{ width: `${s.w}%` }} />
+                        <span className="grow-x block h-full rounded-full bg-brand-600" style={{ width: `${s.w}%`, ...delay(700 + i * 90) }} />
                       </span>
                       <span className="w-[18px] text-right">{s.v}</span>
                     </div>
@@ -114,7 +116,9 @@ function LaptopMockup() {
                       className={`rounded-[6px] px-[4px] py-[6px] text-center ${i === 3 ? "bg-[#e7f6ec]" : "bg-[#eef4fc]"}`}
                     >
                       <div className="text-[7.5px] text-muted">{k}</div>
-                      <div className="mt-[3px] text-[13px] font-bold text-ink">{v}</div>
+                      <div className="mt-[3px] text-[12.5px] font-bold text-ink">
+                        <CountUp to={Number(v)} duration={1200} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -130,7 +134,9 @@ function LaptopMockup() {
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-[7px] border border-line px-[9px] py-[8px]">
                     <div className="text-[8px] text-muted">{k}</div>
-                    <div className="mt-[3px] text-[11px] font-bold text-ink">{v}</div>
+                    <div className="mt-[3px] text-[11px] font-bold text-ink">
+                      <CountUp to={Number(v.replace(/\D/g, ""))} prefix="PKR " duration={1400} />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -166,7 +172,7 @@ function PhoneMockup() {
         <div className="flex items-center gap-[8px] bg-[#0f2a52] px-[14px] pt-[10px] pb-[14px]">
           <Image src="/brand/zamulk-logo-white.png" alt="" width={151} height={138} className="h-[30px] w-auto" />
           <div className="leading-tight text-white">
-            <div className="text-[13px] font-bold">ZAMULK</div>
+            <div className="text-[12.5px] font-bold">ZAMULK</div>
             <div className="text-[9px] text-white/75">Broker Desk</div>
           </div>
         </div>
@@ -180,7 +186,9 @@ function PhoneMockup() {
               <I className="size-[18px] text-brand-600" strokeWidth={2} />
               <div>
                 <div className="text-[9px] text-muted">{k}</div>
-                <div className="text-[12px] font-bold text-ink">{v}</div>
+                <div className="text-[12px] font-bold text-ink">
+                  <CountUp to={Number(v.replace(/\D/g, ""))} prefix={v.startsWith("PKR") ? "PKR " : ""} duration={1300} />
+                </div>
               </div>
             </div>
           ))}
@@ -207,42 +215,46 @@ export function BrokerDesk() {
       {/* light streaks */}
       <div className="pointer-events-none absolute -top-[120px] right-[120px] h-[520px] w-[2px] rotate-[38deg] bg-gradient-to-b from-transparent via-[#4fb0f6] to-transparent opacity-70 blur-[1px]" />
       <div className="pointer-events-none absolute right-[-60px] bottom-[-80px] h-[300px] w-[900px] rounded-[50%] border-t-2 border-[#3c9cf5]/60 blur-[1px]" />
-      <div className="pointer-events-none absolute right-[200px] bottom-[-200px] h-[400px] w-[700px] rounded-full bg-[#1d6fe0]/30 blur-[90px]" />
+      <div className="glow-breathe pointer-events-none absolute right-[200px] bottom-[-200px] h-[400px] w-[700px] rounded-full bg-[#1d6fe0]/30 blur-[90px]" />
 
       <div className="relative mx-auto flex h-[620px] max-w-[1440px] items-center px-[38px]">
         <div className="w-[630px] shrink-0">
+          <div data-reveal>
           <div className="eyebrow text-[#4fa8f8]!">Broker Desk</div>
-          <h2 className="font-display mt-[14px] text-[60px] leading-[1.02] font-extrabold text-white">
+          <h2 className="font-display mt-[14px] text-[48px] leading-[1.02] font-extrabold text-white">
             Run your agency
             <br />
             from your phone.
           </h2>
-          <p className="mt-[16px] text-[21px] leading-[1.35] text-white/85">
+          <p className="mt-[16px] text-[18.5px] leading-[1.35] text-white/85">
             Manage leads, listings, commissions, and teams
             <br />— built for Pakistani real estate agencies.
           </p>
+          </div>
 
           <div className="mt-[30px] grid grid-cols-3 gap-[12px]">
-            {plans.map((p) => (
+            {plans.map((p, i) => (
               <div
                 key={p.name}
+                data-reveal="soft"
+                style={delay(200 + i * 70)}
                 className={`relative rounded-[14px] bg-white px-[15px] pt-[18px] pb-[18px] ${
                   p.popular ? "ring-[3px] ring-[#7cc0ff] shadow-[0_0_30px_rgba(80,163,251,0.55)]" : ""
                 }`}
               >
                 {p.popular && (
-                  <span className="absolute -top-[16px] left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-[16px] py-[5px] text-[14px] font-semibold whitespace-nowrap text-white">
+                  <span className="absolute -top-[16px] left-1/2 -translate-x-1/2 rounded-full bg-brand-600 px-[16px] py-[5px] text-[13.5px] font-semibold whitespace-nowrap text-white">
                     Most popular
                   </span>
                 )}
-                <div className="text-[19px] font-semibold text-ink">{p.name}</div>
-                <div className="mt-[2px] text-[22px] font-bold tracking-[-0.01em] text-ink">
+                <div className="text-[16.5px] font-semibold text-ink">{p.name}</div>
+                <div className="mt-[2px] text-[19.5px] font-bold tracking-[-0.01em] text-ink">
                   {p.price}
-                  <span className="text-[16px] font-medium">/mo</span>
+                  <span className="text-[14.5px] font-medium">/mo</span>
                 </div>
                 <ul className="mt-[10px] space-y-[5px]">
                   {p.features.map((f) => (
-                    <li key={f} className="flex items-center gap-[7px] text-[13.5px] whitespace-nowrap text-[#2d3a4f]">
+                    <li key={f} className="flex items-center gap-[7px] text-[13px] whitespace-nowrap text-[#2d3a4f]">
                       <Check className="size-[16px] shrink-0 text-brand-600" strokeWidth={3} />
                       {f}
                     </li>
@@ -254,15 +266,17 @@ export function BrokerDesk() {
 
           <a
             href="#demo"
-            className="btn-primary mt-[28px] inline-flex h-[58px] items-center gap-3 rounded-[14px] px-[28px] text-[20px] font-semibold"
+            data-reveal="soft"
+            style={delay(420)}
+            className="btn-primary mt-[28px] inline-flex h-[58px] items-center gap-3 rounded-[14px] px-[28px] text-[17.5px] font-semibold"
           >
             Book a free demo <ArrowRight className="size-[22px]" strokeWidth={2.4} />
           </a>
         </div>
 
-        <div className="relative ml-[24px] mt-[10px]">
+        <div data-reveal="device" style={delay(200)} className="relative ml-[24px] mt-[10px]">
           <LaptopMockup />
-          <div className="absolute right-[-112px] bottom-[-14px]">
+          <div data-reveal="phone" style={delay(450)} className="absolute right-[-112px] bottom-[-14px]">
             <PhoneMockup />
           </div>
         </div>
