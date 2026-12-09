@@ -95,10 +95,10 @@ export function Overseas() {
       {/* airplane window (generated photo asset) */}
       <div
         data-reveal="fade"
-        className="settle-img absolute top-0 right-0 h-full w-[330px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_22%)]"
+        className="settle-img absolute top-0 right-0 h-full w-[330px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_26%),linear-gradient(to_top,transparent,black_12%)] [mask-composite:intersect]"
       >
         {/* tilted + slight side-on perspective, oversized so the cabin wall covers the corners */}
-        <div className="absolute top-[-18%] right-[-24%] bottom-[-6%] left-[6%] origin-center [transform:perspective(900px)_rotateY(-16deg)_rotate(7deg)]">
+        <div className="absolute top-[-26%] right-[-25%] bottom-[3%] left-[16%] origin-top-left [transform:perspective(900px)_rotateY(-16deg)_rotate(7deg)]">
           <Image
             src="/img/plane-window.jpg"
             alt="Lahore and Minar-e-Pakistan seen from an airplane window"
