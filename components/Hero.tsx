@@ -29,7 +29,7 @@ export function Hero() {
         />
 
         <div className="relative mx-auto h-full max-w-[1440px] px-[75px]">
-          <h1 className="font-display pt-[92px] text-[52px] leading-[1.04] font-extrabold tracking-[-0.045em] text-ink">
+          <h1 className="font-display pt-[92px] text-[52px] leading-[1.04] font-extrabold tracking-[-0.02em] text-ink">
             <span className="mask-line">
               <span>Find a home that’s</span>
             </span>
@@ -38,11 +38,21 @@ export function Hero() {
             <span className="relative inline-block">
               actually
               <svg
-                viewBox="0 0 220 18"
-                className="absolute -bottom-[12px] left-[5px] w-[164px] text-brand-600"
+                viewBox="0 0 200 22"
+                className="draw-brush pointer-events-none absolute -bottom-[11px] left-[-3px] w-[150px]"
                 aria-hidden="true"
               >
-                <path className="draw-path" pathLength={1} d="M3 13C52 4 128 2 216 6" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                <defs>
+                  <linearGradient id="brush" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0%" stopColor="#1b6fe2" />
+                    <stop offset="100%" stopColor="#3d9bf8" />
+                  </linearGradient>
+                </defs>
+                {/* tapered marker stroke: round and heavy on the left, fine point on the right */}
+                <path
+                  fill="url(#brush)"
+                  d="M7 12.6C60 5.4 128 2.6 196.6 4.4c1.6.1 1.7 1.6.1 1.8C130 9.2 66 12.6 9.4 19.6c-4 .5-6.6-1.6-6.3-3.8.2-1.8 1.6-3 3.9-3.2Z"
+                />
               </svg>
             </span>{" "}
             available.

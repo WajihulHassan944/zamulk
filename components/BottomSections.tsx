@@ -18,22 +18,17 @@ import {
   GooglePlayIcon,
   InstagramIcon,
   LinkedInIcon,
-  MarkApex,
-  MarkBahria,
-  MarkCapital,
-  MarkPermium,
-  MarkZenith,
   WhatsAppIcon,
   YouTubeIcon,
 } from "./icons";
 import { delay } from "./motion-utils";
 
 const agencies = [
-  { name: "Premium Estate", rating: "4.9", reviews: "312", mark: <MarkPermium className="size-[38px]" />, bg: "bg-[#eef1f6]" },
-  { name: "Apex Properties", rating: "4.8", reviews: "268", mark: <MarkApex className="size-[38px]" />, bg: "bg-[#eef1f6]" },
-  { name: "Zenith Links", rating: "4.8", reviews: "190", mark: <MarkZenith className="size-[64px]" />, bg: "bg-transparent" },
-  { name: "Bahria Associates", rating: "4.7", reviews: "176", mark: <MarkBahria className="size-[42px]" />, bg: "bg-[#eef1f6]" },
-  { name: "Capital Realtors", rating: "4.9", reviews: "301", mark: <MarkCapital className="size-[40px]" />, bg: "bg-[#eef1f6]" },
+  { name: "Premium Estate", rating: "4.9", reviews: "312", logo: "premium-estate", w: 38, bg: "bg-[#eef1f6]" },
+  { name: "Apex Properties", rating: "4.8", reviews: "268", logo: "apex-properties", w: 40, bg: "bg-[#eef1f6]" },
+  { name: "Zenith Links", rating: "4.8", reviews: "190", logo: "zenith-links", w: 64, bg: "bg-transparent" },
+  { name: "Bahria Associates", rating: "4.7", reviews: "176", logo: "bahria-associates", w: 44, bg: "bg-[#eef1f6]" },
+  { name: "Capital Realtors", rating: "4.9", reviews: "301", logo: "capital-realtors", w: 40, bg: "bg-[#eef1f6]" },
 ];
 
 const testimonials = [
@@ -79,7 +74,9 @@ export function Agencies() {
       <div className="mt-[18px] grid grid-cols-5 gap-[15px]">
         {agencies.map((a, i) => (
           <a key={a.name} href="#" data-reveal="soft" style={delay(i * 50)} className="card hover-lift flex h-[96px] items-center gap-[12px] px-[14px]">
-            <div className={`grid size-[64px] shrink-0 place-items-center rounded-full ${a.bg}`}>{a.mark}</div>
+            <div className={`grid size-[64px] shrink-0 place-items-center rounded-full ${a.bg}`}>
+              <Image src={`/img/agencies/${a.logo}.png`} alt="" width={a.w} height={a.w} className="h-auto object-contain" style={{ width: a.w }} />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-[5px] text-[16px] font-bold whitespace-nowrap text-ink">
                 {a.name}

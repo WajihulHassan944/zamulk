@@ -212,10 +212,15 @@ export function BrokerDesk() {
       id="broker-desk"
       className="relative overflow-hidden bg-[radial-gradient(120%_120%_at_80%_10%,#14407e_0%,#0c2a5a_42%,#0a1f44_100%)]"
     >
-      {/* light streaks */}
-      <div className="pointer-events-none absolute -top-[120px] right-[120px] h-[520px] w-[2px] rotate-[38deg] bg-gradient-to-b from-transparent via-[#4fb0f6] to-transparent opacity-70 blur-[1px]" />
-      <div className="pointer-events-none absolute right-[-60px] bottom-[-80px] h-[300px] w-[900px] rounded-[50%] border-t-2 border-[#3c9cf5]/60 blur-[1px]" />
-      <div className="glow-breathe pointer-events-none absolute right-[200px] bottom-[-200px] h-[400px] w-[700px] rounded-full bg-[#1d6fe0]/30 blur-[90px]" />
+      {/* neon light curves (generated asset matching the design) */}
+      <Image
+        src="/img/broker-neon-bg.jpg"
+        alt=""
+        fill
+        sizes="100vw"
+        className="pointer-events-none object-cover object-[70%_50%]"
+      />
+      <div className="glow-breathe pointer-events-none absolute right-[180px] bottom-[-160px] h-[380px] w-[680px] rounded-full bg-[#2a84f0]/20 blur-[90px]" />
 
       <div className="relative mx-auto flex h-[620px] max-w-[1440px] items-center px-[38px]">
         <div className="w-[630px] shrink-0">

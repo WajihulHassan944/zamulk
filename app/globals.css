@@ -19,8 +19,8 @@
   --color-verified-dark: #0f7a3a;
   --color-whatsapp: #25d366;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-source), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-source), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: 0 1px 2px rgb(15 42 82 / 0.04), 0 8px 24px -6px rgb(15 42 82 / 0.10);
   --shadow-soft: 0 1px 2px rgb(15 42 82 / 0.04), 0 4px 14px -4px rgb(15 42 82 / 0.08);
@@ -41,7 +41,7 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 
 .eyebrow {
@@ -169,14 +169,16 @@ html[data-scrolled] .site-header {
     transform: translateY(104%);
   }
 }
-.draw-path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 0.9s var(--ease-smooth) 0.85s forwards;
+/* Brush underline: wipes in left → right like a marker stroke */
+.draw-brush {
+  animation: draw-brush 0.85s var(--ease-smooth) 0.85s both;
 }
-@keyframes draw {
+@keyframes draw-brush {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
   to {
-    stroke-dashoffset: 0;
+    clip-path: inset(-20% 0 -20% 0);
   }
 }
 .hero-settle {

@@ -18,7 +18,7 @@ export function Overseas() {
       id="overseas"
       className="relative overflow-hidden bg-[linear-gradient(100deg,#f7faff_0%,#f1f6fd_55%,#e6f0fc_100%)]"
     >
-      <div className="relative mx-auto h-[440px] max-w-[1440px] px-[55px] pt-[34px]">
+      <div className="relative z-10 mx-auto h-[440px] max-w-[1440px] px-[55px] pt-[34px]">
         <div data-reveal>
         <div className="flex items-center gap-3">
           <span className="eyebrow">For overseas Pakistanis</span>
@@ -91,15 +91,19 @@ export function Overseas() {
           </div>
         </div>
 
-        {/* airplane window */}
-        <div data-reveal="fade" className="settle-img absolute top-0 right-0 h-full w-[256px]">
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#eef3f9,#dfe6ee)]" />
-          <div className="absolute top-[14px] right-[22px] bottom-[14px] left-[30px] rounded-[110px] bg-[#f4f6f9] shadow-[inset_0_0_0_10px_#e7ebf0,inset_0_6px_24px_rgba(0,0,0,0.18)]">
-            <div className="absolute inset-[16px] overflow-hidden rounded-[96px]">
-              <Image src="/img/plane-window-view.jpg" alt="View of Lahore from a plane window" fill sizes="200px" className="object-cover" />
-            </div>
-          </div>
-        </div>
+      </div>
+      {/* airplane window (generated photo asset) */}
+      <div
+        data-reveal="fade"
+        className="settle-img absolute top-0 right-0 h-full w-[330px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_22%)]"
+      >
+        <Image
+          src="/img/plane-window.jpg"
+          alt="Lahore and Minar-e-Pakistan seen from an airplane window"
+          fill
+          sizes="330px"
+          className="object-cover object-[50%_45%]"
+        />
       </div>
     </section>
   );

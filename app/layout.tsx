@@ -1,14 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// The approved design is set in Source Sans 3 throughout (headings 700–800, UI 400–600).
+const sourceSans = Source_Sans_3({
+  variable: "--font-source",
   subsets: ["latin"],
 });
 
@@ -27,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSans.variable} antialiased`} suppressHydrationWarning>
       <head>
         {/* Enables scroll-reveal styles only when JS runs; falls back to fully visible content if motion never boots */}
         <script
