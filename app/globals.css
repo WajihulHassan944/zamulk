@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef5fe;
+  --color-brand-100: #dceafd;
+  --color-brand-200: #bcd7fb;
+  --color-brand-400: #50a3fb;
+  --color-brand-500: #2d8cf0;
+  --color-brand-600: #1875e5;
+  --color-brand-700: #1260c4;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #0f2a52;
+  --color-navy-700: #14366b;
+  --color-ink: #0e1726;
+  --color-muted: #5b6b82;
+  --color-line: #e3eaf3;
+  --color-page: #f5f8fc;
+  --color-verified: #16a34a;
+  --color-verified-dark: #0f7a3a;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(15 42 82 / 0.04), 0 8px 24px -6px rgb(15 42 82 / 0.10);
+  --shadow-soft: 0 1px 2px rgb(15 42 82 / 0.04), 0 4px 14px -4px rgb(15 42 82 / 0.08);
+  --shadow-float: 0 2px 6px rgb(15 42 82 / 0.06), 0 24px 60px -18px rgb(15 42 82 / 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #2b86f2 0%, #1670e2 100%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 8px 18px -8px rgb(24 117 229 / 0.7);
+  color: #fff;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.card {
+  background: #fff;
+  border: 1px solid rgb(15 42 82 / 0.06);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.hover-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-float);
+}
+
+.img-zoom img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.img-zoom:hover img {
+  transform: scale(1.045);
+}
+
+/* Desktop-only build: phones see a "coming soon" screen */
+.mobile-notice {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .desktop-site {
+    display: none;
+  }
+  .mobile-notice {
+    display: flex;
+  }
+}
