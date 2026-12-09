@@ -58,7 +58,7 @@ export function Localities() {
             <Image src={l.img} alt={l.name} fill sizes="345px" className="object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,30,40,0.88)_0%,rgba(8,30,40,0.55)_30%,rgba(8,30,40,0)_58%)]" />
             <div className="absolute inset-x-[22px] bottom-[18px] text-white">
-              <div className="text-[26px] font-bold tracking-[-0.01em] drop-shadow">{l.name}</div>
+              <div className="text-[24px] font-bold tracking-[-0.01em] whitespace-nowrap drop-shadow">{l.name}</div>
               <div className="mt-[6px] flex items-center gap-2 text-[16.5px] text-white/95">
                 <Building2 className="size-[20px]" strokeWidth={1.8} />
                 {l.count}
