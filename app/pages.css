@@ -1403,3 +1403,12 @@ textarea.ap-input:focus {
 .collapse-row {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* Narrow report photos: pins near the middle centre their label under the dot */
+@media (max-width: 767px) {
+  .report-pin.is-mid {
+    flex-direction: column;
+    gap: 6px;
+    translate: -50% -7px;
+  }
+}

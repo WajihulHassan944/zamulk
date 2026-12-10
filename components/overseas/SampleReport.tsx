@@ -74,7 +74,7 @@ export function SampleReport() {
                 <Image src={step.photo} alt={step.caption} fill sizes="740px" className="object-cover" style={{ objectPosition: step.pos ?? "50% 50%" }} />
                 <span className="absolute top-[10px] left-[10px] rounded-[7px] bg-black/55 px-[8px] py-[3px] text-[11.5px] font-medium text-white backdrop-blur">22 Nov 2026 · {step.time}</span>
                 {step.pins.map((p, i) => (
-                  <span key={p.label} className={`report-pin ${p.x > 60 ? "is-left" : ""}`} style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${250 + i * 180}ms` } as CSSProperties}>
+                  <span key={p.label} className={`report-pin ${p.x > 60 ? "is-left" : ""} ${p.x >= 35 && p.x <= 65 ? "is-mid" : ""}`} style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${250 + i * 180}ms` } as CSSProperties}>
                     <span className={`report-pin-dot ${p.tone === "warn" ? "is-warn" : ""}`} />
                     <span className="report-pin-label">
                       {p.tone === "warn" ? <AlertCircle className="size-[13px] text-[#d97706]" /> : <CheckCircle2 className="size-[13px] text-verified" />} {p.label}

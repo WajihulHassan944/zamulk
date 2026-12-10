@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ZamulkEmblem } from "./ZamulkEmblem";
 import {
   useCallback,
   useEffect,
@@ -524,9 +525,9 @@ export function UnderOneRoof() {
                 </g>
               </svg>
 
-              {/* villa */}
-              <div className="uor-layer uor-villa absolute top-[224px] left-[140px] h-[238px] w-[340px] [--z:40px]">
-                <Image src="/img/uor-villa.png" alt="Modern villa under the Zamulk roof" fill sizes="380px" className="object-contain object-bottom" />
+              {/* the Zamulk emblem on its pedestal */}
+              <div className="uor-layer uor-villa absolute top-[226px] left-[140px] h-[238px] w-[340px] [--z:40px]">
+                <ZamulkEmblem pulse={`${active}-${openCount}`} />
               </div>
 
               {/* signal: traced from the active tile up to the roof apex */}

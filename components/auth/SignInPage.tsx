@@ -7,9 +7,9 @@ import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } 
 import { WhatsAppIcon } from "../icons";
 
 const ROLES = [
-  { id: "buyer", label: "Buying / renting", icon: Home, next: { href: "/buy", text: "Explore fresh homes" } },
-  { id: "owner", label: "Owner", icon: User, next: { href: "/add-property", text: "List your property" } },
-  { id: "agent", label: "Agent / agency", icon: Users, next: { href: "/broker-desk", text: "Open Broker Desk" } },
+  { id: "buyer", label: "Buying / renting", short: "Buy / rent", icon: Home, next: { href: "/buy", text: "Explore fresh homes" } },
+  { id: "owner", label: "Owner", short: "Owner", icon: User, next: { href: "/add-property", text: "List your property" } },
+  { id: "agent", label: "Agent / agency", short: "Agent", icon: Users, next: { href: "/broker-desk", text: "Open Broker Desk" } },
 ] as const;
 type Role = (typeof ROLES)[number]["id"];
 const RESEND = 45;
@@ -128,7 +128,9 @@ export function SignInPage() {
               <div className="mt-[18px] grid grid-cols-3 gap-[8px]">
                 {ROLES.map((x) => (
                   <button key={x.id} onClick={() => setRole(x.id)} aria-pressed={role === x.id} className={`flex h-[44px] items-center justify-center gap-[7px] rounded-[11px] border px-[8px] text-[13px] font-semibold transition ${role === x.id ? "border-brand-200 bg-brand-50 text-brand-700" : "border-line text-ink hover:border-brand-200"}`}>
-                    <x.icon className="size-[16px] shrink-0" /> <span className="truncate">{x.label}</span>
+                    <x.icon className="size-[16px] shrink-0" />
+                    <span className="truncate sm:hidden">{x.short}</span>
+                    <span className="hidden truncate sm:inline">{x.label}</span>
                   </button>
                 ))}
               </div>

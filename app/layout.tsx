@@ -3,6 +3,7 @@ import { Noto_Nastaliq_Urdu, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import "./pages.css";
 import { ScrollFlag } from "@/components/Motion";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 // The approved design is set in Source Sans 3 throughout (headings 700–800, UI 400–600).
 const sourceSans = Source_Sans_3({
@@ -19,13 +20,45 @@ const urdu = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Zamulk | Find a home that's actually available",
-    template: "%s | Zamulk",
+    default: `${SITE_NAME} | Verified property for sale & rent in Pakistan`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Fresh, verified property listings across Pakistan. Real brokers, fast responses. Buy, rent, post wanted requests, explore new projects and book overseas property inspections.",
-  icons: { icon: "/brand/zamulk-logo.png" },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "property in Pakistan",
+    "houses for sale",
+    "homes for rent",
+    "plots for sale",
+    "Bahria Town",
+    "DHA",
+    "verified listings",
+    "real estate agents Pakistan",
+    "overseas Pakistanis property inspection",
+    "new housing projects",
+  ],
+  category: "real estate",
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_PK",
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: "Verified listings, real brokers, fast replies. Buy, rent, explore new projects or book an inspection from abroad.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: "Verified listings, real brokers, fast replies across Pakistan.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  appleWebApp: { title: SITE_NAME, capable: true, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
