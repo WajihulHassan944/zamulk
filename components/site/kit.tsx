@@ -228,3 +228,42 @@ export function RelatedTools({ current }: { current: string }) {
     </Wrap>
   );
 }
+
+/** Four small trust facts in white tiles, used under secondary-page heroes. */
+export function TrustStrip({ items }: { items: readonly (readonly [LucideIcon, string, string])[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-[10px] lg:grid-cols-4">
+      {items.map(([I, v, l], i) => (
+        <div key={l} className="card flex items-center gap-[12px] p-[14px]" data-reveal style={{ transitionDelay: `${i * 50}ms` }}>
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
+            <I className="size-[20px]" strokeWidth={1.8} />
+          </span>
+          <span className="min-w-0">
+            <span className="font-display block text-[17px] leading-tight font-extrabold text-ink">{v}</span>
+            <span className="block truncate text-[12.5px] text-muted">{l}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Numbered "how it works" steps. */
+export function Steps({ steps }: { steps: readonly (readonly [LucideIcon, string, string])[] }) {
+  return (
+    <ol className="grid grid-cols-1 gap-[12px] md:grid-cols-3">
+      {steps.map(([I, t, d], i) => (
+        <li key={t} className="card relative flex gap-[14px] p-[18px]" data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
+          <span className="relative grid size-[46px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
+            <I className="size-[21px]" strokeWidth={1.8} />
+            <span className="absolute -top-[4px] -right-[4px] grid size-[20px] place-items-center rounded-full bg-brand-600 text-[11px] font-bold text-white ring-2 ring-white">{i + 1}</span>
+          </span>
+          <span>
+            <span className="block text-[15px] font-bold text-ink">{t}</span>
+            <span className="mt-[3px] block text-[13.5px] leading-relaxed text-muted">{d}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}

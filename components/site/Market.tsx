@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, MapPin, Star, Tag } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin, Star, Tag } from "lucide-react";
 import { Icon } from "./kit";
 import { WhatsAppIcon } from "../icons";
 import { delay } from "../motion-utils";
@@ -24,16 +24,26 @@ export function CategoryRail({ cats, base, active, allLabel = "All" }: { cats: C
   );
 }
 
-export function CategoryTiles({ cats, base }: { cats: Category[]; base: string }) {
+export function CategoryTiles({ cats, base, counts, noun = "listed" }: { cats: Category[]; base: string; counts?: Record<string, number>; noun?: string }) {
   return (
-    <div className="grid grid-cols-2 gap-[12px] sm:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-4">
       {cats.map((c, i) => (
-        <Link key={c.slug} href={`${base}/${c.slug}`} className="card hover-lift group p-[16px]" data-reveal style={delay(i * 50)}>
-          <span className="grid size-[46px] place-items-center rounded-[13px] bg-[linear-gradient(135deg,#e8f2ff,#d6e8ff)] text-brand-600 transition group-hover:scale-105">
-            <Icon name={c.icon} className="size-[22px]" />
+        <Link key={c.slug} href={`${base}/${c.slug}`} className="card hover-lift group flex flex-col p-[16px]" data-reveal style={delay(i * 50)}>
+          <span className="flex items-center justify-between">
+            <span className="grid size-[46px] place-items-center rounded-[14px] bg-[linear-gradient(135deg,#e8f2ff,#cfe4ff)] text-brand-600 shadow-[inset_0_-6px_14px_rgb(24_117_229/0.1)] transition group-hover:scale-105">
+              <Icon name={c.icon} className="size-[22px]" />
+            </span>
+            <span className="grid size-[30px] place-items-center rounded-full bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+              <ArrowRight className="size-[14px]" />
+            </span>
           </span>
-          <span className="mt-[12px] block text-[15px] font-bold text-ink group-hover:text-brand-600">{c.label}</span>
-          <span className="mt-[2px] block text-[12.5px] leading-snug text-muted">{c.blurb}</span>
+          <span className="mt-[12px] block text-[15px] font-bold text-ink group-hover:text-brand-700">{c.label}</span>
+          <span className="mt-[2px] block text-[13px] leading-snug text-muted">{c.blurb}</span>
+          {counts && (
+            <span className="mt-auto pt-[10px] text-[12.5px] font-semibold text-brand-700">
+              {counts[c.slug] ? `${counts[c.slug]} verified ${noun}` : "Verifying partners now"}
+            </span>
+          )}
         </Link>
       ))}
     </div>
@@ -74,18 +84,22 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
 export function ProviderCard({ p, i = 0 }: { p: Provider; i?: number }) {
   return (
     <div className="card group flex gap-[14px] p-[14px]" data-reveal style={delay(i * 50)}>
-      <span className="relative size-[92px] shrink-0 overflow-hidden rounded-[14px] sm:size-[108px]">
-        <Image src={p.img} alt="" fill sizes="108px" className="object-cover" />
+      <span className="relative size-[96px] shrink-0 overflow-hidden rounded-[14px] sm:size-[112px]">
+        <Image src={p.img} alt="" fill sizes="112px" className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-start justify-between gap-[8px]">
-          <span className="text-[15.5px] leading-snug font-bold text-ink">{p.name}</span>
-          <span className="flex shrink-0 items-center gap-[3px] text-[12.5px] font-bold text-ink">
+          <span className="min-w-0">
+            <span className="flex items-center gap-[6px] text-[15px] leading-snug font-bold text-ink">
+              {p.name} <BadgeCheck className="size-[15px] shrink-0 text-verified" aria-label="Verified" />
+            </span>
+            <span className="mt-[2px] block text-[13px] leading-snug text-muted">{p.tagline}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-[3px] rounded-full bg-[#fff8e6] px-[8px] py-[3px] text-[12.5px] font-bold text-ink">
             <Star className="size-[13px] fill-[#f59e0b] text-[#f59e0b]" /> {p.rating}
           </span>
         </span>
-        <span className="mt-[2px] text-[13px] leading-snug text-muted">{p.tagline}</span>
-        <span className="mt-[6px] flex flex-wrap items-center gap-[8px] text-[12px]">
+        <span className="mt-[8px] flex flex-wrap items-center gap-[8px] text-[12px]">
           <span className="flex items-center gap-[4px] text-ink">
             <MapPin className="size-[12px] text-brand-600" /> {p.city}
           </span>
@@ -96,9 +110,11 @@ export function ProviderCard({ p, i = 0 }: { p: Provider; i?: number }) {
             </span>
           )}
         </span>
-        <a href={wa(`Hi Zamulk, please connect me with ${p.name}.`)} target="_blank" rel="noreferrer" className="mt-auto flex w-fit items-center gap-[6px] pt-[10px] text-[13.5px] font-semibold text-brand-600 hover:underline">
-          <WhatsAppIcon className="size-[14px]" /> Get a quote
-        </a>
+        <span className="mt-auto pt-[10px]">
+          <a href={wa(`Hi Zamulk, please connect me with ${p.name}.`)} target="_blank" rel="noreferrer" className="flex h-[36px] w-fit items-center gap-[6px] rounded-[10px] border border-line px-[12px] text-[13px] font-semibold text-ink transition hover:border-[#25d366] hover:bg-[#25d366] hover:text-white">
+            <WhatsAppIcon className="size-[14px]" /> Get a quote
+          </a>
+        </span>
       </span>
     </div>
   );
@@ -114,7 +130,7 @@ export function BusinessCard({ b, i = 0 }: { b: Business; i?: number }) {
         </span>
       </span>
       <span className="flex flex-1 flex-col p-[14px]">
-        <span className="text-[16px] font-bold text-ink">{b.name}</span>
+        <span className="text-[15px] font-bold text-ink">{b.name}</span>
         <span className="mt-[2px] flex items-center gap-[5px] text-[12.5px] text-muted">
           <MapPin className="size-[12px]" /> {b.area}, {b.city}
         </span>

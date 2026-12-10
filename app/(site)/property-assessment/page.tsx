@@ -3,9 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, ClipboardList, FileSearch, Send, Users } from "lucide-react";
 import { Assessment } from "@/components/site/Assessment";
-import { HelpBand, PageHero, RelatedTools, SectionHead, Wrap } from "@/components/site/kit";
+import { HelpBand, PageHero, RelatedTools, SectionHead, Steps, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
-import { delay } from "@/components/motion-utils";
 import { byPurpose, formatPKR } from "@/lib/listings";
 
 export const metadata: Metadata = {
@@ -80,20 +79,9 @@ export default function Page() {
 
       <Wrap className="mt-[40px]">
         <SectionHead title="How the assessment works" />
-        <ol className="mt-[14px] grid grid-cols-1 gap-[12px] md:grid-cols-3">
-          {STEPS.map(([I, t, d], i) => (
-            <li key={t} className="card relative flex gap-[14px] p-[18px]" data-reveal style={delay(i * 70)}>
-              <span className="relative grid size-[46px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
-                <I className="size-[21px]" strokeWidth={1.8} />
-                <span className="absolute -top-[4px] -right-[4px] grid size-[20px] place-items-center rounded-full bg-brand-600 text-[11px] font-bold text-white ring-2 ring-white">{i + 1}</span>
-              </span>
-              <span>
-                <span className="block text-[15px] font-bold text-ink">{t}</span>
-                <span className="mt-[3px] block text-[13.5px] leading-relaxed text-muted">{d}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-[14px]">
+          <Steps steps={STEPS} />
+        </div>
         <div className="mt-[12px] flex flex-wrap items-center gap-[10px] rounded-[14px] bg-white px-[16px] py-[12px] text-[13.5px] text-muted ring-1 ring-line" data-reveal>
           <Users className="size-[17px] text-brand-600" /> Your report also lists verified local agents you can visit or call. Your details are never shared without your permission.
         </div>
