@@ -23,7 +23,7 @@ export default function AllCitiesPage() {
         crumbs={[["All cities"]]}
         eyebrow={`${CITIES.length} cities · ${total.toLocaleString("en-PK")} listings`}
         title="Find property"
-        accent="in every major city."
+        accent="in every major city"
         sub="Pick a city to see verified listings, housing societies, average prices and how the market has moved over the last year."
       />
 

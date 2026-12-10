@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function SocietiesIndex() {
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Societies"]]} eyebrow="Society directory" title="Every society," accent="checked and mapped." sub="Approvals, phases, plot sizes and prices for Pakistan’s housing societies, with maps you can search by drawing an area." />
+      <PageHero compact crumbs={[["Societies"]]} eyebrow="Society directory" title="Every society," accent="checked and mapped" sub="Approvals, phases, plot sizes and prices for Pakistan’s housing societies, with maps you can search by drawing an area." />
       <Wrap className="mt-[30px]">
         <div className="swipe-row flex gap-[8px] overflow-x-auto pb-[4px]">
           {CITIES.map((c) => (

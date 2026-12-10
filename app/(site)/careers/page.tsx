@@ -27,7 +27,7 @@ export default function CareersPage() {
         crumbs={[["Careers"]]}
         eyebrow="Careers"
         title="Build the future of"
-        accent="property in Pakistan."
+        accent="property in Pakistan"
         sub="We’re a team of engineers, field inspectors, storytellers and property people fixing an industry that has run on guesswork for too long."
         aside={
           <div className="grid grid-cols-2 gap-[10px]">

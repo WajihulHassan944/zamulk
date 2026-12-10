@@ -232,9 +232,9 @@ export function RelatedTools({ current }: { current: string }) {
 /** Four small trust facts in white tiles, used under secondary-page heroes. */
 export function TrustStrip({ items }: { items: readonly (readonly [LucideIcon, string, string])[] }) {
   return (
-    <div className="grid grid-cols-2 gap-[10px] lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-2 sm:gap-[10px] lg:grid-cols-4">
       {items.map(([I, v, l], i) => (
-        <div key={l} className="card flex items-center gap-[12px] p-[14px]" data-reveal style={{ transitionDelay: `${i * 50}ms` }}>
+        <div key={l} className="card flex items-center gap-[12px] px-[14px] py-[11px] sm:py-[14px]" data-reveal style={{ transitionDelay: `${i * 50}ms` }}>
           <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
             <I className="size-[20px]" strokeWidth={1.8} />
           </span>

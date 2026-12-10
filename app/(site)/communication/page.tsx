@@ -25,7 +25,7 @@ export default function Page() {
   const wa = `${CONTACT.whatsapp}?text=${encodeURIComponent("Hi Zamulk, I’d like to book a video viewing.")}`;
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Communication"]]} eyebrow="Global village" title="Talk, see and decide," accent="from anywhere." sub="Chat, call or take a live video viewing with verified agents. Built for families spread across cities and countries." />
+      <PageHero compact crumbs={[["Communication"]]} eyebrow="Global village" title="Talk, see and decide," accent="from anywhere" sub="Chat, call or take a live video viewing with verified agents. Built for families spread across cities and countries." />
 
       <Wrap className="mt-[30px]">
         <div className="grid grid-cols-1 items-center gap-[24px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

@@ -32,7 +32,7 @@ export default function AdvertisePage() {
         crumbs={[["Advertise with us"]]}
         eyebrow="Advertising"
         title="Put your brand in front of"
-        accent="Pakistan’s property buyers."
+        accent="Pakistan’s property buyers"
         sub="Developers, banks, builders and home brands use Zamulk to reach people at the exact moment they’re making property decisions."
         aside={
           <div className="grid grid-cols-2 gap-[10px]">

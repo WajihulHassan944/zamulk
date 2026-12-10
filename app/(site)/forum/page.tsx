@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Forum"]]} eyebrow="Community" title="Ask people who’ve" accent="done it before." sub="Real questions answered by verified agents, property lawyers and owners. Free, friendly and focused on property in Pakistan." />
+      <PageHero compact crumbs={[["Forum"]]} eyebrow="Community" title="Ask people who’ve" accent="done it before" sub="Real questions answered by verified agents, property lawyers and owners. Free, friendly and focused on property in Pakistan." />
       <Wrap className="mt-[30px]">
         <ForumBoard />
       </Wrap>

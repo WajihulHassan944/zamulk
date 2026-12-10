@@ -19,7 +19,7 @@ export default function Page() {
     .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: l.block, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `/property/${l.id}` }));
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Search on maps"]]} eyebrow="Map search" title="Draw where you" accent="want to live." sub="Drag a box over any part of the society map and see every verified property inside it, with prices on the pins.">
+      <PageHero compact crumbs={[["Search on maps"]]} eyebrow="Map search" title="Draw where you" accent="want to live" sub="Drag a box over any part of the society map and see every verified property inside it, with prices on the pins.">
         <div className="flex flex-wrap gap-[8px]">
           {[
             [MousePointer2, "Draw to search", "#map"],

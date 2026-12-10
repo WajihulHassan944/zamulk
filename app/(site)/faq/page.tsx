@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Calculator, MessagesSquare } from "lucide-react";
-import { FaqList } from "@/components/site/FaqList";
+import { HelpCentre } from "@/components/site/HelpCentre";
 import { HelpBand, PageHero, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
 import { FAQS } from "@/lib/content";
@@ -26,7 +26,7 @@ export default function FaqPage() {
         compact
         crumbs={[["FAQ"]]}
         eyebrow="Help centre"
-        title="Questions, answered."
+        title="Questions," accent="answered"
         sub="Everything people usually ask about finding, checking and listing property on Zamulk. Can’t find yours? We’re one message away."
         aside={
           <div className="grid grid-cols-1 gap-[10px] sm:grid-cols-3 lg:grid-cols-1">
@@ -51,8 +51,8 @@ export default function FaqPage() {
           </div>
         }
       />
-      <Wrap narrow className="mt-[34px]">
-        <FaqList items={FAQS} />
+      <Wrap className="mt-[30px]">
+        <HelpCentre items={FAQS} />
       </Wrap>
       <HelpBand title="Still have a question?" />
       <MotionRoot />
