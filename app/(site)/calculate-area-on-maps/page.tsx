@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HelpBand, PageHero, Wrap } from "@/components/site/kit";
+import { HelpBand, PageHero, RelatedTools, Wrap } from "@/components/site/kit";
 import { MapDraw } from "@/components/site/MapDraw";
 import { MotionRoot } from "@/components/Motion";
 
@@ -12,16 +12,13 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Area calculator", "/calculate-area"], ["On the map"]]} eyebrow="Free tool" title="Measure a plot" accent="right on the map." sub="Tap each corner of a plot on the society map. We’ll close the shape and calculate its area for you." />
-      <Wrap narrow className="mt-[30px]">
-        <div className="card p-[16px] sm:p-[22px]">
-          <div className="mx-auto max-w-[460px]">
-            <MapDraw mode="measure" img="/img/map-bt8.jpg" alt="Bahria Town Phase 8 society map" metersWide={1400} />
-          </div>
-          <p className="mx-auto mt-[12px] max-w-[460px] text-[12px] text-muted">Areas are estimates from the map’s scale. Always confirm plot dimensions with the society’s official records before buying.</p>
-        </div>
+      <PageHero compact photo="/img/locality-bahria.jpg" crumbs={[["Tools", "/site-map"], ["Area calculator", "/calculate-area"], ["On the map"]]} eyebrow="Free tool" title="Measure a plot" accent="on the map" sub="Tap each corner of a plot on the society map. We’ll close the shape and work out its area in sq ft, Marla and Kanal." />
+      <Wrap className="relative z-10 mt-[22px]">
+        <MapDraw mode="measure" tools img="/img/map-bt8.jpg" alt="Bahria Town Phase 8 society map" metersWide={1400} aspect={16 / 10} imgAspect={2 / 3} />
+        <p className="mt-[10px] text-[12.5px] text-muted">Areas are estimates from the map’s scale. Always confirm plot dimensions with the society’s official records before buying.</p>
       </Wrap>
-      <HelpBand />
+      <RelatedTools current="/calculate-area-on-maps" />
+      <HelpBand title="Need a plot measured on site?" sub="We can arrange a surveyor to confirm the dimensions against society records." />
       <MotionRoot />
     </main>
   );

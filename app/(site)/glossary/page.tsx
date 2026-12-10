@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Glossary } from "@/components/site/Glossary";
-import { HelpBand, PageHero, Wrap } from "@/components/site/kit";
+import { HelpBand, PageHero, RelatedTools, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
 import { GLOSSARY } from "@/lib/content";
 
@@ -13,10 +13,11 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Glossary"]]} eyebrow="Learn the language" title="Real estate glossary" sub="The words you’ll hear from agents, societies and lawyers, explained in plain English." />
+      <PageHero compact crumbs={[["Tools", "/site-map"], ["Glossary"]]} eyebrow="Learn the language" title="Real estate" accent="glossary" sub="The words you’ll hear from agents, societies and lawyers, explained in plain English." />
       <Wrap narrow className="mt-[30px]">
         <Glossary items={GLOSSARY} />
       </Wrap>
+      <RelatedTools current="/glossary" />
       <HelpBand />
       <MotionRoot />
     </main>

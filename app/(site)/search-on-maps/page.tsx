@@ -16,7 +16,7 @@ export default function Page() {
   const pins = listings
     .filter((l) => l.society === "Bahria Town Phase 8")
     .filter((l, i, a) => a.findIndex((x) => x.pin.x === l.pin.x && x.pin.y === l.pin.y) === i)
-    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `/property/${l.id}` }));
+    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: l.block, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `/property/${l.id}` }));
   return (
     <main className="pb-[30px]">
       <PageHero compact crumbs={[["Search on maps"]]} eyebrow="Map search" title="Draw where you" accent="want to live." sub="Drag a box over any part of the society map and see every verified property inside it, with prices on the pins.">
@@ -43,7 +43,7 @@ export default function Page() {
               Society details <ArrowRight className="size-[14px]" />
             </Link>
           </div>
-          <MapDraw img="/img/map-bt8.jpg" alt="Bahria Town Phase 8 map" pins={pins} />
+          <MapDraw img="/img/map-bt8.jpg" alt="Bahria Town Phase 8 map" pins={pins} tools aspect={16 / 10} imgAspect={2 / 3} resultsHref="/buy" />
         </div>
       </Wrap>
       <HelpBand />

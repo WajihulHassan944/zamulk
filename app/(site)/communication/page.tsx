@@ -62,7 +62,7 @@ export default function Page() {
           </div>
           <div data-reveal style={delay(120)}>
             <div className="text-[12px] font-bold tracking-[0.16em] text-brand-600 uppercase">First in Pakistan</div>
-            <h2 className="font-display mt-[8px] text-[26px] leading-tight font-extrabold text-ink sm:text-[32px]">A viewing doesn’t need a plane ticket.</h2>
+            <h2 className="font-display mt-[8px] text-[21px] leading-tight font-extrabold text-ink lg:text-[25px]">A viewing doesn’t need a plane ticket.</h2>
             <p className="mt-[10px] text-[15px] leading-relaxed text-[#3d4b60]">Book a live video viewing and a verified agent walks the property with you on camera. Invite family, ask anything, and get the recording afterwards.</p>
             <a href={wa} target="_blank" rel="noreferrer" className="mt-[18px] flex h-[48px] w-fit items-center gap-[8px] rounded-[12px] bg-[#25d366] px-[18px] text-[14.5px] font-semibold text-white transition hover:brightness-105">
               <WhatsAppIcon className="size-[18px]" /> Book a video viewing

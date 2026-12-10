@@ -39,7 +39,7 @@ export default function AdvertisePage() {
             {STATS.map((s, i) => (
               <div key={s.l} className="card p-[16px]" style={delay(i * 60)}>
                 <s.icon className="size-[22px] text-brand-600" strokeWidth={1.8} />
-                <div className="font-display mt-[8px] text-[26px] font-extrabold text-ink">{s.n}</div>
+                <div className="font-display mt-[8px] text-[21px] font-extrabold text-ink">{s.n}</div>
                 <div className="text-[12.5px] text-muted">{s.l}</div>
               </div>
             ))}
@@ -77,7 +77,7 @@ export default function AdvertisePage() {
         <div id="enquire" className="card grid scroll-mt-[100px] grid-cols-1 gap-[20px] p-[20px] sm:p-[28px] lg:grid-cols-[320px_minmax(0,1fr)]" data-reveal>
           <div>
             <div className="text-[11.5px] font-bold tracking-[0.16em] text-brand-600 uppercase">Talk to sales</div>
-            <h2 className="font-display mt-[6px] text-[24px] font-extrabold text-ink">Get a media plan</h2>
+            <h2 className="font-display mt-[6px] text-[21px] leading-tight font-extrabold lg:text-[25px] text-ink">Get a media plan</h2>
             <p className="mt-[8px] text-[14px] leading-relaxed text-muted">Tell us about your audience and goals. We’ll send a plan with placements, dates and expected results within one working day.</p>
           </div>
           <ContactForm topics={["Banner ads", "Sponsored listings", "Business card", "SMS campaign", "Project launch"]} cta="Request media plan" />

@@ -171,7 +171,7 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
           <TrustTimeline hours={l.confirmedHours} />
 
           <section data-reveal>
-            <h2 className="font-display text-[20px] font-bold text-ink">Description</h2>
+            <h2 className="font-display text-[19px] font-extrabold text-ink">Description</h2>
             <p className="mt-[8px] text-[14.5px] leading-[1.65] text-[#3d4b60]">
               A modern designer family home in a prime location of {l.block}, {l.society}. The house features a double-height foyer,
               spacious living areas, imported fittings and elegant solid wood accents. Ideally located near the Grand Mosque,
@@ -181,7 +181,7 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
           </section>
 
           <section data-reveal>
-            <h2 className="font-display text-[20px] font-bold text-ink">Amenities</h2>
+            <h2 className="font-display text-[19px] font-extrabold text-ink">Amenities</h2>
             <div className="mt-[12px] grid grid-cols-2 gap-[8px] sm:grid-cols-3 lg:gap-[10px] xl:grid-cols-5">
               {AMENITIES.map((a, i) => (
                 <div key={a.label} className="amenity child-up flex h-[44px] items-center gap-[9px] rounded-[11px] border border-line bg-white px-[12px] text-[13px] text-ink" style={delay(i * 40)}>

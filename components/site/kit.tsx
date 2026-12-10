@@ -29,6 +29,10 @@ import {
   Video,
   Wrench,
   Bath,
+  BookOpen,
+  Calculator,
+  MapPin,
+  Ruler,
   type LucideIcon,
 } from "lucide-react";
 import { WhatsAppIcon } from "../icons";
@@ -82,6 +86,7 @@ export function PageHero({
   aside,
   children,
   compact,
+  photo,
 }: {
   eyebrow: string;
   title: string;
@@ -91,29 +96,40 @@ export function PageHero({
   aside?: ReactNode;
   children?: ReactNode;
   compact?: boolean;
+  /** Optional landmark photo that fades in from the right (desktop) */
+  photo?: string;
 }) {
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eaf3fe_0%,#f5f8fc_100%)]">
-      <Image src="/img/uor-skyline.png" alt="" width={1600} height={268} priority className="pointer-events-none absolute right-0 bottom-0 w-full opacity-40 lg:w-[72%]" />
+      {photo ? (
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] lg:block">
+          <Image src={photo} alt="" fill priority sizes="62vw" className="hero-settle object-cover object-center opacity-95 [mask-image:linear-gradient(90deg,transparent,#000_38%),linear-gradient(0deg,transparent,#000_22%)] [mask-composite:intersect]" />
+        </div>
+      ) : (
+        <Image src="/img/uor-skyline.png" alt="" width={1600} height={268} priority className="pointer-events-none absolute right-0 bottom-0 w-full opacity-40 lg:w-[72%]" />
+      )}
       <div className={`relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-[28px] px-[18px] pt-[22px] sm:px-[32px] lg:px-[44px] ${aside ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]" : ""} ${compact ? "pb-[36px] lg:pb-[44px]" : "pb-[44px] lg:pt-[30px] lg:pb-[60px]"}`}>
         <div className="min-w-0">
           {crumbs && <Crumbs items={crumbs} />}
-          <div className="hero-rise mt-[16px] flex items-center gap-[10px] text-[12px] font-bold tracking-[0.16em] text-brand-600 uppercase">
-            <span className="h-[2px] w-[26px] rounded bg-brand-600" /> {eyebrow}
+          <div className="hero-rise mt-[16px] flex w-fit items-center gap-[7px] rounded-full bg-brand-100/70 px-[11px] py-[4px] text-[12.5px] font-semibold text-brand-700">
+            <span className="size-[7px] rounded-full bg-brand-600" /> {eyebrow}
           </div>
-          <h1 className="font-display mt-[12px] text-[29px] leading-[1.08] font-extrabold text-ink sm:text-[38px] xl:text-[46px] xl:leading-[1.06]">
-            <span className="mask-line">
+          <h1 className="font-display mt-[12px] max-w-[640px] text-[32px] leading-[1.08] font-extrabold text-ink sm:text-[40px] xl:text-[46px]">
+            <span className="mask-line" style={{ display: "inline-block", verticalAlign: "bottom" }}>
               <span>{title}</span>
             </span>
             {accent && (
-              <span className="mask-line">
-                <span className="text-brand-600" style={{ animationDelay: "0.1s" }}>
-                  {accent}
+              <>
+                {" "}
+                <span className="mask-line" style={{ display: "inline-block", verticalAlign: "bottom" }}>
+                  <span className="text-brand-600" style={{ animationDelay: "0.1s" }}>
+                    {accent}
+                  </span>
                 </span>
-              </span>
+              </>
             )}
           </h1>
-          <p className="hero-rise mt-[12px] max-w-[560px] text-[14px] leading-relaxed text-[#3d4b60] lg:text-[15px]" style={{ animationDelay: "0.25s" }}>
+          <p className="hero-rise mt-[10px] max-w-[560px] text-[14.5px] leading-relaxed text-[#3d4b60] lg:text-[16px]" style={{ animationDelay: "0.25s" }}>
             {sub}
           </p>
           {children && (
@@ -132,12 +148,18 @@ export function PageHero({
   );
 }
 
-export function SectionHead({ eyebrow, title, sub, action, id }: { eyebrow?: string; title: string; sub?: string; action?: ReactNode; id?: string }) {
+/**
+ * Section title used on every secondary page: blue dash + title (one size everywhere).
+ * `eyebrow` is accepted for older call sites but no longer shown, so all pages read the same.
+ */
+export function SectionHead({ title, sub, action, id }: { eyebrow?: string; title: string; sub?: string; action?: ReactNode; id?: string; dash?: boolean }) {
   return (
     <div id={id} className="flex scroll-mt-[100px] flex-wrap items-end justify-between gap-[12px]" data-reveal>
       <div className="min-w-0">
-        {eyebrow && <div className="text-[11.5px] font-bold tracking-[0.16em] text-brand-600 uppercase">{eyebrow}</div>}
-        <h2 className="font-display mt-[6px] text-[23px] leading-tight font-extrabold text-ink lg:text-[30px]">{title}</h2>
+        <h2 className="font-display flex items-center gap-[12px] text-[21px] leading-tight font-extrabold text-ink lg:text-[25px]">
+          <span className="h-[3px] w-[24px] shrink-0 rounded-full bg-brand-500" />
+          {title}
+        </h2>
         {sub && <p className="mt-[6px] max-w-[640px] text-[14px] leading-relaxed text-muted">{sub}</p>}
       </div>
       {action}
@@ -154,13 +176,13 @@ export function Wrap({ children, className = "", narrow }: { children: ReactNode
 export function HelpBand({ title = "Need a hand? Talk to a real person.", sub = "Our team replies on WhatsApp within minutes, 9am–9pm, seven days a week." }: { title?: string; sub?: string }) {
   return (
     <Wrap className="mt-[56px] lg:mt-[72px]">
-      <div className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#0f2a5a,#1765c9)] px-[22px] py-[26px] text-white sm:px-[34px] lg:flex lg:items-center lg:gap-[30px] lg:py-[30px]" data-reveal>
-        <Image src="/brand/zamulk-logo-white.png" alt="" width={151} height={138} className="pointer-events-none absolute -right-[20px] -bottom-[30px] h-[170px] w-auto opacity-[0.08]" />
+      <div className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(110deg,#0b1f44,#123a7a_60%,#1765c9)] px-[22px] py-[26px] text-white sm:px-[34px] lg:flex lg:items-center lg:gap-[30px] lg:py-[30px]" data-reveal>
+        <Image src="/img/uor-skyline.png" alt="" width={1600} height={268} className="pointer-events-none absolute right-0 bottom-0 h-[86px] w-auto max-w-none opacity-[0.22] brightness-0 invert lg:h-[110px]" />
         <div className="min-w-0 flex-1">
           <div className="font-display text-[21px] font-extrabold lg:text-[25px]">{title}</div>
           <p className="mt-[6px] text-[14px] text-white/80">{sub}</p>
         </div>
-        <div className="mt-[16px] flex flex-wrap gap-[10px] lg:mt-0">
+        <div className="relative mt-[16px] flex flex-wrap gap-[10px] lg:mt-0 lg:mr-[220px]">
           <a href="https://wa.me/92518731288" target="_blank" rel="noreferrer" className="flex h-[46px] items-center gap-[8px] rounded-[12px] bg-[#25d366] px-[18px] text-[14px] font-semibold text-white transition hover:brightness-105">
             <WhatsAppIcon className="size-[18px]" /> WhatsApp us
           </a>
@@ -168,6 +190,40 @@ export function HelpBand({ title = "Need a hand? Talk to a real person.", sub = 
             Contact us <ArrowRight className="size-[16px]" />
           </Link>
         </div>
+      </div>
+    </Wrap>
+  );
+}
+
+const TOOLS: [LucideIcon, string, string, string][] = [
+  [Ruler, "Area calculator", "Convert Marla, Kanal, sq ft and acres, or size a plot from its dimensions.", "/calculate-area"],
+  [MapPin, "Measure a plot on the map", "Tap the corners of a plot on a society map to get its exact area.", "/calculate-area-on-maps"],
+  [Calculator, "Free price assessment", "Find out what a property is worth from recent deals nearby.", "/property-assessment"],
+  [BookOpen, "Property glossary", "Marla, NOC, fard, intiqal and more, in plain English.", "/glossary"],
+];
+
+/** "Related tools" row shared by every tool page; leaves out the page you are on. */
+export function RelatedTools({ current }: { current: string }) {
+  return (
+    <Wrap className="mt-[40px]">
+      <SectionHead title="Related tools" />
+      <div className="mt-[14px] grid grid-cols-1 gap-[12px] md:grid-cols-3">
+        {TOOLS.filter((t) => t[3] !== current)
+          .slice(0, 3)
+          .map(([I, t, d, h], i) => (
+            <Link key={h} href={h} className="card hover-lift group flex items-center gap-[14px] p-[16px]" data-reveal style={{ transitionDelay: `${i * 60}ms` }}>
+              <span className="grid size-[60px] shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,#e8f2ff,#cfe4ff)] text-brand-600 shadow-[inset_0_-6px_14px_rgb(24_117_229/0.12)] transition group-hover:scale-105">
+                <I className="size-[26px]" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold text-ink group-hover:text-brand-700">{t}</span>
+                <span className="mt-[2px] block text-[13px] leading-snug text-muted">{d}</span>
+              </span>
+              <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                <ArrowRight className="size-[16px]" />
+              </span>
+            </Link>
+          ))}
       </div>
     </Wrap>
   );

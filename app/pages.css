@@ -1440,3 +1440,34 @@ textarea.ap-input:focus {
     transform: translateY(-8px);
   }
 }
+
+/* Society price trend */
+.trend-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trend-draw 1.4s var(--ease-premium) 0.2s forwards;
+}
+.trend-area,
+.trend-dot {
+  opacity: 0;
+  animation: trend-fade 0.6s ease 0.9s forwards;
+}
+@keyframes trend-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes trend-fade {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trend-line,
+  .trend-area,
+  .trend-dot {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}

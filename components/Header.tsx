@@ -43,7 +43,7 @@ export function Header() {
   const isActive = (href: string) =>
     pathname === href ||
     pathname.startsWith(href + "/") ||
-    (href === "/buy" && pathname.startsWith("/property"));
+    (href === "/buy" && pathname.startsWith("/property/"));
 
   // Close the menu on navigation; lock page scroll while it is open.
   useEffect(() => setOpen(false), [pathname]);

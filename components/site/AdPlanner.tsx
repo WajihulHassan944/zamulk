@@ -50,11 +50,11 @@ export function AdPlanner() {
         <div className="mt-[22px] grid grid-cols-2 gap-[10px]">
           <div className="rounded-[14px] bg-page p-[14px]">
             <div className="text-[12px] font-semibold text-muted">Monthly price</div>
-            <div className="font-display mt-[2px] text-[22px] font-extrabold text-ink tabular-nums">PKR {fmt(Math.round(p))}</div>
+            <div className="font-display mt-[2px] text-[21px] font-extrabold text-ink tabular-nums">PKR {fmt(Math.round(p))}</div>
           </div>
           <div className="rounded-[14px] bg-page p-[14px]">
             <div className="text-[12px] font-semibold text-muted">Est. monthly impressions</div>
-            <div className="font-display mt-[2px] text-[22px] font-extrabold text-ink tabular-nums">{fmt(Math.round(r / 1000) * 1000)}</div>
+            <div className="font-display mt-[2px] text-[21px] font-extrabold text-ink tabular-nums">{fmt(Math.round(r / 1000) * 1000)}</div>
           </div>
         </div>
         <a href="#enquire" className="btn-primary mt-[16px] flex h-[48px] items-center justify-center rounded-[12px] text-[15px] font-semibold">

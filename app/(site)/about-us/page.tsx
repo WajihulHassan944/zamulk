@@ -56,7 +56,7 @@ export default function AboutPage() {
                 ["24/7", "support on WhatsApp"],
               ].map(([n, l]) => (
                 <div key={l}>
-                  <div className="font-display text-[22px] font-extrabold text-ink">{n}</div>
+                  <div className="font-display text-[21px] font-extrabold text-ink">{n}</div>
                   <div className="text-[11.5px] leading-tight text-muted">{l}</div>
                 </div>
               ))}
@@ -109,7 +109,7 @@ export default function AboutPage() {
         <ol className="relative mt-[24px] grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {JOURNEY.map(([y, t], i) => (
             <li key={y} className="card relative p-[16px]" data-reveal style={delay(i * 70)}>
-              <div className="font-display text-[24px] font-extrabold text-brand-600">{y}</div>
+              <div className="font-display text-[21px] font-extrabold text-brand-600">{y}</div>
               <p className="mt-[6px] text-[13.5px] leading-relaxed text-[#3d4b60]">{t}</p>
             </li>
           ))}
@@ -120,7 +120,7 @@ export default function AboutPage() {
         <div className="card grid grid-cols-1 overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" data-reveal>
           <div className="p-[22px] lg:p-[30px]">
             <div className="text-[11.5px] font-bold tracking-[0.16em] text-brand-600 uppercase">Visit us</div>
-            <h2 className="font-display mt-[6px] text-[24px] font-extrabold text-ink">Our head office</h2>
+            <h2 className="font-display mt-[6px] text-[21px] leading-tight font-extrabold lg:text-[25px] text-ink">Our head office</h2>
             <p className="mt-[10px] text-[14.5px] leading-relaxed text-[#3d4b60]">{CONTACT.address.join(", ")}</p>
             <div className="mt-[14px] space-y-[4px] text-[14px] text-ink">
               {CONTACT.phones.map((p) => (
