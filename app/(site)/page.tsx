@@ -8,11 +8,11 @@ import { Agencies, CtaBand, SmartTools, Testimonials, WantedBar } from "@/compon
 import { UnderOneRoof } from "@/components/UnderOneRoof";
 import { MotionRoot } from "@/components/Motion";
 import type { Metadata } from "next";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { BASE_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: { ...BASE_OPEN_GRAPH, url: "/" },
 };
 
 /** Organization + WebSite structured data for search engines (sitelinks search box, brand logo). */

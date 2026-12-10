@@ -3,7 +3,7 @@ import { Noto_Nastaliq_Urdu, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import "./pages.css";
 import { ScrollFlag } from "@/components/Motion";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { BASE_OPEN_GRAPH, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 // The approved design is set in Source Sans 3 throughout (headings 700–800, UI 400–600).
 const sourceSans = Source_Sans_3({
@@ -40,17 +40,12 @@ export const metadata: Metadata = {
     "new housing projects",
   ],
   category: "real estate",
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "en_PK",
-    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
-    description: "Verified listings, real brokers, fast replies. Buy, rent, explore new projects or book an inspection from abroad.",
-  },
+  openGraph: BASE_OPEN_GRAPH,
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} | ${SITE_TAGLINE}`,
     description: "Verified listings, real brokers, fast replies across Pakistan.",
+    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,
