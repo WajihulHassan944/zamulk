@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Nastaliq_Urdu, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import "./pages.css";
+import { ScrollFlag } from "@/components/Motion";
 
 // The approved design is set in Source Sans 3 throughout (headings 700–800, UI 400–600).
 const sourceSans = Source_Sans_3({
@@ -17,7 +19,10 @@ const urdu = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
-  title: "Zamulk | Find a home that's actually available",
+  title: {
+    default: "Zamulk | Find a home that's actually available",
+    template: "%s | Zamulk",
+  },
   description:
     "Fresh, verified property listings across Pakistan. Real brokers, fast responses. Buy, rent, post wanted requests, explore new projects and book overseas property inspections.",
   icons: { icon: "/brand/zamulk-logo.png" },
@@ -31,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sourceSans.variable} ${urdu.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSans.variable} ${urdu.variable} antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Enables scroll-reveal styles only when JS runs; falls back to fully visible content if motion never boots */}
         <script
@@ -41,7 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <ScrollFlag />
+        {children}
+      </body>
     </html>
   );
 }

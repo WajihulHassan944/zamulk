@@ -44,7 +44,7 @@ const sectors = [
   { name: "Clifton KHI", v: 92, w: 34 },
 ];
 
-function LaptopMockup() {
+export function LaptopMockup() {
   return (
     <div className="relative w-[620px]">
       {/* screen */}
@@ -160,7 +160,7 @@ function LaptopMockup() {
   );
 }
 
-function PhoneMockup() {
+export function PhoneMockup() {
   return (
     <div className="w-[190px] rounded-[34px] border-[8px] border-[#111827] bg-[#111827] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)]">
       <div className="relative h-[372px] overflow-hidden rounded-[26px] bg-[#f3f6fb]">
@@ -222,28 +222,26 @@ export function BrokerDesk() {
       />
       <div className="glow-breathe pointer-events-none absolute right-[180px] bottom-[-160px] h-[380px] w-[680px] rounded-full bg-[#2a84f0]/20 blur-[90px]" />
 
-      <div className="relative mx-auto flex h-[620px] max-w-[1440px] items-center px-[38px]">
-        <div className="w-[630px] shrink-0">
+      <div className="relative mx-auto flex max-w-[1440px] flex-col px-[18px] pt-[44px] pb-[48px] sm:px-[32px] lg:h-[620px] lg:flex-row lg:items-center lg:px-[38px] lg:py-0">
+        <div className="w-full shrink-0 lg:w-[520px] xl:w-[630px]">
           <div data-reveal>
           <div className="eyebrow text-[#4fa8f8]!">Broker Desk</div>
-          <h2 className="font-display mt-[14px] text-[40px] leading-[1.04] font-extrabold text-white">
-            Run your agency
-            <br />
+          <h2 className="font-display mt-[12px] text-[28px] leading-[1.08] font-extrabold text-white lg:mt-[14px] lg:text-[40px] lg:leading-[1.04]">
+            Run your agency <br className="hidden sm:block" />
             from your phone.
           </h2>
-          <p className="mt-[16px] text-[16.5px] leading-[1.35] text-white/85">
-            Manage leads, listings, commissions, and teams
-            <br />— built for Pakistani real estate agencies.
+          <p className="mt-[12px] text-[14.5px] leading-[1.45] text-white/85 lg:mt-[16px] lg:text-[16.5px] lg:leading-[1.35]">
+            Manage leads, listings, commissions, and teams <br className="hidden lg:block" />— built for Pakistani real estate agencies.
           </p>
           </div>
 
-          <div className="mt-[30px] grid grid-cols-3 gap-[12px]">
+          <div className="swipe-row -mx-[18px] mt-[30px] flex gap-[10px] overflow-x-auto px-[18px] pt-[18px] pb-[4px] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:gap-[12px] lg:pt-0">
             {plans.map((p, i) => (
               <div
                 key={p.name}
                 data-reveal="soft"
                 style={delay(200 + i * 70)}
-                className={`relative rounded-[14px] bg-white px-[15px] pt-[18px] pb-[18px] ${
+                className={`relative w-[200px] shrink-0 rounded-[14px] bg-white px-[15px] pt-[18px] pb-[18px] sm:w-auto ${
                   p.popular ? "ring-[3px] ring-[#7cc0ff] shadow-[0_0_30px_rgba(80,163,251,0.55)]" : ""
                 }`}
               >
@@ -270,20 +268,23 @@ export function BrokerDesk() {
           </div>
 
           <a
-            href="#demo"
+            href="/broker-desk#tour"
             data-reveal="soft"
             style={delay(420)}
-            className="btn-primary mt-[28px] inline-flex h-[58px] items-center gap-3 rounded-[14px] px-[28px] text-[16px] font-semibold"
+            className="btn-primary mt-[24px] inline-flex h-[50px] items-center gap-3 rounded-[13px] px-[24px] text-[15px] font-semibold lg:mt-[28px] lg:h-[58px] lg:rounded-[14px] lg:px-[28px] lg:text-[16px]"
           >
             Book a free demo <ArrowRight className="size-[22px]" strokeWidth={2.4} />
           </a>
         </div>
 
-        <div data-reveal="device" style={delay(200)} className="relative ml-[24px] mt-[10px]">
+        <div data-reveal="device" style={delay(200)} className="relative mt-[40px] hidden self-start origin-top-left scale-[0.82] sm:block lg:mt-[10px] lg:ml-[24px] lg:self-center lg:scale-[0.66] xl:scale-[0.82] min-[1400px]:scale-100">
           <LaptopMockup />
           <div data-reveal="phone" style={delay(450)} className="absolute right-[-112px] bottom-[-14px]">
             <PhoneMockup />
           </div>
+        </div>
+        <div data-reveal="phone" className="mt-[34px] flex justify-center sm:hidden">
+          <PhoneMockup />
         </div>
       </div>
     </section>

@@ -18,14 +18,14 @@ const area = `${line} L${W},${H} L0,${H} Z`;
 export function PriceChart() {
   const [hover, setHover] = useState<number | null>(null);
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const i = Math.round(((e.clientX - r.left) / r.width) * last);
     setHover(Math.max(0, Math.min(last, i)));
   };
 
   return (
-    <div data-reveal className="card relative h-[262px] px-[24px] pt-[18px]">
+    <div data-reveal className="card relative h-[262px] px-[14px] pt-[18px] lg:px-[24px]">
       <div className="flex items-start gap-[12px]">
         <TrendingUp className="child-up mt-[2px] size-[28px] text-[#169c46]" strokeWidth={2.4} style={delay(200)} />
         <div className="child-up" style={delay(260)}>
@@ -34,9 +34,9 @@ export function PriceChart() {
         </div>
       </div>
 
-      <div className="mt-[14px] flex pr-[14px]">
+      <div className="mt-[14px] flex pr-[8px] lg:pr-[14px]">
         <div
-          className="flex w-[58px] shrink-0 flex-col justify-between text-[12.5px] leading-none text-ink/80"
+          className="flex w-[44px] shrink-0 lg:w-[58px] flex-col justify-between text-[12.5px] leading-none text-ink/80"
           style={{ height: H + 6, marginTop: -3 }}
         >
           {["2.40 Cr", "2.20 Cr", "2.00 Cr", "1.80 Cr", "1.60 Cr"].map((t) => (
@@ -73,7 +73,7 @@ export function PriceChart() {
               style={{ left: `${(i / last) * 100}%`, top: y(v), ...delay(250 + Math.round((1200 * i) / last)) }}
             />
           ))}
-          <span className="chart-tag absolute top-[-66px] right-[-30px] rounded-[8px] bg-brand-600 px-[12px] py-[6px] text-[14px] font-bold whitespace-nowrap text-white shadow-soft">
+          <span className="chart-tag absolute top-[-66px] right-[-6px] lg:right-[-30px] rounded-[8px] bg-brand-600 px-[12px] py-[6px] text-[14px] font-bold whitespace-nowrap text-white shadow-soft">
             PKR 2.24 Cr
           </span>
 
@@ -81,8 +81,8 @@ export function PriceChart() {
           <div
             className="absolute inset-x-[-8px] top-[-10px] cursor-crosshair"
             style={{ height: H + 20 }}
-            onMouseMove={onMove}
-            onMouseLeave={() => setHover(null)}
+            onPointerMove={onMove}
+            onPointerLeave={() => setHover(null)}
             aria-hidden="true"
           >
             {hover !== null && hover !== last && (
@@ -109,7 +109,7 @@ export function PriceChart() {
             {months.map((m, i) => (
               <span
                 key={m}
-                className={`flex w-0 justify-center whitespace-nowrap transition-colors ${hover === i ? "font-semibold text-brand-600" : ""}`}
+                className={`flex w-0 justify-center whitespace-nowrap transition-colors max-sm:[&:nth-child(even)]:invisible ${hover === i ? "font-semibold text-brand-600" : ""}`}
               >
                 {m}
               </span>

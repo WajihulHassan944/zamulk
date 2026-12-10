@@ -18,38 +18,35 @@ export function Overseas() {
       id="overseas"
       className="relative overflow-hidden bg-[linear-gradient(100deg,#f7faff_0%,#f1f6fd_55%,#e6f0fc_100%)]"
     >
-      <div className="relative z-10 mx-auto h-[440px] max-w-[1440px] px-[55px] pt-[34px]">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-[18px] pt-[40px] pb-[36px] sm:px-[32px] lg:h-[440px] lg:px-[55px] lg:pt-[34px] lg:pb-0">
         <div data-reveal>
         <div className="flex items-center gap-3">
           <span className="eyebrow">For overseas Pakistanis</span>
           <span className="h-[2px] w-[42px] bg-brand-600" />
         </div>
-        <h2 className="font-display mt-[14px] text-[36px] leading-[1.02] font-extrabold text-ink">
-          Your property, checked
-          <br />
+        <h2 className="font-display mt-[12px] text-[27px] leading-[1.08] lg:mt-[14px] lg:text-[36px] lg:leading-[1.02] font-extrabold text-ink">
+          Your property, checked <br className="hidden lg:block" />
           by people you trust.
         </h2>
-        <p className="mt-[16px] text-[15px] leading-[1.3] text-[#4b5a70]">
-          Invest with confidence from anywhere in the world. We
-          <br />
+        <p className="mt-[12px] max-w-[420px] text-[14.5px] leading-[1.45] text-[#4b5a70] lg:mt-[16px] lg:max-w-none lg:text-[15px] lg:leading-[1.3]">
+          Invest with confidence from anywhere in the world. We <br className="hidden lg:block" />
           visit, inspect and send you a dated photo report.
         </p>
         </div>
 
-        <div data-reveal="fade" className="mt-[24px] flex items-start">
+        <div data-reveal="fade" className="mt-[22px] grid grid-cols-3 gap-[10px] lg:mt-[24px] lg:flex lg:items-start lg:gap-0">
           {steps.map(({ icon: Icon, title, text }, i) => (
             <div key={title} className="flex items-start">
               {i > 0 && (
-                <ChevronRight className="child-right mx-[12px] mt-[44px] size-[20px] text-ink/70" strokeWidth={2} style={delay(180 + i * 120)} />
+                <ChevronRight className="child-right mx-[12px] mt-[44px] hidden size-[20px] text-ink/70 lg:block" strokeWidth={2} style={delay(180 + i * 120)} />
               )}
-              <div className="child-up w-[178px]" style={delay(120 + i * 120)}>
-                <div className="grid size-[56px] place-items-center rounded-[14px] bg-[#dcebfd]">
-                  <Icon className="size-[25px] text-brand-600" strokeWidth={1.9} />
+              <div className="child-up lg:w-[178px]" style={delay(120 + i * 120)}>
+                <div className="grid size-[44px] place-items-center rounded-[12px] bg-[#dcebfd] lg:size-[56px] lg:rounded-[14px]">
+                  <Icon className="size-[21px] lg:size-[25px] text-brand-600" strokeWidth={1.9} />
                 </div>
-                <div className="mt-[12px] text-[15px] leading-[1.05] font-bold whitespace-pre-line text-ink">{title}</div>
-                <div className="mt-[6px] text-[14px] leading-[1.3] whitespace-nowrap text-muted">
-                  {text[0]}
-                  <br />
+                <div className="mt-[10px] text-[13.5px] leading-[1.1] font-bold text-ink lg:mt-[12px] lg:text-[15px] lg:leading-[1.05] lg:whitespace-pre-line">{title.replace("\n", " ")}</div>
+                <div className="mt-[4px] text-[12px] leading-[1.35] text-muted lg:mt-[6px] lg:text-[14px] lg:leading-[1.3] lg:whitespace-nowrap">
+                  {text[0]} <br className="hidden lg:block" />
                   {text[1]}
                 </div>
               </div>
@@ -58,13 +55,13 @@ export function Overseas() {
         </div>
 
         {/* report card */}
-        <div data-reveal="report" style={delay(150)} className="absolute top-[44px] left-[735px] w-[458px] -rotate-[4deg] rounded-[22px] border border-white bg-white/95 p-[18px] shadow-[0_30px_60px_-24px_rgba(15,42,82,0.35)]">
+        <div data-reveal="report" style={delay(150)} className="relative mt-[30px] w-full max-w-[458px] -rotate-[2deg] rounded-[20px] border border-white bg-white/95 p-[14px] lg:absolute lg:top-[44px] lg:left-[520px] lg:mt-0 lg:w-[458px] lg:-rotate-[4deg] lg:rounded-[22px] lg:p-[18px] xl:left-[735px] shadow-[0_30px_60px_-24px_rgba(15,42,82,0.35)]">
           <div className="flex items-center gap-3 pl-[10px]">
             <ShieldCheck className="size-[40px] fill-brand-400 text-white" strokeWidth={1.6} />
             <span className="text-[15px] font-bold text-ink">Property Inspection Report</span>
           </div>
           <div className="mt-[14px] grid grid-cols-[1.75fr_1fr] gap-[8px]">
-            <div className="relative h-[190px] overflow-hidden rounded-[10px]">
+            <div className="relative h-[150px] overflow-hidden rounded-[10px] lg:h-[190px]">
               <Image src="/img/inspection-house.jpg" alt="Inspected house exterior" fill sizes="280px" className="object-cover" />
             </div>
             <div className="grid gap-[8px]">
@@ -77,7 +74,7 @@ export function Overseas() {
             </div>
           </div>
           <div className="mt-[14px] flex items-end justify-between px-[8px]">
-            <div className="space-y-[6px] text-[14px] text-ink">
+            <div className="space-y-[6px] text-[13px] text-ink lg:text-[14px]">
               <div className="flex items-center gap-[10px]">
                 <CalendarDays className="size-[17px] text-ink/70" /> Visited: 22 Nov 2026
               </div>
@@ -95,7 +92,7 @@ export function Overseas() {
       {/* airplane window (generated photo asset) */}
       <div
         data-reveal="fade"
-        className="settle-img absolute top-0 right-0 h-full w-[330px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_26%),linear-gradient(to_top,transparent,black_12%)] [mask-composite:intersect]"
+        className="settle-img absolute top-0 right-0 hidden h-full w-[330px] overflow-hidden lg:block [mask-image:linear-gradient(to_right,transparent,black_26%),linear-gradient(to_top,transparent,black_12%)] [mask-composite:intersect]"
       >
         {/* tilted + slight side-on perspective, oversized so the cabin wall covers the corners */}
         <div className="absolute top-[-26%] right-[-25%] bottom-[3%] left-[16%] origin-top-left [transform:perspective(900px)_rotateY(-16deg)_rotate(7deg)]">

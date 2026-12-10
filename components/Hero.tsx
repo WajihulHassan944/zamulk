@@ -5,31 +5,31 @@ import { SearchPanel } from "./SearchPanel";
 export function Hero() {
   return (
     <>
-      <section className="relative h-[640px] overflow-hidden bg-[#f3f6fb]">
+      <section className="relative flex flex-col overflow-hidden bg-[#f3f6fb] pb-[22px] lg:block lg:h-[640px] lg:pb-0">
         {/* full villa photo: roof to driveway visible, like the design */}
-        <div className="absolute top-[-30px] bottom-0 right-0 w-[67%] overflow-hidden">
+        <div className="relative order-2 mt-[18px] h-[230px] w-full overflow-hidden sm:h-[320px] lg:absolute lg:top-[-30px] lg:right-0 lg:bottom-0 lg:order-none lg:mt-0 lg:h-auto lg:w-[67%]">
           <Image
             src="/img/hero-villa.jpg"
             alt="Modern luxury villa at golden hour"
             fill
             priority
-            sizes="67vw"
-            className="hero-settle object-cover object-[60%_0%]"
+            sizes="(min-width: 1024px) 67vw, 100vw"
+            className="hero-settle object-cover object-[60%_35%] lg:object-[60%_0%]"
           />
           {/* soft left wash so the photo melts into the page */}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#f3f6fb_0%,rgba(243,246,251,0.7)_10%,rgba(243,246,251,0)_30%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#f3f6fb_0%,rgba(243,246,251,0)_28%,rgba(243,246,251,0)_70%,#f3f6fb_100%)] lg:bg-[linear-gradient(90deg,#f3f6fb_0%,rgba(243,246,251,0.7)_10%,rgba(243,246,251,0)_30%)]" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-[150px] bg-[linear-gradient(0deg,rgba(236,243,252,0.9),rgba(236,243,252,0))]" />
+        <div className="absolute inset-x-0 bottom-0 hidden h-[150px] lg:block bg-[linear-gradient(0deg,rgba(236,243,252,0.9),rgba(236,243,252,0))]" />
         <Image
           src="/img/mosque-lineart.png"
           alt=""
           width={640}
           height={578}
-          className="hero-rise pointer-events-none absolute bottom-[6px] left-[-18px] w-[340px] opacity-90 [animation-delay:700ms] [mask-image:linear-gradient(to_top,black_72%,transparent),linear-gradient(to_right,transparent,black_12%)] [mask-composite:intersect]"
+          className="hero-rise pointer-events-none absolute bottom-[6px] left-[-18px] hidden w-[340px] lg:block opacity-90 [animation-delay:700ms] [mask-image:linear-gradient(to_top,black_72%,transparent),linear-gradient(to_right,transparent,black_12%)] [mask-composite:intersect]"
         />
 
-        <div className="relative mx-auto h-full max-w-[1440px] px-[75px]">
-          <h1 className="font-display pt-[92px] text-[52px] leading-[1.04] font-extrabold tracking-[-0.02em] text-ink">
+        <div className="relative order-1 px-[18px] pt-[26px] sm:px-[32px] lg:mx-auto lg:h-full lg:max-w-[1440px] lg:px-[48px] lg:pt-0 xl:px-[75px]">
+          <h1 className="font-display text-[34px] leading-[1.06] sm:text-[44px] lg:pt-[92px] lg:text-[52px] lg:leading-[1.04] font-extrabold tracking-[-0.02em] text-ink">
             <span className="mask-line">
               <span>Find a home that’s</span>
             </span>
@@ -39,7 +39,7 @@ export function Hero() {
               actually
               <svg
                 viewBox="0 0 200 22"
-                className="draw-brush pointer-events-none absolute -bottom-[11px] left-[-3px] w-[150px]"
+                className="draw-brush pointer-events-none absolute -bottom-[0.21em] left-[-0.06em] w-[2.88em]"
                 aria-hidden="true"
               >
                 <defs>
@@ -59,28 +59,33 @@ export function Hero() {
               </span>
             </span>
           </h1>
-          <p className="hero-rise [animation-delay:380ms] mt-[22px] text-[16.5px] text-[#45556c]">
+          <p className="hero-rise mt-[16px] text-[15px] text-[#45556c] [animation-delay:380ms] lg:mt-[22px] lg:text-[16.5px]">
             Fresh, verified listings. Real brokers. Fast responses.
           </p>
 
-          <div className="hero-rise [animation-delay:520ms] absolute top-[322px] left-[167px] w-[1140px]">
-            <SearchPanel />
+        </div>
+
+        <div className="hero-rise relative order-3 z-10 -mt-[56px] px-[12px] [animation-delay:520ms] sm:px-[32px] lg:absolute lg:inset-x-0 lg:top-[322px] lg:mt-0 lg:px-0">
+          <div className="mx-auto max-w-[1440px] lg:px-[48px] xl:px-[75px] min-[1440px]:pr-0 min-[1440px]:pl-[167px]">
+            <div className="min-[1440px]:w-[1140px]">
+              <SearchPanel />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Trust strip */}
       <div className="border-y border-[#dbe8f8] bg-[#e9f2fd]">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-center">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-3 px-[10px] py-[12px] lg:flex lg:h-[76px] lg:items-center lg:justify-center lg:p-0">
           {[
             { icon: ShieldCheck, label: "Broker verified" },
             { icon: CalendarDays, label: "Reconfirmed every 30 days" },
             { icon: Trash2, label: "Expired listings removed" },
           ].map(({ icon: Icon, label }, i) => (
-            <div key={label} className="hero-rise flex items-center" style={{ animationDelay: `${900 + i * 100}ms` }}>
-              {i > 0 && <span className="mx-[58px] h-[30px] w-px bg-[#b9cde6]" />}
-              <Icon className="size-[32px] text-brand-600" strokeWidth={1.7} />
-              <span className="ml-[16px] text-[16px] font-medium text-ink">{label}</span>
+            <div key={label} className="hero-rise flex flex-col items-center gap-[6px] text-center lg:flex-row lg:gap-0 lg:text-left" style={{ animationDelay: `${900 + i * 100}ms` }}>
+              {i > 0 && <span className="mx-[58px] hidden h-[30px] w-px bg-[#b9cde6] lg:block" />}
+              <Icon className="size-[24px] text-brand-600 lg:size-[32px]" strokeWidth={1.7} />
+              <span className="text-[12px] leading-tight font-medium text-ink lg:ml-[16px] lg:text-[16px]">{label}</span>
             </div>
           ))}
         </div>

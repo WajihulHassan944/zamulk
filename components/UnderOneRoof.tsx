@@ -57,6 +57,19 @@ type Service = {
   badge?: string;
 };
 
+const CTA_HREF: Record<string, string> = {
+  buy: "/buy",
+  rent: "/rent",
+  wanted: "/wanted#post",
+  verified: "/buy",
+  projects: "/projects",
+  overseas: "/overseas",
+  broker: "/broker-desk",
+  agencies: "/agents",
+  insights: "/projects",
+  maps: "/buy",
+};
+
 const services: Service[] = [
   { id: "buy", icon: House, tile: "Buy", dock: "Buy", sub: "Homes, plots & more", title: "Buy property", desc: "Verified homes, plots and commercial properties across top cities.", cta: "Browse homes for sale" },
   { id: "rent", icon: KeyRound, tile: "Rent", dock: "Rent", sub: "Find rental properties", title: "Rent a home", desc: "Houses, portions and flats with real, current availability.", cta: "Browse rentals" },
@@ -347,7 +360,7 @@ export function UnderOneRoof() {
         <Image src="/img/uor-skyline.png" alt="" fill sizes="1600px" className="object-contain object-bottom" />
       </div>
 
-      <div className="relative mx-auto h-full max-w-[1440px]">
+      <div className="uor-wrap relative mx-auto h-full max-w-[1440px]">
         {/* ── copy (shared by both states; slides between them) ── */}
         <div className="uor-copy absolute top-0 left-0 w-[420px]">
           <div className="uor-rise flex items-center gap-3" style={delay(0)}>
@@ -559,7 +572,7 @@ export function UnderOneRoof() {
                     >
                       <span className="flex flex-col items-center">
                         <Icon className="uor-tile-icon size-[26px]" strokeWidth={1.7} />
-                        <span className="mt-[6px] text-[12.5px] leading-[1.12] font-bold whitespace-pre-line">{sv.tile}</span>
+                        <span className="uor-tile-label mt-[6px] text-[12.5px] leading-[1.12] font-bold whitespace-pre-line">{sv.tile}</span>
                       </span>
                       {sv.badge && (
                         <span className="absolute -top-[7px] -right-[8px] rounded-full bg-brand-600 px-[7px] py-[1px] text-[10.5px] font-bold text-white shadow-soft">
@@ -615,7 +628,7 @@ export function UnderOneRoof() {
             <div className="relative mt-[16px] min-h-0 flex-1">
               <Preview id={s.id} />
             </div>
-            <a href="#" className="uor-s btn-primary mt-[14px] flex h-[42px] items-center justify-center gap-2 rounded-[11px] text-[14px] font-semibold" style={delay(420)}>
+            <a href={CTA_HREF[s.id] ?? "/buy"} className="uor-s btn-primary mt-[14px] flex h-[42px] items-center justify-center gap-2 rounded-[11px] text-[14px] font-semibold" style={delay(420)}>
               {s.cta} <ArrowRight className="size-[16px]" strokeWidth={2.2} />
             </a>
           </div>

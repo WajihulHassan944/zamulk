@@ -63,18 +63,18 @@ const articles = [
 
 export function Projects() {
   return (
-    <section id="projects" className="mx-auto max-w-[1440px] px-[30px] pt-[30px]">
-      <div data-reveal className="flex items-end justify-between">
-        <h2 className="font-display text-[26px] leading-none font-extrabold text-ink">New projects by developers</h2>
-        <a href="#" className="flex items-center gap-2 text-[14.5px] font-semibold text-brand-600 hover:underline">
-          View all projects <ArrowRight className="size-[19px]" strokeWidth={2.4} />
+    <section id="projects" className="mx-auto max-w-[1440px] px-[16px] sm:px-[24px] lg:px-[30px] pt-[30px]">
+      <div data-reveal className="flex items-end justify-between gap-[12px]">
+        <h2 className="font-display text-[22px] leading-[1.15] lg:text-[26px] leading-none font-extrabold text-ink">New projects by developers</h2>
+        <a href="/projects" className="flex shrink-0 items-center gap-[6px] text-[13px] font-semibold whitespace-nowrap text-brand-600 hover:underline lg:gap-2 lg:text-[14.5px]">
+          <span className="hidden sm:inline">View all projects</span><span className="sm:hidden">View all</span> <ArrowRight className="size-[19px]" strokeWidth={2.4} />
         </a>
       </div>
-      <div className="mt-[22px] grid grid-cols-3 gap-[23px]">
+      <div className="swipe-row -mx-[16px] mt-[18px] flex gap-[14px] overflow-x-auto px-[16px] pb-[14px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:mt-[22px] lg:grid lg:grid-cols-3 lg:gap-[23px] lg:overflow-visible lg:p-0">
         {projects.map((p, i) => (
-          <article key={p.name} data-reveal style={delay(i * 90)} className="card hover-lift img-zoom overflow-hidden">
-            <div className="relative h-[176px] overflow-hidden">
-              <Image src={p.img} alt={p.name} fill sizes="450px" className="object-cover" />
+          <article key={p.name} data-reveal style={delay(i * 90)} className="card hover-lift img-zoom w-[84%] max-w-[380px] shrink-0 overflow-hidden lg:w-auto lg:max-w-none">
+            <div className="relative h-[160px] overflow-hidden lg:h-[176px]">
+              <Image src={p.img} alt={p.name} fill sizes="(min-width: 1024px) 450px, 85vw" className="object-cover" />
               <span className={`absolute top-[12px] left-[16px] rounded-[8px] px-[12px] py-[5px] text-[14px] font-semibold text-white ${p.statusClass}`}>
                 {p.status}
               </span>
@@ -89,12 +89,12 @@ export function Projects() {
                 </div>
                 <div className="pr-[10px]">{p.dev}</div>
               </div>
-              <div className="mt-[12px] flex items-center justify-between border-t border-line pt-[12px]">
+              <div className="mt-[12px] flex flex-wrap items-center justify-between gap-x-[10px] gap-y-[6px] border-t border-line pt-[12px]">
                 <div className="text-[14px] whitespace-nowrap text-muted">
                   Starting <span className="ml-1 text-[15px] font-bold text-brand-600">{p.price}</span>
                 </div>
-                <div className="flex items-center gap-[7px] text-[13.5px] whitespace-nowrap text-ink/80">
-                  <CalendarDays className="size-[16px]" /> 3-year installment plan
+                <div className="flex items-center gap-[7px] text-[12.5px] whitespace-nowrap text-ink/80 lg:text-[13.5px]">
+                  <CalendarDays className="size-[16px]" /> 3-year plan
                 </div>
               </div>
             </div>
@@ -107,11 +107,11 @@ export function Projects() {
 
 export function MarketInsights() {
   return (
-    <section className="mx-auto max-w-[1440px] px-[30px] pt-[34px]">
-      <h2 data-reveal className="font-display text-[26px] leading-none font-extrabold text-ink">Market insights</h2>
-      <div className="mt-[16px] grid grid-cols-[640px_1fr] gap-[30px]">
-        <div data-reveal style={delay(80)}>
-          <div className="text-[14.5px] text-ink/85">
+    <section className="mx-auto max-w-[1440px] px-[16px] sm:px-[24px] lg:px-[30px] pt-[34px]">
+      <h2 data-reveal className="font-display text-[22px] leading-none lg:text-[26px] font-extrabold text-ink">Market insights</h2>
+      <div className="mt-[16px] grid grid-cols-1 gap-[30px] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] xl:grid-cols-[640px_minmax(0,1fr)]">
+        <div data-reveal style={delay(80)} className="min-w-0">
+          <div className="text-[13px] text-ink/85 lg:text-[14.5px]">
             <span className="font-bold text-ink">Bahria Town Phase 8</span>
             <span className="mx-2">·</span>10 Marla plot avg. price<span className="mx-2">·</span>last 12 months
           </div>
@@ -120,15 +120,15 @@ export function MarketInsights() {
           </div>
         </div>
         <div>
-          <div data-reveal style={delay(120)} className="flex items-center justify-between">
-            <div className="text-[17px] font-bold text-ink">Area guides &amp; market updates</div>
-            <a href="#" className="flex items-center gap-2 text-[14px] font-semibold text-brand-600 hover:underline">
-              View all articles <ArrowRight className="size-[18px]" strokeWidth={2.4} />
+          <div data-reveal style={delay(120)} className="flex items-center justify-between gap-[10px]">
+            <div className="text-[16px] font-bold lg:text-[17px] text-ink">Area guides &amp; market updates</div>
+            <a href="#" className="flex shrink-0 items-center gap-[6px] text-[13px] font-semibold whitespace-nowrap text-brand-600 hover:underline lg:gap-2 lg:text-[14px]">
+              View all <ArrowRight className="size-[18px]" strokeWidth={2.4} />
             </a>
           </div>
-          <div className="mt-[14px] grid grid-cols-3 gap-[18px]">
+          <div className="swipe-row -mx-[16px] mt-[14px] flex gap-[12px] overflow-x-auto px-[16px] pb-[14px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-[18px] lg:overflow-visible lg:p-0">
             {articles.map((a, i) => (
-              <a key={a.title} href="#" data-reveal style={delay(160 + i * 70)} className="card hover-lift img-zoom block overflow-hidden">
+              <a key={a.title} href="#" data-reveal style={delay(160 + i * 70)} className="card hover-lift img-zoom block w-[230px] shrink-0 overflow-hidden lg:w-auto">
                 <div className="relative h-[128px] overflow-hidden">
                   <Image src={a.img} alt="" fill sizes="230px" className="object-cover" />
                 </div>

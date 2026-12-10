@@ -131,7 +131,8 @@ html[data-scrolled] .site-header {
   transform-origin: left center;
   transition: transform 0.25s var(--ease-micro);
 }
-.nav-link:hover::after {
+.nav-link:hover::after,
+.nav-link.is-active::after {
   transform: scaleX(1);
 }
 .hdr-in {
@@ -440,18 +441,6 @@ html[data-scrolled] .site-header {
 }
 
 /* Desktop-only build: phones see a "coming soon" screen */
-.mobile-notice {
-  display: none;
-}
-@media (max-width: 1023px) {
-  .desktop-site {
-    display: none;
-  }
-  .mobile-notice {
-    display: flex;
-  }
-}
-
 /* ───────────────────────── "Under one roof" services section ─────────────────────────
    Closed: compact invitation (villa + roof + "Step inside").
    Open: the roof lifts, ten tiles unfold out of the house, preview + dock rise in.
@@ -1028,5 +1017,212 @@ html[data-scrolled] .site-header {
   from {
     opacity: 0;
     translate: 0 24px;
+  }
+}
+
+/* ───────────────────────── Responsive foundations ───────────────────────── */
+/* Decorative bleeds must never create sideways scrolling on phones. */
+html,
+body {
+  overflow-x: clip;
+}
+html.menu-open {
+  overflow: hidden;
+}
+.mobile-menu {
+  animation: menu-in 0.32s var(--ease-premium) both;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+.menu-item {
+  animation: menu-item 0.45s var(--ease-premium) both;
+}
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+/* Horizontal swipe rows on phones (card carousels). */
+.swipe-row {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 14px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.swipe-row::-webkit-scrollbar {
+  display: none;
+}
+.swipe-row > * {
+  scroll-snap-align: start;
+}
+
+/* ── "Under one roof": laptops between 1280 and 1439px get the 1440 composition zoomed to fit ── */
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .uor {
+    zoom: 0.889;
+  }
+}
+@media (min-width: 1366px) and (max-width: 1439px) {
+  .uor {
+    zoom: 0.9486;
+  }
+}
+/* ── below 1280px the composition restacks: copy, stage (scaled), invitation / dock + preview ── */
+@media (max-width: 1279px) {
+  .uor,
+  .uor[data-state="open"] {
+    height: auto;
+    padding-bottom: 72px;
+    transition: none;
+  }
+  .uor-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 680px;
+    padding: 44px 18px 0;
+  }
+  .uor-copy,
+  .uor[data-state="open"] .uor-copy {
+    position: static;
+    order: 1;
+    width: 100%;
+    translate: none;
+  }
+  .uor-copy h2 {
+    font-size: 30px;
+    margin-top: 12px;
+  }
+  .uor-copy [lang="ur"] {
+    font-size: 17px;
+    text-align: right;
+  }
+  .uor-only-closed ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .uor-only-closed ul li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .uor-only-closed ul li > span:first-child:not([class*="grid"]) {
+    display: none;
+  }
+  .uor-only-closed ul li > span:last-child {
+    margin-left: 0;
+    font-size: 12.5px;
+  }
+  .uor-only-open ul {
+    margin-top: 16px;
+  }
+  /* the 620 × 580 stage, scaled to the column and centred */
+  .uor-stage-pos,
+  .uor[data-state="open"] .uor-stage-pos {
+    --s: 0.56;
+    position: relative;
+    order: 2;
+    align-self: flex-start;
+    left: 50%;
+    margin-top: 6px;
+    margin-bottom: calc(580px * (var(--s) - 1));
+    transform-origin: 0 0;
+    transform: translateX(calc(-310px * var(--s))) scale(var(--s));
+    transition: none;
+  }
+  .uor-tile-label {
+    display: none;
+  }
+  .uor-tile .uor-tile-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .uor-invite {
+    position: static;
+    order: 3;
+    width: auto;
+    border: 0;
+    padding: 0;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .uor-invite .uor-step {
+    margin-inline: auto;
+  }
+  .uor[data-state="open"] .uor-invite {
+    display: none;
+  }
+  .uor-min {
+    top: 16px;
+    right: 18px;
+  }
+  .uor-dock {
+    position: static;
+    order: 4;
+    display: flex;
+    width: calc(100% + 36px);
+    margin: 8px -18px 0;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .uor-dock::-webkit-scrollbar {
+    display: none;
+  }
+  .uor-dock-item {
+    flex: 0 0 auto;
+    min-width: 104px;
+    scroll-snap-align: start;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: var(--shadow-soft);
+  }
+  .uor-dock-item > span:first-child {
+    display: none;
+  }
+  .uor-card {
+    position: static;
+    order: 5;
+    width: 100%;
+    max-width: 400px;
+    margin-top: 10px;
+  }
+  .uor[data-state="closed"] .uor-card,
+  .uor[data-state="closed"] .uor-dock,
+  .uor[data-state="closed"] .uor-only-open,
+  .uor[data-state="open"] .uor-only-closed {
+    display: none;
+  }
+}
+@media (min-width: 420px) and (max-width: 1279px) {
+  .uor-stage-pos,
+  .uor[data-state="open"] .uor-stage-pos {
+    --s: 0.62;
+  }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .uor-stage-pos,
+  .uor[data-state="open"] .uor-stage-pos {
+    --s: 0.9;
+  }
+  .uor-copy h2 {
+    font-size: 36px;
+  }
+}
+@media (max-width: 1279px) {
+  .uor[data-state="open"] .uor-stage-pos {
+    margin-top: 36px;
   }
 }
