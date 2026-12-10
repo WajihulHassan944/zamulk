@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { HelpBand, Icon, PageHero, SectionHead, Wrap } from "@/components/site/kit";
+import { Camera, Eye, Globe2, Timer } from "lucide-react";
+import { HelpBand, PageHero, SectionHead, Steps, TrustStrip, Wrap } from "@/components/site/kit";
 import { Pano360 } from "@/components/site/Pano360";
+import { V360Card, V360Packages, V360_GROUPS, V360_STEPS, quote } from "@/components/site/V360Parts";
+import { WhatsAppIcon } from "@/components/icons";
 import { MotionRoot } from "@/components/Motion";
-import { delay } from "@/components/motion-utils";
 import { VISION360 } from "@/lib/market";
 
 export const metadata: Metadata = {
@@ -21,32 +20,58 @@ const ROOMS = [
   { name: "Master bedroom", img: "/img/gallery-bedroom.jpg" },
 ];
 
+const TRUST = [
+  [Timer, "48 hours", "From shoot to live tour"],
+  [Camera, "One visit", "For most homes"],
+  [Globe2, "Seen worldwide", "Buyers in Dubai, London, Toronto"],
+  [Eye, "More enquiries", "Tour listings get more serious calls"],
+] as const;
+
 export default function Page() {
   return (
     <main className="pb-[30px]">
-      <PageHero compact crumbs={[["Vision360"]]} eyebrow="Vision360 by Zamulk" title="See it properly" accent="before you visit." sub="Virtual tours, 3D and mapping that let buyers in Dubai, London or Lahore walk a property as if they were there." />
-      <Wrap className="mt-[30px]">
-        <Pano360 rooms={ROOMS} />
+      <PageHero compact photo="/img/gallery-terrace.jpg" crumbs={[["Vision360"]]} eyebrow="Vision360 by Zamulk" title="See it properly" accent="before you visit" sub="Virtual tours, 3D and mapping that let buyers in Dubai, London or Lahore walk a property as if they were there.">
+        <div className="flex flex-wrap gap-[10px]">
+          <a href={quote("a Vision360 shoot")} target="_blank" rel="noreferrer" className="flex h-[42px] items-center gap-[8px] rounded-full bg-[#25d366] px-[16px] text-[13.5px] font-semibold text-white transition hover:brightness-105">
+            <WhatsAppIcon className="size-[16px]" /> Book a shoot
+          </a>
+          <a href="#tour" className="flex h-[42px] items-center gap-[8px] rounded-full border border-brand-200 bg-white/80 px-[16px] text-[13.5px] font-semibold text-ink backdrop-blur transition hover:border-brand-400">
+            Try a sample tour
+          </a>
+        </div>
+      </PageHero>
+      <Wrap className="relative z-10 mt-[22px]">
+        <TrustStrip items={TRUST} />
       </Wrap>
-      <Wrap className="mt-[50px]">
-        <SectionHead eyebrow="Services" title="What we capture and build" />
-        <div className="mt-[16px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
-          {VISION360.map((v, i) => (
-            <Link key={v.slug} href={`/vision360/${v.slug}`} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay((i % 6) * 50)}>
-              <span className="relative block aspect-[16/9] overflow-hidden">
-                <Image src={v.img} alt="" fill sizes="(min-width:1280px) 420px, (min-width:640px) 45vw, 92vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
-                <span className="absolute bottom-[10px] left-[10px] grid size-[40px] place-items-center rounded-[12px] bg-white/92 text-brand-600 backdrop-blur">
-                  <Icon name={v.icon} className="size-[20px]" />
-                </span>
-              </span>
-              <span className="flex flex-1 flex-col p-[15px]">
-                <span className="flex items-center justify-between text-[16px] font-bold text-ink group-hover:text-brand-600">
-                  {v.title} <ArrowRight className="size-[15px] transition group-hover:translate-x-[3px]" />
-                </span>
-                <span className="mt-[3px] text-[13.5px] text-muted">{v.tagline}</span>
-              </span>
-            </Link>
-          ))}
+      <Wrap className="mt-[40px]">
+        <SectionHead id="tour" title="Try a sample tour" sub="Drag to look around, or pick a room. This is exactly what your buyers see." />
+        <div className="mt-[14px]">
+          <Pano360 rooms={ROOMS} />
+        </div>
+      </Wrap>
+      {V360_GROUPS.map((g) => {
+        const items = g.slugs.map((s) => VISION360.find((v) => v.slug === s)!).filter(Boolean);
+        return (
+          <Wrap key={g.title} className="mt-[40px]">
+            <SectionHead title={g.title} />
+            <div className={`mt-[14px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 ${items.length === 3 ? "xl:grid-cols-3" : items.length === 4 ? "xl:grid-cols-4" : ""}`}>
+              {items.map((v, i) => (
+                <V360Card key={v.slug} v={v} i={i} />
+              ))}
+            </div>
+          </Wrap>
+        );
+      })}
+      <Wrap className="mt-[40px]">
+        <SectionHead title="How a shoot works" />
+        <div className="mt-[14px]">
+          <Steps steps={V360_STEPS} />
+        </div>
+      </Wrap>
+      <Wrap className="mt-[40px]">
+        <SectionHead title="Packages" sub="Every quote is tailored to the property. These are the packages most clients start from." />
+        <div className="mt-[14px]">
+          <V360Packages />
         </div>
       </Wrap>
       <HelpBand title="Book a Vision360 shoot" sub="Most homes are captured in a single visit, with the tour live within 48 hours." />
