@@ -251,7 +251,7 @@ export function TrustStrip({ items }: { items: readonly (readonly [LucideIcon, s
 /** Numbered "how it works" steps. */
 export function Steps({ steps }: { steps: readonly (readonly [LucideIcon, string, string])[] }) {
   return (
-    <ol className="grid grid-cols-1 gap-[12px] md:grid-cols-3">
+    <ol className={`grid grid-cols-1 gap-[12px] ${steps.length === 4 ? "sm:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3"}`}>
       {steps.map(([I, t, d], i) => (
         <li key={t} className="card relative flex gap-[14px] p-[18px]" data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
           <span className="relative grid size-[46px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
