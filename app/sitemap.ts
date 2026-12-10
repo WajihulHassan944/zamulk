@@ -1,22 +1,39 @@
 import type { MetadataRoute } from "next";
+import { ARTICLES, THREADS } from "@/lib/content";
 import { listings } from "@/lib/listings";
+import { NETWORK_CATS, PRODUCT_CATS, SERVICE_CATS, VISION360 } from "@/lib/market";
+import { NAV_GROUPS } from "@/lib/nav";
+import { CITIES, PROPERTY_TYPES, SOCIETIES } from "@/lib/places";
 import { SITE_URL } from "@/lib/site";
 
-const PAGES: [path: string, priority: number, freq: "daily" | "weekly" | "monthly"][] = [
-  ["/", 1, "daily"],
-  ["/buy", 0.9, "daily"],
-  ["/rent", 0.9, "daily"],
-  ["/projects", 0.8, "weekly"],
-  ["/wanted", 0.7, "daily"],
-  ["/agents", 0.7, "weekly"],
-  ["/overseas", 0.7, "monthly"],
-  ["/broker-desk", 0.6, "monthly"],
-  ["/add-property", 0.5, "monthly"],
-];
+type Freq = "daily" | "weekly" | "monthly";
+
+const TOP: Record<string, [number, Freq]> = {
+  "/": [1, "daily"],
+  "/buy": [0.9, "daily"],
+  "/rent": [0.9, "daily"],
+  "/projects": [0.8, "weekly"],
+  "/wanted": [0.7, "daily"],
+  "/agents": [0.7, "weekly"],
+  "/all-cities": [0.8, "weekly"],
+  "/societies": [0.8, "weekly"],
+};
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const url = (path: string, priority: number, changeFrequency: Freq) => ({ url: `${SITE_URL}${path}`, changeFrequency, priority });
+  const nav = Array.from(new Set(["/", ...NAV_GROUPS.flatMap((g) => g.links.map(([, h]) => h))])).filter((h) => !h.includes("#"));
   return [
-    ...PAGES.map(([path, priority, changeFrequency]) => ({ url: `${SITE_URL}${path}`, changeFrequency, priority })),
-    ...listings.map((l) => ({ url: `${SITE_URL}/property/${l.id}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...nav.map((h) => url(h, ...(TOP[h] ?? [0.6, "monthly" as Freq]))),
+    ...CITIES.map((c) => url(`/${c.slug}`, 0.8, "daily")),
+    ...CITIES.flatMap((c) => PROPERTY_TYPES.flatMap((t) => (t.rent ? ["sale", "rent"] : ["sale"]).map((p) => url(`/${c.slug}/${t.slug}-for-${p}`, 0.7, "daily")))),
+    ...CITIES.map((c) => url(`/societies/${c.slug}`, 0.6, "weekly")),
+    ...SOCIETIES.map((s) => url(`/society/${s.slug}`, 0.7, "weekly")),
+    ...ARTICLES.map((a) => url(`/blog/${a.slug}`, 0.6, "monthly")),
+    ...THREADS.map((t) => url(`/forum/${t.slug}`, 0.5, "weekly")),
+    ...PRODUCT_CATS.map((c) => url(`/products/${c.slug}`, 0.5, "weekly")),
+    ...SERVICE_CATS.map((c) => url(`/services/${c.slug}`, 0.5, "weekly")),
+    ...NETWORK_CATS.map((c) => url(`/networks/${c.slug}`, 0.4, "monthly")),
+    ...VISION360.map((v) => url(`/vision360/${v.slug}`, 0.5, "monthly")),
+    ...listings.map((l) => url(`/property/${l.id}`, 0.6, "weekly")),
   ];
 }

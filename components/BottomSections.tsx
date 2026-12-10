@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CONTACT } from "@/lib/site";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -220,10 +221,10 @@ const footerCols: { title: string; links: [string, string][] }[] = [
     title: "For Professionals",
     links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-in"], ["Pricing", "/broker-desk#pricing"]],
   },
-  { title: "Resources", links: [["Area Guides", "#"], ["Market Insights", "#"], ["News & Updates", "#"]] },
+  { title: "Resources", links: [["Area Guides", "/all-cities"], ["Societies", "/societies"], ["Market Insights", "/real-estate-reports"], ["News & Updates", "/news"], ["Area Calculator", "/calculate-area"], ["Price Assessment", "/property-assessment"]] },
   {
     title: "Company",
-    links: [["About Zamulk", "#"], ["Contact Us", "#"], ["Careers", "#"], ["Privacy Policy", "#"], ["Terms & Conditions", "#"]],
+    links: [["About Zamulk", "/about-us"], ["Contact Us", "/contact-us"], ["Careers", "/careers"], ["Advertise", "/advertise-with-us"], ["Privacy Policy", "/privacy-policy"], ["Terms & Conditions", "/terms-conditions"], ["Site Map", "/site-map"]],
   },
 ];
 
@@ -268,8 +269,8 @@ export function Footer() {
           </form>
           <div className="mt-[14px] text-[14px] font-semibold">Follow us</div>
           <div className="mt-[10px] flex gap-[12px]">
-            {[FacebookIcon, InstagramIcon, LinkedInIcon, YouTubeIcon].map((I, i) => (
-              <a key={i} href="#" className="grid size-[38px] place-items-center rounded-full bg-white/12 transition duration-200 hover:-translate-y-[2px] hover:bg-white/22">
+            {([[FacebookIcon, CONTACT.social.facebook, "Facebook"], [InstagramIcon, CONTACT.social.instagram, "Instagram"], [LinkedInIcon, CONTACT.social.linkedin, "LinkedIn"], [YouTubeIcon, CONTACT.social.youtube, "YouTube"]] as const).map(([I, href, label]) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={`Zamulk on ${label}`} className="grid size-[38px] place-items-center rounded-full bg-white/12 transition duration-200 hover:-translate-y-[2px] hover:bg-white/22">
                 <I className="size-[18px]" />
               </a>
             ))}
@@ -279,7 +280,7 @@ export function Footer() {
         <div className="col-span-2 sm:col-span-2 xl:ml-[36px] xl:w-[160px]">
           <div className="text-[14px] font-semibold whitespace-nowrap">Get the Zamulk app</div>
           <div className="mt-[12px] flex gap-[10px] xl:block xl:space-y-[10px]">
-            <a href="#" className="flex h-[46px] w-[150px] xl:w-auto items-center gap-[8px] rounded-[8px] border border-white/40 bg-black px-[10px] transition duration-200 hover:border-white/80">
+            <a href={CONTACT.playStore} target="_blank" rel="noreferrer" className="flex h-[46px] w-[150px] xl:w-auto items-center gap-[8px] rounded-[8px] border border-white/40 bg-black px-[10px] transition duration-200 hover:border-white/80">
               <GooglePlayIcon className="size-[22px]" />
               <span className="leading-none">
                 <span className="block text-[8px] uppercase">Get it on</span>

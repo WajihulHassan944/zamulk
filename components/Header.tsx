@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Menu, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, ChevronRight, Menu, Plus, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { NAV_GROUPS } from "@/lib/nav";
 
 const nav = [
   { label: "Buy", href: "/buy", hint: "Verified homes & plots" },
@@ -27,6 +28,18 @@ const nav = [
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const moreTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hoverMore = (on: boolean) => {
+    clearTimeout(moreTimer.current);
+    moreTimer.current = setTimeout(() => setMore(on), on ? 60 : 180);
+  };
+  // close the Explore panel whenever the route changes
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setMore(false);
+  }
   const isActive = (href: string) =>
     pathname === href ||
     pathname.startsWith(href + "/") ||
@@ -58,7 +71,7 @@ export function Header() {
           </Link>
 
           <nav
-            className="ml-[40px] hidden items-center gap-[26px] xl:flex min-[1400px]:ml-[72px] min-[1400px]:gap-[38px]"
+            className="ml-[36px] hidden items-center gap-[22px] xl:flex min-[1400px]:ml-[64px] min-[1400px]:gap-[34px]"
             aria-label="Main"
           >
             {nav.map((item) => {
@@ -74,6 +87,16 @@ export function Header() {
                 </Link>
               );
             })}
+            <div className="relative" onMouseEnter={() => hoverMore(true)} onMouseLeave={() => hoverMore(false)}>
+              <button
+                onClick={() => setMore((m) => !m)}
+                aria-expanded={more}
+                aria-controls="explore-menu"
+                className={`nav-link flex items-center gap-[4px] text-[14.5px] font-semibold transition-colors hover:text-brand-600 ${more ? "text-brand-600" : "text-ink"}`}
+              >
+                Explore <ChevronDown className={`size-[15px] transition-transform duration-300 ${more ? "rotate-180" : ""}`} />
+              </button>
+            </div>
           </nav>
 
           <div className="ml-auto flex items-center">
@@ -115,6 +138,31 @@ export function Header() {
             </button>
           </div>
         </div>
+        {more && (
+          <div
+            id="explore-menu"
+            onMouseEnter={() => hoverMore(true)}
+            onMouseLeave={() => hoverMore(false)}
+            className="explore-panel absolute inset-x-0 top-full hidden border-b border-line bg-white/97 shadow-[0_24px_50px_-28px_rgb(15_42_82/0.45)] backdrop-blur-md xl:block"
+          >
+            <div className="mx-auto grid max-w-[1440px] grid-cols-6 gap-[28px] px-[44px] pt-[26px] pb-[30px]">
+              {NAV_GROUPS.map((g, i) => (
+                <div key={g.title} className="menu-item" style={{ animationDelay: `${i * 30}ms` }}>
+                  <div className="text-[11.5px] font-bold tracking-[0.14em] text-muted uppercase">{g.title}</div>
+                  <ul className="mt-[10px] space-y-[7px]">
+                    {g.links.map(([l, h]) => (
+                      <li key={h}>
+                        <Link href={h} onClick={() => setMore(false)} className={`text-[13.5px] transition-colors hover:text-brand-600 ${isActive(h) ? "font-semibold text-brand-600" : "text-ink"}`}>
+                          {l}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </header>
 
       {open && (
@@ -149,6 +197,20 @@ export function Header() {
                 </Link>
               );
             })}
+            <div className="menu-item mt-[18px] space-y-[16px]" style={{ animationDelay: "280ms" }}>
+              {NAV_GROUPS.map((g) => (
+                <div key={g.title}>
+                  <div className="text-[11.5px] font-bold tracking-[0.14em] text-muted uppercase">{g.title}</div>
+                  <div className="mt-[8px] flex flex-wrap gap-[6px]">
+                    {g.links.map(([l, h]) => (
+                      <Link key={h} href={h} onClick={() => setOpen(false)} className={`rounded-full border px-[11px] py-[6px] text-[13px] font-semibold ${isActive(h) ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line text-ink"}`}>
+                        {l}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
             <div
               className="menu-item mt-[18px] grid grid-cols-2 gap-[10px]"
               style={{ animationDelay: "300ms" }}

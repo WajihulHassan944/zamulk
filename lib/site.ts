@@ -24,3 +24,20 @@ export const BASE_OPEN_GRAPH = {
   description: "Verified listings, real brokers, fast replies. Buy, rent, explore new projects or book an inspection from abroad.",
   images: [OG_IMAGE],
 };
+
+/** Head office and public contact details (from zamulk.com). */
+export const CONTACT = {
+  email: "info@zamulk.com.pk",
+  phones: ["+92 51 8731288", "+92 51 4572287"],
+  whatsapp: "https://wa.me/92518731288",
+  address: ["Office 21, Crown Plaza Commercial Market", "Chandni Chowk", "Rawalpindi, Pakistan"],
+  hours: "Mon–Sat, 9:00am–7:00pm",
+  social: {
+    facebook: "https://www.facebook.com/Zamulk",
+    instagram: "https://www.instagram.com/za_mulk",
+    linkedin: "https://www.linkedin.com/company/zamulk",
+    youtube: "https://www.youtube.com/channel/UCTw2UyiYepjgU8NpMBKYlqw",
+    twitter: "https://twitter.com/za_mulk",
+  },
+  playStore: "https://play.google.com/store/apps/details?id=com.pakeproperty.pak.e.property",
+};
