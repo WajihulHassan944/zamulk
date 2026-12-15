@@ -8,8 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { NAV_GROUPS } from "@/lib/nav";
 
 const nav = [
-  { label: "Buy", href: "/buy", hint: "Verified homes & plots" },
-  { label: "Rent", href: "/rent", hint: "Houses, flats & shops" },
+  { label: "Buy", href: "/properties/buy", hint: "Verified homes & plots" },
+  { label: "Rent", href: "/properties/rent", hint: "Houses, flats & shops" },
   {
     label: "Projects",
     href: "/projects",
@@ -43,7 +43,7 @@ export function Header() {
   const isActive = (href: string) =>
     pathname === href ||
     pathname.startsWith(href + "/") ||
-    (href === "/buy" && pathname.startsWith("/property/"));
+    (href === "/properties/buy" && pathname.startsWith("/property/"));
 
   // Close the menu on navigation; lock page scroll while it is open.
   useEffect(() => setOpen(false), [pathname]);

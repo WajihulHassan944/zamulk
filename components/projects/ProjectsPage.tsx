@@ -298,7 +298,7 @@ export function ProjectsPage() {
             <div className="p-[18px] sm:p-[24px]">
               <h2 className="font-display text-[19px] sm:text-[22px] leading-tight font-extrabold text-ink">Explore upcoming projects on map</h2>
               <p className="mt-[8px] text-[14px] text-muted">See new and upcoming developments across Islamabad, Rawalpindi and Lahore.</p>
-              <Link href="/buy" className="btn-primary mt-[18px] inline-flex h-[42px] items-center gap-[8px] rounded-[10px] px-[18px] text-[14px] font-semibold">
+              <Link href="/properties/buy" className="btn-primary mt-[18px] inline-flex h-[42px] items-center gap-[8px] rounded-[10px] px-[18px] text-[14px] font-semibold">
                 View projects on map <ArrowRight className="size-[16px]" />
               </Link>
             </div>

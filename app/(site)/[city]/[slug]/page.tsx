@@ -121,7 +121,7 @@ async function Content({ params }: P) {
               );
             })}
           </div>
-          <Link href={purpose === "rent" ? "/rent" : "/buy"} className="hidden h-[40px] shrink-0 items-center gap-[7px] rounded-full border border-line bg-white px-[15px] text-[13.5px] font-semibold text-ink hover:border-brand-300 md:flex">
+          <Link href={purpose === "rent" ? "/properties/rent" : "/properties/buy"} className="hidden h-[40px] shrink-0 items-center gap-[7px] rounded-full border border-line bg-white px-[15px] text-[13.5px] font-semibold text-ink hover:border-brand-300 md:flex">
             <SlidersHorizontal className="size-[15px]" /> All filters
           </Link>
         </Wrap>

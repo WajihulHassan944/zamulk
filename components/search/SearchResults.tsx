@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   Bell,
@@ -9,7 +8,6 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   CornerDownRight,
   Images,
   List,
@@ -20,10 +18,8 @@ import {
   Send,
   ShieldCheck,
   SlidersHorizontal,
-  Scale,
   Trees,
   Wallet,
-  X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { byPurpose, formatPKR, type Purpose } from "@/lib/listings";
@@ -34,6 +30,10 @@ import { FreshnessLens, LENS } from "./FreshnessLens";
 import { MapPanel, inPolygon, type Pt } from "./MapPanel";
 import { ResultCard } from "./ResultCard";
 import { MotionRoot } from "../Motion";
+import { ListingAside } from "./ListingAside";
+import { PropertyStories } from "./PropertyStories";
+import { CITIES, SOCIETIES, countFor, PROPERTY_TYPES, societyPath } from "@/lib/places";
+import { BUY, RENT } from "@/lib/routes";
 
 const COUNTS: Record<Purpose, readonly number[]> = {
   buy: [96, 218, 684, 1248],
@@ -92,7 +92,7 @@ const CHIPS = [
   { id: "Park facing", label: "Park facing", icon: Trees },
 ] as const;
 
-export function SearchResults({ purpose }: { purpose: Purpose }) {
+export function SearchResults({ purpose, initialType = "any", heading }: { purpose: Purpose; initialType?: string; heading?: string }) {
   const all = useMemo(() => byPurpose(purpose), [purpose]);
   const rent = purpose === "rent";
 
@@ -100,16 +100,15 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
   const [chips, setChips] = useState<string[]>(["verified"]);
   const [budget, setBudget] = useState<[number, number]>(BUDGET_DEFAULT[purpose]);
   const [loc, setLoc] = useState<(typeof LOCATIONS)[number]["value"]>("bt8");
-  const [type, setType] = useState<(typeof TYPES)[number]["value"]>("any");
+  const [type, setType] = useState<(typeof TYPES)[number]["value"]>((TYPES.find((t) => t.value === initialType)?.value ?? "any") as (typeof TYPES)[number]["value"]);
   const [area, setArea] = useState<(typeof AREAS)[number]["value"]>("any");
   const [more, setMore] = useState<(typeof MORE)[number]["value"]>("any");
   const [sort, setSort] = useState<(typeof SORTS)[number]["value"]>("fresh");
   const [saved, setSaved] = useState<string[]>([]);
-  const [compare, setCompare] = useState<string[]>([]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [polygon, setPolygon] = useState<Pt[] | null>(null);
-  const [mapWide, setMapWide] = useState(false);
+  const [mapWide, setMapWide] = useState(false); // List view (ads + trends) or Map view
   const [alerts, setAlerts] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -153,7 +152,6 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
   const inLens = all.filter((l) => l.confirmedHours <= LENS[lens].hours).length;
   const total = inLens ? Math.round((COUNTS[purpose][lens] * visible.size) / inLens) : 0;
   const locLabel = LOCATIONS.find((l) => l.value === loc)!.label.split(",")[0];
-  const compared = all.filter((l) => compare.includes(l.id));
   const hiddenCount = all.length - visible.size;
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string, max = 99) =>
@@ -163,15 +161,18 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
 
   return (
     <main className="search-page mx-auto max-w-[1440px] px-[12px] pt-[14px] pb-[120px] sm:px-[24px] lg:px-[30px] lg:pt-[22px]">
+      {/* Page title + popular locations (SEO: city and society keywords, like the original site) */}
+      <PopularLocations purpose={purpose} type={type} heading={heading} />
+
       {/* Search bar */}
       <section className="hero-rise card px-[14px] pt-[14px] pb-[12px] lg:px-[22px] lg:pt-[16px] lg:pb-[14px]" aria-label="Search">
         <div className="grid grid-cols-2 items-end gap-[10px] sm:grid-cols-3 xl:flex xl:gap-[14px]">
           <div className="seg relative col-span-2 grid h-[44px] shrink-0 sm:col-span-3 xl:w-[178px] grid-cols-2 rounded-[11px] bg-page p-[3px]">
             <span className="seg-thumb absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-[9px]" style={{ transform: rent ? "translateX(100%)" : "none" }} />
-            <Link href="/buy" aria-current={!rent ? "page" : undefined} className={`relative z-10 grid place-items-center text-[14px] font-semibold transition-colors ${!rent ? "text-white" : "text-ink/80 hover:text-ink"}`}>
+            <Link href={BUY} aria-current={!rent ? "page" : undefined} className={`relative z-10 grid place-items-center text-[14px] font-semibold transition-colors ${!rent ? "text-white" : "text-ink/80 hover:text-ink"}`}>
               Buy
             </Link>
-            <Link href="/rent" aria-current={rent ? "page" : undefined} className={`relative z-10 grid place-items-center text-[14px] font-semibold transition-colors ${rent ? "text-white" : "text-ink/80 hover:text-ink"}`}>
+            <Link href={RENT} aria-current={rent ? "page" : undefined} className={`relative z-10 grid place-items-center text-[14px] font-semibold transition-colors ${rent ? "text-white" : "text-ink/80 hover:text-ink"}`}>
               Rent
             </Link>
           </div>
@@ -233,7 +234,7 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
         <Dropdown value={sort} options={SORTS} onChange={setSort} prefix="Sort:" className="ml-auto w-[146px] min-w-0 sm:w-[196px] lg:ml-0" align="right" />
       </div>
 
-      <div className={`results-grid mt-[14px] grid items-start gap-[22px] lg:mt-[16px] ${mapWide ? "is-map-wide" : ""}`}>
+      <div className={`results-grid mt-[14px] grid items-start gap-[22px] lg:mt-[16px] ${mapWide ? "is-map-wide" : "is-list"}`}>
         <div className="results-main min-w-0 space-y-[12px] lg:space-y-[14px]">
           <FreshnessLens value={lens} onChange={setLensSync} counts={COUNTS[purpose]} />
           <BudgetRange steps={BUDGET[purpose]} value={budget} onChange={setBudget} />
@@ -249,13 +250,12 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
                       <ResultCard
                         l={l}
                         saved={saved.includes(l.id)}
-                        compared={compare.includes(l.id)}
                         hot={hovered === l.id || selected === l.id}
                         onSave={() => toggle(saved, setSaved, l.id)}
-                        onCompare={() => toggle(compare, setCompare, l.id, 3)}
                         onHover={setHovered}
                       />
                     </div>
+                    {idx === 1 && <PropertyStories purpose={purpose} />}
                     {idx === 3 && <SaveSearch on={alerts} onToggle={() => setAlerts((a) => !a)} loc={locLabel} />}
                   </div>
                 </div>
@@ -301,20 +301,26 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
           </nav>
         </div>
 
-        <aside className="map-col sticky top-[104px] h-[calc(100vh-124px)] min-h-[560px] max-lg:static max-lg:h-[calc(100svh-150px)] max-lg:min-h-[420px]" aria-label="Map">
-          <MapPanel
-            items={all}
-            visible={visible}
-            hovered={hovered}
-            onHover={setHovered}
-            selected={selected}
-            onSelect={setSelected}
-            polygon={polygon}
-            onPolygon={setPolygon}
-            expanded={mapWide}
-            onToggleExpand={() => setMapWide((w) => !w)}
-          />
-        </aside>
+        {mapWide ? (
+          <aside className="map-col sticky top-[104px] h-[calc(100vh-124px)] min-h-[560px] max-lg:static max-lg:h-[calc(100svh-150px)] max-lg:min-h-[420px]" aria-label="Map">
+            <MapPanel
+              items={all}
+              visible={visible}
+              hovered={hovered}
+              onHover={setHovered}
+              selected={selected}
+              onSelect={setSelected}
+              polygon={polygon}
+              onPolygon={setPolygon}
+              expanded
+              onToggleExpand={() => setMapWide(false)}
+            />
+          </aside>
+        ) : (
+          <aside className="ad-col" aria-label="Price trends and offers">
+            <ListingAside purpose={purpose} loc={locLabel} />
+          </aside>
+        )}
       </div>
 
       {/* Wanted strip */}
@@ -331,35 +337,6 @@ export function SearchResults({ purpose }: { purpose: Purpose }) {
         </Link>
       </section>
 
-      {/* Compare tray */}
-      <div className={`compare-tray fixed inset-x-0 bottom-[10px] z-40 mx-auto max-w-[1380px] px-[10px] lg:bottom-[16px] lg:px-[30px] ${compared.length ? "is-open" : ""}`} aria-hidden={!compared.length}>
-        <div className="card flex h-[64px] items-center gap-[12px] px-[14px] shadow-float lg:h-[76px] lg:gap-[20px] lg:px-[22px]">
-          <Scale className="size-[22px] text-brand-600" strokeWidth={2} />
-          <span className="text-[15px] font-semibold text-ink">
-            Compare (<span key={compared.length} className="digit-in">{compared.length}</span>)
-          </span>
-          <ChevronUp className="hidden size-[17px] text-ink lg:block" strokeWidth={2.4} />
-          <span className="hidden h-[36px] w-px bg-line lg:block" />
-          {compared.map((l) => (
-            <div key={l.id} className="pop-in flex items-center gap-[12px] max-lg:[&>span:not(:first-child)]:hidden max-lg:[&>button]:hidden">
-              <span className="relative h-[46px] w-[74px] overflow-hidden rounded-[8px]">
-                <Image src={l.img} alt="" fill sizes="74px" className="object-cover" />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-[14px] font-bold text-ink">{formatPKR(l.price)}</span>
-                <span className="block text-[12.5px] text-muted">{l.block}</span>
-              </span>
-              <button onClick={() => toggle(compare, setCompare, l.id)} aria-label="Remove from compare" className="grid size-[26px] place-items-center rounded-full bg-page text-ink transition hover:bg-brand-50">
-                <X className="size-[14px]" strokeWidth={2.6} />
-              </button>
-            </div>
-          ))}
-          {compared.length < 3 && <span className="hidden text-[13px] text-muted lg:inline">Add up to {3 - compared.length} more</span>}
-          <button className="btn-primary ml-auto flex h-[42px] shrink-0 items-center gap-[8px] rounded-[11px] px-[14px] text-[13.5px] font-semibold lg:h-[44px] lg:gap-[10px] lg:px-[24px] lg:text-[14.5px]" disabled={compared.length < 2}>
-            <Scale className="size-[18px]" /> Open compare
-          </button>
-        </div>
-      </div>
       <MotionRoot />
     </main>
   );
@@ -392,3 +369,53 @@ function SaveSearch({ on, onToggle, loc }: { on: boolean; onToggle: () => void; 
   );
 }
 
+
+const TYPE_SLUG: Record<string, string> = { any: "house", House: "house", Apartment: "flat", Plot: "plot", Commercial: "shop" };
+
+/** "5 Marla Houses for Sale in Islamabad"-style title with the most searched places and live counts. */
+function PopularLocations({ purpose, type, heading }: { purpose: Purpose; type: string; heading?: string }) {
+  const p = purpose === "rent" ? "rent" : "sale";
+  const t = PROPERTY_TYPES.find((x) => x.slug === TYPE_SLUG[type])!;
+  const [city, setCity] = useState("rawalpindi");
+  const c = CITIES.find((x) => x.slug === city)!;
+  const socs = SOCIETIES.filter((s) => s.city === city);
+  const title = heading ?? `${t.plural} for ${p} in Pakistan`;
+  return (
+    <section className="mb-[12px]">
+      <nav aria-label="Breadcrumb" className="text-[12.5px] text-muted">
+        <Link href="/" className="hover:text-brand-600">Zamulk</Link> <span className="mx-[5px]">›</span>
+        <Link href={purpose === "rent" ? RENT : BUY} className="hover:text-brand-600">Property for {p}</Link> <span className="mx-[5px]">›</span>
+        <span className="font-semibold text-ink">{c.name}</span>
+      </nav>
+      <h1 className="font-display mt-[6px] text-[24px] leading-tight font-extrabold text-ink lg:text-[30px]">{title}</h1>
+      <div className="card mt-[10px] px-[14px] py-[12px] lg:px-[18px]">
+        <div className="flex flex-wrap items-center gap-[6px]">
+          {CITIES.slice(0, 6).map((x) => (
+            <button key={x.slug} onClick={() => setCity(x.slug)} aria-pressed={city === x.slug} className={`h-[32px] rounded-[9px] border px-[12px] text-[13px] font-semibold transition ${city === x.slug ? "border-ink bg-white text-ink ring-1 ring-ink" : "border-line bg-white text-ink/75 hover:border-brand-300"}`}>
+              {x.name}
+            </button>
+          ))}
+          <Link href={`/${c.slug}/${t.slug}-for-${p}`} className="ml-auto hidden text-[13px] font-semibold text-ink hover:text-brand-600 sm:block">
+            {c.name} {t.plural} for {p === "rent" ? "Rent" : "Sale"} ›
+          </Link>
+        </div>
+        <ul className="mt-[10px] grid grid-cols-2 gap-x-[16px] gap-y-[6px] text-[13.5px] sm:grid-cols-3 lg:grid-cols-5">
+          {socs.map((s, i) => (
+            <li key={s.slug}>
+              <Link href={societyPath(s)} className="text-ink hover:text-brand-600">
+                {s.name} <span className="text-muted">({Math.round((countFor(c, t, p) * (0.34 - i * 0.07))).toLocaleString("en-US")})</span>
+              </Link>
+            </li>
+          ))}
+          {PROPERTY_TYPES.filter((x) => x.group === "Residential" && x.slug !== t.slug).slice(0, 5 - Math.min(socs.length, 4)).map((x) => (
+            <li key={x.slug}>
+              <Link href={`/${c.slug}/${x.slug}-for-${p}`} className="text-ink hover:text-brand-600">
+                {x.plural} in {c.name} <span className="text-muted">({countFor(c, x, p).toLocaleString("en-US")})</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

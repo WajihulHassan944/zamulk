@@ -171,7 +171,7 @@ export function SimilarHomes({ items }: { items: Listing[] }) {
       </div>
       <div ref={track} className="no-scrollbar mt-[14px] flex snap-x snap-mandatory gap-[14px] overflow-x-auto pb-[6px]">
         {items.map((l) => (
-          <Link key={l.id} href={`/property/${l.id}`} className="card hover-lift img-zoom w-[72%] shrink-0 snap-start overflow-hidden sm:w-[calc((100%-28px)/3)] xl:w-[calc((100%-42px)/4)]">
+          <Link key={l.id} href={`${l.path}`} className="card hover-lift img-zoom w-[72%] shrink-0 snap-start overflow-hidden sm:w-[calc((100%-28px)/3)] xl:w-[calc((100%-42px)/4)]">
             <div className="relative h-[124px] overflow-hidden">
               <Image src={l.img} alt="" fill sizes="220px" className="object-cover" />
               <FreshBadge hours={l.confirmedHours} className="absolute bottom-[8px] left-[8px] !h-[22px] !text-[10.5px]" />

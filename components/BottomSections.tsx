@@ -3,15 +3,9 @@ import Link from "next/link";
 import { CONTACT } from "@/lib/site";
 import {
   ArrowRight,
-  ArrowRightLeft,
-  BadgeCheck,
-  Calculator,
   ChevronDown,
-  ChevronRight,
   Home,
-  Layers,
   Send,
-  Star,
   Target,
 } from "lucide-react";
 import {
@@ -23,112 +17,6 @@ import {
   WhatsAppIcon,
   YouTubeIcon,
 } from "./icons";
-import { delay } from "./motion-utils";
-
-const agencies = [
-  { name: "Premium Estate", rating: "4.9", reviews: "312", logo: "premium-estate", w: 38, bg: "bg-[#eef1f6]" },
-  { name: "Apex Properties", rating: "4.8", reviews: "268", logo: "apex-properties", w: 40, bg: "bg-[#eef1f6]" },
-  { name: "Zenith Links", rating: "4.8", reviews: "190", logo: "zenith-links", w: 64, bg: "bg-transparent" },
-  { name: "Bahria Associates", rating: "4.7", reviews: "176", logo: "bahria-associates", w: 44, bg: "bg-[#eef1f6]" },
-  { name: "Capital Realtors", rating: "4.9", reviews: "301", logo: "capital-realtors", w: 40, bg: "bg-[#eef1f6]" },
-];
-
-const testimonials = [
-  {
-    img: "/img/avatar-1.jpg",
-    quote: "“Found my dream home in Bahria Town. The listing was accurate and the response was super fast.”",
-    name: "Adeel Khan",
-    role: "Home Buyer",
-    city: "Rawalpindi",
-  },
-  {
-    img: "/img/avatar-2.jpg",
-    quote: "“As an agency, Zamulk gives us real, serious leads. The Broker Desk has made our work easier.”",
-    name: "Sarah Ali",
-    role: "Agency Owner",
-    city: "Islamabad",
-  },
-  {
-    img: "/img/avatar-3.jpg",
-    quote: "“Living in Dubai, it’s great to have a trusted local team for property visits and updates.”",
-    name: "Usman Baig",
-    role: "Overseas Pakistani",
-    city: "Dubai",
-  },
-];
-
-const tools = [
-  { fx: "fx-grow", icon: <Calculator className="size-[24px] text-brand-600" strokeWidth={1.8} />, title: "Affordability calculator", sub: "See how much you can buy or rent." },
-  { fx: "fx-swap", icon: <ArrowRightLeft className="size-[22px] text-brand-600" strokeWidth={2} />, title: "Marla ↔ Kanal converter", sub: "Quickly convert property area." },
-  { fx: "fx-lift", icon: <Layers className="size-[24px] text-brand-600" strokeWidth={1.8} />, title: "Compare properties", sub: "Analyse listings side by side." },
-  { fx: "fx-tilt", icon: <WhatsAppIcon className="size-[26px] text-[#1faa53]" />, title: "WhatsApp price alerts", sub: "Get new listings in your desired area." },
-];
-
-export function Agencies() {
-  return (
-    <section id="agents" className="mx-auto max-w-[1440px] px-[16px] sm:px-[24px] lg:px-[30px] pt-[34px]">
-      <div data-reveal className="flex items-end justify-between gap-[12px]">
-        <h2 className="font-display text-[22px] leading-[1.15] font-extrabold text-ink lg:text-[26px] lg:leading-none">Top verified agencies</h2>
-        <Link href="/agents" className="flex shrink-0 items-center gap-[6px] text-[13px] font-semibold whitespace-nowrap text-brand-600 hover:underline lg:gap-2 lg:text-[14px]">
-          View all<span className="hidden sm:inline"> agencies</span> <ArrowRight className="size-[18px]" strokeWidth={2.4} />
-        </Link>
-      </div>
-      <div className="swipe-row -mx-[16px] mt-[16px] flex gap-[10px] overflow-x-auto px-[16px] pb-[12px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:mt-[18px] lg:grid lg:grid-cols-5 lg:gap-[15px] lg:overflow-visible lg:p-0">
-        {agencies.map((a, i) => (
-          <Link key={a.name} href="/agents" data-reveal="soft" style={delay(i * 50)} className="card hover-lift flex h-[88px] w-[250px] shrink-0 items-center gap-[12px] px-[14px] lg:h-[96px] lg:w-auto">
-            <div className={`grid size-[56px] shrink-0 lg:size-[64px] place-items-center rounded-full ${a.bg}`}>
-              <Image src={`/img/agencies/${a.logo}.png`} alt="" width={a.w} height={a.w} className="h-auto object-contain" style={{ width: a.w }} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-[5px] text-[16px] font-bold whitespace-nowrap text-ink">
-                {a.name}
-                <BadgeCheck className="size-[19px] shrink-0 fill-brand-500 text-white" strokeWidth={2} />
-              </div>
-              <div className="mt-[4px] flex items-center gap-[6px] text-[14px] text-ink">
-                <Star className="size-[16px] fill-[#f5a623] text-[#f5a623]" />
-                <span className="font-semibold">{a.rating}</span>
-                <span className="text-muted">({a.reviews})</span>
-              </div>
-              <div className="mt-[3px] text-[14px] text-muted">120 active listings</div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function Testimonials() {
-  return (
-    <section className="mx-auto max-w-[1440px] px-[16px] sm:px-[24px] lg:px-[30px] pt-[34px]">
-      <h2 data-reveal className="font-display text-[22px] leading-[1.15] font-extrabold text-ink lg:text-[26px] lg:leading-none">What our users say</h2>
-      <div className="swipe-row -mx-[16px] mt-[16px] flex gap-[12px] overflow-x-auto px-[16px] pb-[12px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:mt-[20px] lg:grid lg:grid-cols-[1.05fr_1fr_1.05fr] lg:gap-[20px] lg:overflow-visible lg:p-0">
-        {testimonials.map((t, i) => (
-          <figure key={t.name} data-reveal style={delay(i * 100)} className="card flex w-[86%] max-w-[400px] shrink-0 items-start gap-[14px] px-[16px] pt-[18px] pb-[18px] lg:h-[150px] lg:w-auto lg:max-w-none lg:gap-[16px] lg:px-[18px] lg:pt-[20px] lg:pb-0">
-            <div className="child-scale relative size-[60px] lg:size-[88px] shrink-0 overflow-hidden rounded-full" style={delay(i * 100 + 120)}>
-              <Image src={t.img} alt={t.name} fill sizes="88px" className="scale-[1.35] object-cover object-[50%_28%]" />
-            </div>
-            <div>
-              <svg viewBox="0 0 24 18" className="h-[18px] w-[24px] text-brand-500" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M0 18V10.5C0 4.7 3 1.2 8.6 0l1 2.4C6.6 3.4 5.1 5.4 5 8.2h4.4V18H0Zm13.6 0V10.5C13.6 4.7 16.6 1.2 22.2 0l1 2.4c-3 1-4.5 3-4.6 5.8H23V18h-9.4Z"
-                />
-              </svg>
-              <blockquote className="mt-[6px] text-[13.5px] leading-[1.4] text-ink lg:text-[14px] lg:leading-[1.38]">{t.quote}</blockquote>
-              <figcaption className="mt-[8px]">
-                <div className="text-[14.5px] font-bold text-ink">{t.name}</div>
-                <div className="text-[14px] text-muted">
-                  {t.role} <span className="mx-1">·</span> {t.city}
-                </div>
-              </figcaption>
-            </div>
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function WantedBar() {
   return (
@@ -162,28 +50,6 @@ export function WantedBar() {
   );
 }
 
-export function SmartTools() {
-  return (
-    <section className="mx-auto max-w-[1440px] px-[16px] sm:px-[24px] lg:px-[30px] pt-[30px]">
-      <h2 data-reveal className="font-display text-[22px] leading-[1.15] font-extrabold text-ink lg:text-[26px] lg:leading-none">Smart tools for smarter decisions</h2>
-      <div className="mt-[16px] grid gap-[10px] sm:grid-cols-2 lg:mt-[18px] xl:grid-cols-4 xl:gap-[14px]">
-        {tools.map((t, i) => (
-          <a key={t.title} href={i === 3 ? "/buy" : "/property/bt8-10m-overseas-a#afford"} data-reveal="soft" style={delay(i * 60)} className="card hover-lift group flex h-[74px] items-center px-[14px]">
-            <div className="grid size-[50px] shrink-0 place-items-center rounded-full bg-[#eaf2fd] transition-colors duration-200 group-hover:bg-brand-100">
-              <span className={`grid place-items-center ${t.fx}`}>{t.icon}</span>
-            </div>
-            <div className="ml-[14px] min-w-0 flex-1">
-              <div className="truncate text-[14.5px] font-bold text-ink">{t.title}</div>
-              <div className="mt-[2px] truncate text-[13px] text-muted">{t.sub}</div>
-            </div>
-            {i > 0 && <ChevronRight className="size-[18px] text-ink/70 transition-transform duration-200 group-hover:translate-x-[3px]" />}
-          </a>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function CtaBand() {
   return (
     <section className="mx-auto max-w-[1440px] px-[16px] pt-[26px] pb-[16px] sm:px-[24px]">
@@ -204,9 +70,9 @@ export function CtaBand() {
           <div className="font-display text-[16px] leading-tight font-bold xl:text-[18px] xl:leading-none xl:whitespace-nowrap">Get WhatsApp alerts for new listings</div>
           <div className="mt-[4px] text-[13px] text-white/90 xl:mt-[6px] xl:text-[14px] xl:whitespace-nowrap">Be the first to know about properties in your area.</div>
         </div>
-        <a href="/buy" className="col-start-2 justify-self-start xl:ml-auto inline-flex h-[36px] shrink-0 items-center rounded-[8px] bg-white px-[18px] transition hover:bg-brand-50 active:scale-[0.98] text-[14px] font-bold whitespace-nowrap text-brand-600">
+        <Link href="/properties/buy" className="col-start-2 justify-self-start xl:ml-auto inline-flex h-[36px] shrink-0 items-center rounded-[8px] bg-white px-[18px] transition hover:bg-brand-50 active:scale-[0.98] text-[14px] font-bold whitespace-nowrap text-brand-600">
           Subscribe Now
-        </a>
+        </Link>
       </div>
     </section>
   );
@@ -215,7 +81,7 @@ export function CtaBand() {
 const footerCols: { title: string; links: [string, string][] }[] = [
   {
     title: "Property",
-    links: [["Buy Property", "/buy"], ["Rent Property", "/rent"], ["New Projects", "/projects"], ["Wanted Requests", "/wanted"]],
+    links: [["Buy Property", "/properties/buy"], ["Rent Property", "/properties/rent"], ["New Projects", "/projects"], ["Wanted Requests", "/wanted"]],
   },
   {
     title: "For Professionals",

@@ -41,7 +41,7 @@ function ago(hours: number) {
 /** Verified listing card: freshness on the photo, agency mark in the corner. `row` lays it out horizontally (list view). */
 export function ListingCard({ l, priority, row }: { l: Listing; priority?: boolean; row?: boolean }) {
   return (
-    <Link href={`/property/${l.id}`} className={`card hover-lift group overflow-hidden ${row ? "flex flex-col sm:flex-row" : "block"}`}>
+    <Link href={`${l.path}`} className={`card hover-lift group overflow-hidden ${row ? "flex flex-col sm:flex-row" : "block"}`}>
       <span className={`relative block shrink-0 overflow-hidden ${row ? "aspect-[16/10] sm:aspect-auto sm:w-[300px]" : "aspect-[16/10]"}`}>
         <Image src={l.img} alt={l.title} fill sizes="(min-width:1280px) 420px, (min-width:640px) 45vw, 92vw" priority={priority} className="object-cover transition duration-700 group-hover:scale-[1.04]" />
         <span className="absolute bottom-[10px] left-[10px] flex items-center gap-[6px] rounded-[8px] bg-white/94 px-[8px] py-[4px] text-[11.5px] font-semibold text-ink shadow-[0_4px_14px_-6px_rgb(0_0_0/0.35)] backdrop-blur">

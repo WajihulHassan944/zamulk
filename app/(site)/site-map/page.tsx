@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
-import { CITIES, PROPERTY_TYPES, SOCIETIES } from "@/lib/places";
+import { CITIES, PROPERTY_TYPES, SOCIETIES, societyPath } from "@/lib/places";
 import { NAV_GROUPS } from "@/lib/nav";
 
 export const metadata: Metadata = {
@@ -59,7 +59,7 @@ export default function Page() {
         <div className="text-[12px] font-bold tracking-[0.14em] text-muted uppercase">Societies</div>
         <div className="mt-[10px] flex flex-wrap gap-[8px]">
           {SOCIETIES.map((s) => (
-            <Link key={s.slug} href={`/society/${s.slug}`} className="rounded-full border border-line bg-white px-[12px] py-[6px] text-[13px] font-semibold text-ink hover:border-brand-300 hover:text-brand-600">
+            <Link key={s.slug} href={societyPath(s)} className="rounded-full border border-line bg-white px-[12px] py-[6px] text-[13px] font-semibold text-ink hover:border-brand-300 hover:text-brand-600">
               {s.name}
             </Link>
           ))}

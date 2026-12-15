@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Building2, Home, Landmark, MapPinned, TrendingUp } from "lucide-react";
 import { Crumbs, SectionHead, Wrap, type Crumb } from "./kit";
-import { CITIES, PROPERTY_TYPES, pkrShort, societiesIn, type City, type PropType, type Purpose } from "@/lib/places";
+import { CITIES, PROPERTY_TYPES, pkrShort, societiesIn, type City, type PropType, type Purpose, societyPath } from "@/lib/places";
 
 export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?: string; accent?: string; sub?: string; crumbs?: Crumb[] }) {
   return (
@@ -54,7 +54,7 @@ export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?:
 export function PopularSearches({ c, type, purpose = "sale" }: { c: City; type?: PropType; purpose?: Purpose }) {
   const t = type ?? PROPERTY_TYPES[0];
   const links: [string, string, "home" | "city" | "society"][] = [
-    ...societiesIn(c.slug).map((s) => [`${t.plural} for ${purpose} in ${s.name}`, `/society/${s.slug}`, "society"] as [string, string, "society"]),
+    ...societiesIn(c.slug).map((s) => [`${t.plural} for ${purpose} in ${s.name}`, societyPath(s), "society"] as [string, string, "society"]),
     ...PROPERTY_TYPES.filter((x) => x.slug !== t.slug && (purpose === "sale" || x.rent))
       .slice(0, 6)
       .map((x) => [`${x.plural} for ${purpose} in ${c.name}`, `/${c.slug}/${x.slug}-for-${purpose}`, "home"] as [string, string, "home"]),

@@ -4,7 +4,7 @@ import { ArrowRight, BarChart3, Clock3, Flame, Home, Play, TrendingDown, Trendin
 import { HelpBand, PageHero, SectionHead, Wrap } from "./kit";
 import { MotionRoot } from "../Motion";
 import { delay } from "../motion-utils";
-import { ARTICLES, KIND_META, type Article, type ArticleKind } from "@/lib/content";
+import { ARTICLES, KIND_META, type Article, type ArticleKind, articlePath } from "@/lib/content";
 
 const PULSE = [
   [Wallet, "Price per Marla, Islamabad", "PKR 14.2 Lac", "+9% a year", true],
@@ -64,7 +64,7 @@ export function ArticleHub({ kind }: { kind?: ArticleKind }) {
       {lead && (
         <Wrap className="mt-[26px]">
           <div className={`grid grid-cols-1 gap-[16px] ${side.length ? "lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]" : ""}`}>
-            <Link href={`/blog/${lead.slug}`} className="group relative block min-h-[340px] overflow-hidden rounded-[20px] shadow-[0_18px_40px_-24px_rgb(15_27_45/0.5)] lg:min-h-[420px]" data-reveal>
+            <Link href={articlePath(lead)} className="group relative block min-h-[340px] overflow-hidden rounded-[20px] shadow-[0_18px_40px_-24px_rgb(15_27_45/0.5)] lg:min-h-[420px]" data-reveal>
               <Image src={lead.img} alt={lead.title} fill priority sizes="(min-width:1024px) 60vw, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
               <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_26_58/0)_30%,rgb(8_26_58/0.88)_100%)]" />
               {lead.kind === "video" && <PlayBadge big />}
@@ -94,7 +94,7 @@ export function ArticleHub({ kind }: { kind?: ArticleKind }) {
                 <ol className="mt-[6px] flex flex-1 flex-col">
                   {side.map((a, i) => (
                     <li key={a.slug} className="flex-1 border-t border-line first:border-t-0">
-                      <Link href={`/blog/${a.slug}`} className="group flex h-full items-center gap-[12px] py-[11px]">
+                      <Link href={articlePath(a)} className="group flex h-full items-center gap-[12px] py-[11px]">
                         <span className="relative size-[74px] shrink-0 overflow-hidden rounded-[12px]">
                           <Image src={a.img} alt="" fill sizes="74px" className="object-cover transition duration-500 group-hover:scale-105" />
                           {a.kind === "video" && (
@@ -200,7 +200,7 @@ export function ArticleHub({ kind }: { kind?: ArticleKind }) {
 
 export function ArticleCard({ a, i = 0 }: { a: Article; i?: number }) {
   return (
-    <Link href={`/blog/${a.slug}`} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay(i * 60)}>
+    <Link href={articlePath(a)} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay(i * 60)}>
       <span className="relative block aspect-[16/10] overflow-hidden">
         <Image src={a.img} alt={a.title} fill sizes="(min-width:1280px) 420px, (min-width:640px) 45vw, 92vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
         {a.kind === "video" && <PlayBadge />}
@@ -220,7 +220,7 @@ export function ArticleCard({ a, i = 0 }: { a: Article; i?: number }) {
 
 function ReportCard({ a, i }: { a: Article; i: number }) {
   return (
-    <Link href={`/blog/${a.slug}`} className="card hover-lift group grid grid-cols-[120px_minmax(0,1fr)] overflow-hidden sm:grid-cols-[200px_minmax(0,1fr)]" data-reveal style={delay(i * 60)}>
+    <Link href={articlePath(a)} className="card hover-lift group grid grid-cols-[120px_minmax(0,1fr)] overflow-hidden sm:grid-cols-[200px_minmax(0,1fr)]" data-reveal style={delay(i * 60)}>
       <span className="relative block min-h-[150px] overflow-hidden">
         <Image src={a.img} alt="" fill sizes="200px" className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       </span>

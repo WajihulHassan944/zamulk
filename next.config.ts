@@ -8,18 +8,16 @@ const LEGACY: [string, string][] = [
   ["/dashboard", "/desk"],
   ["/properties/add", "/add-property"],
   ["/properties/add/:path*", "/add-property"],
-  ["/properties", "/buy"],
-  ["/properties/:path*", "/buy"],
+  ["/properties", "/properties/buy"],
   ["/sms-advertise", "/advertise-with-us#sms"],
   ["/blogs", "/blog"],
   ["/blogs/:path*", "/blog"],
   ["/agent/:path*", "/agents"],
-  ["/auction-room", "/auctionroom"],
-  ["/auction-room/:path*", "/auctionroom"],
+  ["/auction-room/:path+", "/auction-room"],
   ["/about-agents", "/agents"],
-  ["/about-properties", "/buy"],
+  ["/about-properties", "/properties/buy"],
   ["/about-projects", "/projects"],
-  ["/about-auction-room", "/auctionroom"],
+  ["/about-auction-room", "/auction-room"],
   ["/about-software", "/broker-desk"],
   ["/about-search-on-map", "/search-on-maps"],
   ["/draw-on-maps", "/search-on-maps"],
@@ -35,9 +33,19 @@ const LEGACY: [string, string][] = [
   ["/sitemap", "/site-map"],
 ];
 
+/**
+ * The original zamulk.com URLs are canonical (/properties/buy, /auction-room, /society/{city}/{slug},
+ * /property/{slug}-{id}, /blog/{slug}-{id}). The short paths used during the redesign forward to them.
+ */
+const SHORT: [string, string][] = [
+  ["/buy", "/properties/buy"],
+  ["/rent", "/properties/rent"],
+  ["/auctionroom", "/auction-room"],
+];
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return LEGACY.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [...LEGACY, ...SHORT].map(([source, destination]) => ({ source, destination, permanent: true }));
   },
   /* config options here */
   cacheComponents: true,

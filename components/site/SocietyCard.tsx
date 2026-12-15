@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { delay } from "../motion-utils";
-import { pkrShort, type Society } from "@/lib/places";
+import { pkrShort, type Society, societyPath } from "@/lib/places";
 
 const STATUS_TONE: Record<Society["status"], string> = {
   "NOC approved": "bg-[#e7f7ee] text-verified-dark",
@@ -13,7 +13,7 @@ const STATUS_TONE: Record<Society["status"], string> = {
 export function SocietyCard({ s, i = 0, wide }: { s: Society; i?: number; wide?: boolean }) {
   if (wide)
     return (
-      <Link href={`/society/${s.slug}`} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay(i * 60)}>
+      <Link href={societyPath(s)} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay(i * 60)}>
         <span className="relative block aspect-[2.6/1] overflow-hidden">
           <Image src={s.img} alt={s.name} fill sizes="(min-width:1280px) 460px, (min-width:640px) 45vw, 92vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
           <span className={`absolute top-[10px] left-[10px] flex items-center gap-[5px] rounded-[8px] px-[9px] py-[4px] text-[11.5px] font-bold shadow-sm ${STATUS_TONE[s.status]}`}>
@@ -39,7 +39,7 @@ export function SocietyCard({ s, i = 0, wide }: { s: Society; i?: number; wide?:
       </Link>
     );
   return (
-    <Link href={`/society/${s.slug}`} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay(i * 60)}>
+    <Link href={societyPath(s)} className="card hover-lift group flex flex-col overflow-hidden" data-reveal style={delay(i * 60)}>
       <span className="relative block aspect-[16/9] overflow-hidden">
         <Image src={s.img} alt={s.name} fill sizes="(min-width:1280px) 420px, (min-width:640px) 45vw, 92vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
         <span className={`absolute top-[10px] left-[10px] flex items-center gap-[5px] rounded-full px-[9px] py-[4px] text-[11.5px] font-bold ${STATUS_TONE[s.status]}`}>

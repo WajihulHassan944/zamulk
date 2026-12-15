@@ -1,5 +1,6 @@
 "use client";
 
+import { listings } from "@/lib/listings";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -770,7 +771,7 @@ function Published({ title, onAnother }: { title: string; onAnother: () => void 
         “{title}” is now on Zamulk with a <b className="text-verified-dark">Verified · Confirmed just now</b> badge. We’ll remind you on WhatsApp to re-confirm it every 7 days.
       </p>
       <div className="mt-[22px] flex justify-center gap-[12px]">
-        <Link href="/property/bt8-10m-overseas-a" className="btn-primary flex h-[46px] items-center gap-[8px] rounded-[12px] px-[22px] text-[15px] font-semibold">
+        <Link href={listings[0].path} className="btn-primary flex h-[46px] items-center gap-[8px] rounded-[12px] px-[22px] text-[15px] font-semibold">
           View listing <ArrowRight className="size-[16px]" />
         </Link>
         <button onClick={onAnother} className="flex h-[46px] items-center gap-[8px] rounded-[12px] border border-line px-[20px] text-[15px] font-semibold text-ink transition hover:border-brand-400">

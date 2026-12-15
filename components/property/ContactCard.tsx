@@ -4,11 +4,12 @@ import Image from "next/image";
 import { BadgeCheck, CalendarDays, CheckCircle2, ChevronRight, Mail, Phone, PhoneCall, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "../icons";
+import { requestContact } from "../LeadGate";
 
 const TIMES = ["10:00 AM", "12:00 PM", "3:00 PM", "5:00 PM"];
 
 /** Sticky agent card with an inline "Book a visit" picker for the next five days. */
-export function ContactCard({ agency, agencyLogo, replyMins }: { agency: string; agencyLogo: string; replyMins: number }) {
+export function ContactCard({ id, title, agency, agencyLogo, replyMins }: { id: string; title: string; agency: string; agencyLogo: string; replyMins: number }) {
   const [days, setDays] = useState<{ wd: string; d: string }[]>([]);
   const [day, setDay] = useState(0);
   const [time, setTime] = useState(1);
@@ -56,10 +57,10 @@ export function ContactCard({ agency, agencyLogo, replyMins }: { agency: string;
           </div>
         </div>
         <div className="grid grid-cols-[1.4fr_1fr] gap-[10px] px-[18px] pt-[16px] pb-[18px]">
-          <button className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] bg-[#1faa53] text-[14.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(31_170_83/0.9)] transition hover:brightness-105 active:scale-[0.98]">
+          <button onClick={() => requestContact({ id, agency, title, via: "whatsapp" })} className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] bg-[#1faa53] text-[14.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(31_170_83/0.9)] transition hover:brightness-105 active:scale-[0.98]">
             <WhatsAppIcon className="size-[19px]" /> WhatsApp
           </button>
-          <button className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] border border-[#d9e1ec] bg-white text-[14.5px] font-semibold text-ink transition hover:border-brand-400">
+          <button onClick={() => requestContact({ id, agency, title, via: "call" })} className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] border border-[#d9e1ec] bg-white text-[14.5px] font-semibold text-ink transition hover:border-brand-400">
             <Phone className="size-[16px] fill-ink" strokeWidth={1.5} /> Call
           </button>
         </div>

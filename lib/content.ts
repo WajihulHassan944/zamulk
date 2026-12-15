@@ -182,7 +182,15 @@ export const ARTICLES: Article[] = [
   },
 ];
 
-export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug);
+/** Original zamulk.com post ids: /blog/{slug}-{id} */
+export const articleId = (a: Article) => 61 + ARTICLES.indexOf(a);
+export const articlePath = (a: Article) => `/blog/${a.slug}-${articleId(a)}`;
+/** Accepts "slug-61" (canonical) or the bare slug. */
+export const getArticle = (key: string) => {
+  const n = key.match(/-(\d+)$/);
+  const byId = n ? ARTICLES.find((a) => articleId(a) === +n[1] && key === `${a.slug}-${n[1]}`) : undefined;
+  return byId ?? ARTICLES.find((a) => a.slug === key);
+};
 
 export type Thread = { slug: string; title: string; cat: string; author: string; city: string; replies: number; views: number; ago: string; solved?: boolean; body: string; answers: { who: string; role: string; ago: string; text: string; votes: number }[] };
 

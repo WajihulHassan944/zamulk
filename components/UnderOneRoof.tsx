@@ -40,7 +40,9 @@ import {
   Users,
   Zap,
   type LucideIcon,
+  Sparkles,
 } from "lucide-react";
+import { Typewriter } from "./ui/Typewriter";
 import { CountUp } from "./Motion";
 import { delay } from "./motion-utils";
 
@@ -59,16 +61,16 @@ type Service = {
 };
 
 const CTA_HREF: Record<string, string> = {
-  buy: "/buy",
-  rent: "/rent",
+  buy: "/properties/buy",
+  rent: "/properties/rent",
   wanted: "/wanted#post",
-  verified: "/buy",
+  verified: "/properties/buy",
   projects: "/projects",
   overseas: "/overseas",
   broker: "/broker-desk",
   agencies: "/agents",
   insights: "/projects",
-  maps: "/buy",
+  maps: "/properties/buy",
 };
 
 const services: Service[] = [
@@ -370,21 +372,21 @@ export function UnderOneRoof() {
           </div>
           <h2 id="uor-title" className="font-display mt-[16px] text-[40px] leading-[1.06] font-extrabold tracking-[-0.02em] text-ink">
             <span className="uor-rise block" style={delay(80)}>
-              Everything property,
+              Click or call,
             </span>
             <span className="uor-rise block" style={delay(160)}>
-              under <span className="uor-gradient-text">one roof.</span>
+              <span className="uor-gradient-text">we do it.</span>
             </span>
           </h2>
           <p lang="ur" dir="rtl" className="uor-rise font-urdu mt-[12px] text-left text-[19px] leading-[1.95] text-brand-600" style={delay(260)}>
-            جائیداد سے جڑی ہر خدمت، ایک ہی چھت کے نیچے
+            کلک کریں یا کال کریں، باقی کام ہمارا
           </p>
 
           <div className="uor-swapcopy mt-[10px] grid">
             {/* closed: short pitch + inline highlights */}
             <div className="uor-only-closed [grid-area:1/1]">
               <p className="uor-rise max-w-[380px] text-[15px] leading-[1.55] text-[#4b5a70]" style={delay(340)}>
-                Buy, rent, invest, manage and explore. All your property needs in one complete platform.
+                Buying, renting, inspections, valuations and agency tools. Everything property, under one roof.
               </p>
               <ul className="mt-[22px] flex items-center">
                 {[
@@ -431,8 +433,9 @@ export function UnderOneRoof() {
 
         {/* ── closed-state invitation ── */}
         <div className="uor-invite absolute top-[168px] left-[1092px] w-[300px] border-l border-[#d3e0f0] pl-[34px]">
-          <div className="uor-rise text-[14px] text-[#4b5a70]" style={delay(500)}>
-            Explore all Zamulk services
+          <div className="uor-rise flex min-h-[44px] items-start gap-[8px] text-[14px] leading-snug text-[#4b5a70]" style={delay(500)}>
+            <Sparkles className="mt-[2px] size-[16px] shrink-0 text-brand-600" strokeWidth={2} />
+            <Typewriter phrases={["Assalam o Alaikum! How can Zamulk help today?", "Find me a 10 marla house in Bahria…", "Inspect my plot while I’m abroad…", "What is my house worth today?"]} />
           </div>
           <button
             ref={stepRef}
@@ -443,13 +446,13 @@ export function UnderOneRoof() {
             className="uor-step uor-rise group mt-[4px] flex items-center gap-[14px] text-left"
             style={delay(580)}
           >
-            <span className="font-display text-[30px] leading-none font-extrabold tracking-[-0.02em] text-ink italic">Step inside</span>
+            <span className="font-display text-[30px] leading-none font-extrabold tracking-[-0.02em] text-ink italic">Tap to see</span>
             <span className="uor-step-arrow grid size-[38px] place-items-center rounded-full bg-brand-600 text-white">
               <ArrowRight className="size-[18px]" strokeWidth={2.4} />
             </span>
           </button>
           <div className="uor-rise mt-[10px] text-[13px] text-muted" style={delay(660)}>
-            Discover {N} connected services
+            {N} services, one tap away
           </div>
         </div>
 
@@ -629,7 +632,7 @@ export function UnderOneRoof() {
             <div className="relative mt-[16px] min-h-0 flex-1">
               <Preview id={s.id} />
             </div>
-            <a href={CTA_HREF[s.id] ?? "/buy"} className="uor-s btn-primary mt-[14px] flex h-[42px] items-center justify-center gap-2 rounded-[11px] text-[14px] font-semibold" style={delay(420)}>
+            <a href={CTA_HREF[s.id] ?? "/properties/buy"} className="uor-s btn-primary mt-[14px] flex h-[42px] items-center justify-center gap-2 rounded-[11px] text-[14px] font-semibold" style={delay(420)}>
               {s.cta} <ArrowRight className="size-[16px]" strokeWidth={2.2} />
             </a>
           </div>

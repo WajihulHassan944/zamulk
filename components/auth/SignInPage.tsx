@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } 
 import { WhatsAppIcon } from "../icons";
 
 const ROLES = [
-  { id: "buyer", label: "Buying / renting", short: "Buy / rent", icon: Home, next: { href: "/buy", text: "Explore fresh homes" } },
+  { id: "buyer", label: "Buying / renting", short: "Buy / rent", icon: Home, next: { href: "/properties/buy", text: "Explore fresh homes" } },
   { id: "owner", label: "Owner", short: "Owner", icon: User, next: { href: "/add-property", text: "List your property" } },
   { id: "agent", label: "Agent / agency", short: "Agent", icon: Users, next: { href: "/broker-desk", text: "Open Broker Desk" } },
 ] as const;

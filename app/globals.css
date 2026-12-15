@@ -1300,3 +1300,47 @@ html.menu-open {
     animation: none;
   }
 }
+
+/* Typing caret (search placeholder, greetings) */
+.type-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-caret {
+    animation: none;
+  }
+}
+
+/* Hero smart search: voice listening state */
+.mic-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 2px solid rgb(239 68 68 / 0.5);
+  animation: mic-pulse 1.3s ease-out infinite;
+}
+@keyframes mic-pulse {
+  from {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.search-bar.is-listening {
+  border-color: rgb(239 68 68 / 0.6);
+  box-shadow: 0 0 0 4px rgb(239 68 68 / 0.12);
+}

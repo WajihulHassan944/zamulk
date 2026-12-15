@@ -135,10 +135,10 @@ export function MapPanel({
             }}
           >
             <div className="pop-in card flex w-[296px] gap-[12px] p-[8px] pr-[12px]">
-              <Link href={`/property/${sel.id}`} className="relative h-[78px] w-[96px] shrink-0 overflow-hidden rounded-[9px]">
+              <Link href={`${sel.path}`} className="relative h-[78px] w-[96px] shrink-0 overflow-hidden rounded-[9px]">
                 <Image src={sel.img} alt="" fill sizes="96px" className="object-cover" />
               </Link>
-              <Link href={`/property/${sel.id}`} className="min-w-0 flex-1 py-[2px]">
+              <Link href={`${sel.path}`} className="min-w-0 flex-1 py-[2px]">
                 <div className="font-display text-[15.5px] font-bold text-ink">
                   {formatPKR(sel.price)}
                   {sel.purpose === "rent" && <span className="text-[11.5px] font-semibold text-muted"> /mo</span>}

@@ -16,7 +16,7 @@ export default function Page() {
   const pins = listings
     .filter((l) => l.society === "Bahria Town Phase 8")
     .filter((l, i, a) => a.findIndex((x) => x.pin.x === l.pin.x && x.pin.y === l.pin.y) === i)
-    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: l.block, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `/property/${l.id}` }));
+    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: l.block, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `${l.path}` }));
   return (
     <main className="pb-[30px]">
       <PageHero compact crumbs={[["Search on maps"]]} eyebrow="Map search" title="Draw where you" accent="want to live" sub="Drag a box over any part of the society map and see every verified property inside it, with prices on the pins.">
@@ -39,11 +39,11 @@ export default function Page() {
         <div id="map" className="scroll-mt-[110px]">
           <div className="mb-[12px] flex items-center justify-between">
             <div className="text-[16px] font-bold text-ink">Bahria Town Phase 8, Rawalpindi</div>
-            <Link href="/society/bahria-town-phase-8" className="flex items-center gap-[5px] text-[13.5px] font-semibold text-brand-600 hover:underline">
+            <Link href="/society/rawalpindi/bahria-town-phase-8" className="flex items-center gap-[5px] text-[13.5px] font-semibold text-brand-600 hover:underline">
               Society details <ArrowRight className="size-[14px]" />
             </Link>
           </div>
-          <MapDraw img="/img/map-bt8.jpg" alt="Bahria Town Phase 8 map" pins={pins} tools aspect={16 / 10} imgAspect={2 / 3} resultsHref="/buy" />
+          <MapDraw img="/img/map-bt8.jpg" alt="Bahria Town Phase 8 map" pins={pins} tools aspect={16 / 10} imgAspect={2 / 3} resultsHref="/properties/buy" />
         </div>
       </Wrap>
       <HelpBand />

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
@@ -222,17 +223,24 @@ export function BrokerDesk() {
       />
       <div className="glow-breathe pointer-events-none absolute right-[180px] bottom-[-160px] h-[380px] w-[680px] rounded-full bg-[#2a84f0]/20 blur-[90px]" />
 
-      <div className="relative mx-auto flex max-w-[1440px] flex-col px-[18px] pt-[44px] pb-[48px] sm:px-[32px] lg:h-[620px] lg:flex-row lg:items-center lg:px-[38px] lg:py-0">
+      <div className="relative mx-auto flex max-w-[1440px] flex-col px-[18px] pt-[44px] pb-[48px] sm:px-[32px] lg:h-[660px] lg:flex-row lg:items-center lg:px-[38px] lg:py-0">
         <div className="w-full shrink-0 lg:w-[520px] xl:w-[630px]">
           <div data-reveal>
-          <div className="eyebrow text-[#4fa8f8]!">Broker Desk</div>
+          <div className="eyebrow text-[#4fa8f8]!">Zamulk 2.0 · Broker Desk</div>
           <h2 className="font-display mt-[12px] text-[28px] leading-[1.08] font-extrabold text-white lg:mt-[14px] lg:text-[40px] lg:leading-[1.04]">
             Run your agency <br className="hidden sm:block" />
             from your phone.
           </h2>
           <p className="mt-[12px] text-[14.5px] leading-[1.45] text-white/85 lg:mt-[16px] lg:text-[16.5px] lg:leading-[1.35]">
-            Manage leads, listings, commissions, and teams <br className="hidden lg:block" />— built for Pakistani real estate agencies.
+            Every WhatsApp and portal enquiry lands in one lead inbox, <br className="hidden lg:block" />scored by AI, with listings, deals and commissions beside it.
           </p>
+          <ul className="mt-[16px] flex flex-wrap gap-[8px]">
+            {["AI lead scoring", "WhatsApp lead capture", "Works on any Android phone"].map((t) => (
+              <li key={t} className="rounded-full border border-white/20 bg-white/8 px-[12px] py-[5px] text-[12.5px] font-semibold text-white/90">
+                {t}
+              </li>
+            ))}
+          </ul>
           </div>
 
           <div className="swipe-row -mx-[18px] mt-[30px] flex gap-[10px] overflow-x-auto px-[18px] pt-[18px] pb-[4px] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:gap-[12px] lg:pt-0">
@@ -267,14 +275,14 @@ export function BrokerDesk() {
             ))}
           </div>
 
-          <a
+          <Link
             href="/broker-desk#tour"
             data-reveal="soft"
             style={delay(420)}
             className="btn-primary mt-[24px] inline-flex h-[50px] items-center gap-3 rounded-[13px] px-[24px] text-[15px] font-semibold lg:mt-[28px] lg:h-[58px] lg:rounded-[14px] lg:px-[28px] lg:text-[16px]"
           >
             Book a free demo <ArrowRight className="size-[22px]" strokeWidth={2.4} />
-          </a>
+          </Link>
         </div>
 
         <div data-reveal="device" style={delay(200)} className="relative mt-[40px] hidden self-start origin-top-left scale-[0.82] sm:block lg:mt-[10px] lg:ml-[24px] lg:self-center lg:scale-[0.66] xl:scale-[0.82] min-[1400px]:scale-100">

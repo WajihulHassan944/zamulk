@@ -1,11 +1,11 @@
 import Image from "next/image";
-import { CalendarDays, ShieldCheck, Trash2 } from "lucide-react";
-import { SearchPanel } from "./SearchPanel";
+import { BadgeCheck, ShieldCheck, Trash2, Zap } from "lucide-react";
+import { SmartSearch } from "./SmartSearch";
 
 export function Hero() {
   return (
     <>
-      <section className="relative flex flex-col overflow-hidden bg-[#f3f6fb] pb-[22px] lg:block lg:h-[640px] lg:pb-0">
+      <section className="relative flex flex-col overflow-x-clip bg-[#f3f6fb] pb-[22px] lg:block lg:h-[640px] lg:pb-0">
         {/* full villa photo: roof to driveway visible, like the design */}
         <div className="relative order-2 mt-[18px] h-[230px] w-full overflow-hidden sm:h-[320px] lg:absolute lg:top-[-30px] lg:right-0 lg:bottom-0 lg:order-none lg:mt-0 lg:h-auto lg:w-[67%]">
           <Image
@@ -60,7 +60,7 @@ export function Hero() {
             </span>
           </h1>
           <p className="hero-rise mt-[16px] text-[15px] text-[#45556c] [animation-delay:380ms] lg:mt-[22px] lg:text-[16.5px]">
-            Fresh, verified listings. Real brokers. Fast responses.
+            Verified houses, plots and flats for sale and rent in Lahore, Islamabad, Rawalpindi and Karachi.
           </p>
 
         </div>
@@ -68,7 +68,7 @@ export function Hero() {
         <div className="hero-rise relative order-3 z-10 -mt-[56px] px-[12px] [animation-delay:520ms] sm:px-[32px] lg:absolute lg:inset-x-0 lg:top-[322px] lg:mt-0 lg:px-0">
           <div className="mx-auto max-w-[1440px] lg:px-[48px] xl:px-[75px] min-[1440px]:pr-0 min-[1440px]:pl-[167px]">
             <div className="min-[1440px]:w-[1140px]">
-              <SearchPanel />
+              <SmartSearch />
             </div>
           </div>
         </div>
@@ -76,14 +76,15 @@ export function Hero() {
 
       {/* Trust strip */}
       <div className="border-y border-[#dbe8f8] bg-[#e9f2fd]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-3 px-[10px] py-[12px] lg:flex lg:h-[76px] lg:items-center lg:justify-center lg:p-0">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-4 px-[6px] py-[12px] lg:flex lg:h-[76px] lg:items-center lg:justify-center lg:p-0">
           {[
-            { icon: ShieldCheck, label: "Broker verified" },
-            { icon: CalendarDays, label: "Reconfirmed every 30 days" },
+            { icon: ShieldCheck, label: "Verified properties" },
+            { icon: BadgeCheck, label: "Broker verified" },
+            { icon: Zap, label: "Fastest response" },
             { icon: Trash2, label: "Expired listings removed" },
           ].map(({ icon: Icon, label }, i) => (
             <div key={label} className="hero-rise flex flex-col items-center gap-[6px] text-center lg:flex-row lg:gap-0 lg:text-left" style={{ animationDelay: `${900 + i * 100}ms` }}>
-              {i > 0 && <span className="mx-[58px] hidden h-[30px] w-px bg-[#b9cde6] lg:block" />}
+              {i > 0 && <span className="mx-[44px] hidden h-[30px] w-px bg-[#b9cde6] lg:block" />}
               <Icon className="size-[24px] text-brand-600 lg:size-[32px]" strokeWidth={1.7} />
               <span className="text-[12px] leading-tight font-medium text-ink lg:ml-[16px] lg:text-[16px]">{label}</span>
             </div>

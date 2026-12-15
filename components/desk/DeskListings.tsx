@@ -179,7 +179,7 @@ function ListingPanel({ r, s, sheet, onClose, featured, fixed, onFix, onFeature,
             {r.name} · Plot {r.plot}
           </h2>
         </div>
-        <Link href="/buy" className="flex items-center gap-[3px] text-[12.5px] font-semibold text-brand-600 hover:underline">
+        <Link href="/properties/buy" className="flex items-center gap-[3px] text-[12.5px] font-semibold text-brand-600 hover:underline">
           View on Zamulk <ArrowUpRight className="size-[13px]" />
         </Link>
       </div>

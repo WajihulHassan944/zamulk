@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import {
   ArrowRight,
@@ -36,9 +36,10 @@ import { fmtLakh, monthly } from "@/lib/finance";
 import { Neighbourhood } from "@/components/property/Neighbourhood";
 import { delay } from "@/components/motion-utils";
 import { MotionRoot } from "@/components/Motion";
+import { TrackView } from "@/components/property/TrackView";
 
 export function generateStaticParams() {
-  return listings.map((l) => ({ id: l.id }));
+  return listings.map((l) => ({ id: l.path.split("/").pop()! }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!l) return {};
   return {
     title: `${l.title}, ${l.block}, ${l.society}`,
+    alternates: { canonical: l.path },
     description: `${formatPKR(l.price)} · ${l.area} · ${l.beds ? `${l.beds} bed · ` : ""}listed by ${l.agency}, verified on Zamulk.`,
   };
 }
@@ -104,6 +106,8 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
   const { id } = await params;
   const l = getListing(id);
   if (!l) notFound();
+  // old internal ids (and any stale slug) forward to the canonical /property/{slug}-{id}
+  if (l.path !== `/property/${id}`) permanentRedirect(l.path);
 
   const rent = l.purpose === "rent";
   const photos = [l.img, "/img/interior-1.jpg", "/img/gallery-dining.jpg", "/img/gallery-bedroom.jpg", "/img/gallery-terrace.jpg", "/img/interior-2.jpg", "/img/gallery-kitchen.jpg"];
@@ -119,15 +123,16 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
 
   return (
     <main className="mx-auto max-w-[1440px] px-[14px] pt-[14px] pb-[96px] sm:px-[24px] lg:px-[30px] lg:pt-[18px] lg:pb-[30px]">
+      <TrackView id={l.id} />
       <div className="flex flex-wrap items-center gap-y-[10px]">
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-[8px] text-[13px] text-muted lg:text-[13.5px]">
           <Link href="/" className="transition hover:text-brand-600" aria-label="Home">
             <Home className="size-[16px]" />
           </Link>
           <ChevronRight className="size-[13px]" />
-          <Link href={rent ? "/rent" : "/buy"} className="text-brand-600 hover:underline">{rent ? "Rent" : "Buy"}</Link>
+          <Link href={rent ? "/properties/rent" : "/properties/buy"} className="text-brand-600 hover:underline">{rent ? "Rent" : "Buy"}</Link>
           <ChevronRight className="size-[13px]" />
-          <Link href={rent ? "/rent" : "/buy"} className="truncate text-brand-600 hover:underline">{l.society}</Link>
+          <Link href={rent ? "/properties/rent" : "/properties/buy"} className="truncate text-brand-600 hover:underline">{l.society}</Link>
           <ChevronRight className="hidden size-[13px] lg:block" />
           <span className="hidden text-ink lg:inline">{l.title}</span>
         </nav>
@@ -225,7 +230,7 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
 
         <aside className="lg:sticky lg:top-[104px]" aria-label="Contact the agent">
           <div data-reveal="phone">
-            <ContactCard agency={l.agency} agencyLogo={l.agencyLogo} replyMins={l.replyMins} />
+            <ContactCard id={l.id} title={l.title} agency={l.agency} agencyLogo={l.agencyLogo} replyMins={l.replyMins} />
           </div>
         </aside>
       </div>

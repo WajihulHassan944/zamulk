@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BedDouble, Bath, Check, Heart, Images, MapPin, Phone, RotateCw, Ruler, Star } from "lucide-react";
-import { WhatsAppIcon } from "../icons";
+import { BedDouble, Bath, Heart, Images, MapPin, RotateCw, Ruler, Scale, Star } from "lucide-react";
+import { ContactButtons } from "../LeadGate";
+import { shortlist, useShortlist } from "@/lib/shortlist";
 import { formatPKR, freshness, type Listing } from "@/lib/listings";
 
 export function FreshBadge({ hours, className = "" }: { hours: number; className?: string }) {
@@ -19,21 +20,18 @@ export function FreshBadge({ hours, className = "" }: { hours: number; className
 export function ResultCard({
   l,
   saved,
-  compared,
   hot,
   onSave,
-  onCompare,
   onHover,
 }: {
   l: Listing;
   saved: boolean;
-  compared: boolean;
   hot: boolean;
   onSave: () => void;
-  onCompare: () => void;
   onHover: (id: string | null) => void;
 }) {
-  const href = `/property/${l.id}`;
+  const compared = useShortlist().compare.includes(l.id);
+  const href = `${l.path}`;
   const rent = l.purpose === "rent";
 
   return (
@@ -81,13 +79,15 @@ export function ResultCard({
               <h3 className="mt-[6px] truncate text-[14.5px] font-semibold text-ink transition-colors hover:text-brand-600">{l.title}</h3>
             </Link>
           </div>
-          <label className="compare-check mt-[1px] flex shrink-0 cursor-pointer items-center gap-[7px] text-[13px] font-medium text-ink/85 select-none">
-            <input type="checkbox" checked={compared} onChange={onCompare} className="peer sr-only" />
-            <span className="grid size-[18px] place-items-center rounded-[5px] border border-[#c5d1e0] bg-white transition peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-400/25">
-              <Check className="size-[12px] text-white" strokeWidth={3.2} />
-            </span>
-            Compare
-          </label>
+          <button
+            onClick={() => shortlist.toggleCompare(l.id)}
+            aria-pressed={compared}
+            title={compared ? "Remove from compare" : "Add to compare"}
+            className={`mt-[1px] flex h-[30px] shrink-0 items-center gap-[6px] rounded-full border px-[10px] text-[12.5px] font-semibold transition ${compared ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink/80 hover:border-brand-300 hover:text-brand-600"}`}
+          >
+            <Scale className="size-[14px]" strokeWidth={2.2} />
+            <span className="hidden sm:inline">{compared ? "Comparing" : "Compare"}</span>
+          </button>
         </div>
 
         <div className="mt-[7px] flex items-center gap-[6px] text-[13px] text-[#3d4b60]">
@@ -120,14 +120,7 @@ export function ResultCard({
             <div className="truncate text-[13px] font-semibold text-ink">{l.agency}</div>
             <div className="text-[12px] text-muted">replies in ~{l.replyMins} min</div>
           </div>
-          <div className="ml-auto flex gap-[8px]">
-            <button className="flex h-[34px] items-center gap-[6px] rounded-[9px] border border-[#bfe6cd] bg-[#e9f8ef] px-[12px] text-[13px] font-semibold text-ink transition hover:bg-[#dbf4e5]">
-              <WhatsAppIcon className="size-[16px] text-[#1faa53]" /> WhatsApp
-            </button>
-            <button className="flex h-[34px] items-center gap-[6px] rounded-[9px] border border-[#d9e1ec] bg-white px-[12px] text-[13px] font-semibold text-ink transition hover:border-brand-400">
-              <Phone className="size-[14px] fill-ink" strokeWidth={1.5} /> Call
-            </button>
-          </div>
+          <ContactButtons id={l.id} agency={l.agency} title={l.title} size="sm" className="ml-auto w-full sm:w-auto" />
         </div>
       </div>
     </article>

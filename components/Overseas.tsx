@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CalendarDays, Check, ChevronRight, Home, ImageIcon, MapPin, ShieldCheck } from "lucide-react";
 import { delay } from "./motion-utils";
+import { OverseasCta } from "./home/OverseasCta";
 
 const steps = [
   { icon: CalendarDays, title: "Request visit", text: ["Tell us the property", "and preferred date."] },
@@ -18,7 +19,7 @@ export function Overseas() {
       id="overseas"
       className="relative overflow-hidden bg-[linear-gradient(100deg,#f7faff_0%,#f1f6fd_55%,#e6f0fc_100%)]"
     >
-      <div className="relative z-10 mx-auto max-w-[1440px] px-[18px] pt-[40px] pb-[36px] sm:px-[32px] lg:h-[440px] lg:px-[55px] lg:pt-[34px] lg:pb-0">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-[18px] pt-[40px] pb-[36px] sm:px-[32px] lg:h-[520px] lg:px-[55px] lg:pt-[34px] lg:pb-0">
         <div data-reveal>
         <div className="flex items-center gap-3">
           <span className="eyebrow">For overseas Pakistanis</span>
@@ -54,8 +55,10 @@ export function Overseas() {
           ))}
         </div>
 
+        <OverseasCta />
+
         {/* report card */}
-        <div data-reveal="report" style={delay(150)} className="relative mt-[30px] w-full max-w-[458px] -rotate-[2deg] rounded-[20px] border border-white bg-white/95 p-[14px] lg:absolute lg:top-[44px] lg:left-[520px] lg:mt-0 lg:w-[458px] lg:-rotate-[4deg] lg:rounded-[22px] lg:p-[18px] xl:left-[735px] shadow-[0_30px_60px_-24px_rgba(15,42,82,0.35)]">
+        <div data-reveal="report" style={delay(150)} className="relative mt-[30px] w-full max-w-[458px] -rotate-[2deg] rounded-[20px] border border-white bg-white/95 p-[14px] lg:absolute lg:top-[70px] lg:left-[520px] lg:mt-0 lg:w-[458px] lg:-rotate-[4deg] lg:rounded-[22px] lg:p-[18px] xl:left-[735px] shadow-[0_30px_60px_-24px_rgba(15,42,82,0.35)]">
           <div className="flex items-center gap-3 pl-[10px]">
             <ShieldCheck className="size-[40px] fill-brand-400 text-white" strokeWidth={1.6} />
             <span className="text-[15px] font-bold text-ink">Property Inspection Report</span>

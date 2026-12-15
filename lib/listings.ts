@@ -4,6 +4,10 @@ export type Purpose = "buy" | "rent";
 
 export type Listing = {
   id: string;
+  /** Numeric id, as on the original zamulk.com (/property/{slug}-{num}) */
+  num: number;
+  /** SEO path, e.g. /property/10-marla-house-for-sale-in-overseas-a-bahria-town-phase-8-90101 */
+  path: string;
   purpose: Purpose;
   title: string;
   type: "House" | "Plot" | "Apartment" | "Commercial" | "Farmhouse";
@@ -35,7 +39,7 @@ const A = {
   zenith: ["Zenith Links", "/img/agencies/zenith-links.png"],
 } as const;
 
-type Seed = Omit<Listing, "agency" | "agencyLogo"> & { a: keyof typeof A };
+type Seed = Omit<Listing, "agency" | "agencyLogo" | "num" | "path"> & { a: keyof typeof A };
 
 const seed: Seed[] = [
   { id: "bt8-10m-overseas-a", purpose: "buy", title: "Designer 10 Marla house near Grand Mosque", type: "House", price: 18_500_000, society: "Bahria Town Phase 8", city: "Rawalpindi", block: "Overseas A", beds: 5, baths: 6, area: "10 Marla", marla: 10, img: "/img/listing-1.jpg", photos: 24, featured: true, confirmedHours: 9, a: "enclave", replyMins: 12, tags: ["Corner", "Park facing"], pin: { x: 38, y: 34 } },
@@ -55,10 +59,21 @@ const seed: Seed[] = [
   { id: "rent-bt8-shop", purpose: "rent", title: "Ground floor shop, Spring North", type: "Commercial", price: 180_000, society: "Bahria Town Phase 8", city: "Rawalpindi", block: "Spring North", beds: 0, baths: 1, area: "600 sq ft", marla: 2, img: "/img/project-1.jpg", photos: 8, confirmedHours: 500, a: "enclave", replyMins: 35, tags: ["Corner"], pin: { x: 72, y: 48 } },
 ];
 
-export const listings: Listing[] = seed.map(({ a, ...l }) => ({ ...l, agency: A[a][0], agencyLogo: A[a][1] }));
+const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export const listings: Listing[] = seed.map(({ a, ...l }, i) => {
+  const num = 90101 + i;
+  const what = l.type === "Apartment" ? "flat" : l.type === "Commercial" ? "shop" : l.type.toLowerCase();
+  const path = `/property/${slugify(`${l.area} ${what} for ${l.purpose === "rent" ? "rent" : "sale"} in ${l.block} ${l.society}`)}-${num}`;
+  return { ...l, num, path, agency: A[a][0], agencyLogo: A[a][1] };
+});
 
 export const byPurpose = (p: Purpose) => listings.filter((l) => l.purpose === p);
-export const getListing = (id: string) => listings.find((l) => l.id === id);
+/** Accepts the SEO slug ("…-90101") or the internal id. */
+export const getListing = (key: string) => {
+  const n = key.match(/-(\d+)$/);
+  return (n && listings.find((l) => l.num === +n[1])) || listings.find((l) => l.id === key);
+};
 
 /** 1.85 Crore / 95 Lakh / 95,000 */
 export function formatPKR(n: number, opts: { short?: boolean } = {}) {

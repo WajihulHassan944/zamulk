@@ -1471,3 +1471,52 @@ textarea.ap-input:focus {
     stroke-dashoffset: 0;
   }
 }
+
+/* ───────── Listing page: List view swaps the map for ads + price trends ───────── */
+.results-grid.is-list {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+@media (max-width: 1023px) {
+  .results-grid.is-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Property stories */
+.story-ring {
+  background: conic-gradient(from 200deg, #1875e5, #43b3f3, #25d366, #1875e5);
+}
+.story-ring > img {
+  background: #fff;
+  border-radius: 999px;
+  padding: 2px;
+  height: 30px;
+  width: 30px;
+}
+.story-bar {
+  width: 0;
+  animation-name: story-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes story-fill {
+  to {
+    width: 100%;
+  }
+}
+.story-kb {
+  animation: story-kb 6s ease-out forwards;
+}
+@keyframes story-kb {
+  from {
+    transform: scale(1.12) translate(1.5%, 1%);
+  }
+  to {
+    transform: scale(1) translate(0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-kb {
+    animation: none;
+  }
+}

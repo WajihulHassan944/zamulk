@@ -59,7 +59,7 @@ export default function Page() {
               {comps.map((l) => (
                 <tr key={l.id} className="border-t border-line transition hover:bg-[#f8fbff]">
                   <td className="px-[16px] py-[10px]">
-                    <Link href={`/property/${l.id}`} className="flex items-center gap-[12px] font-semibold text-ink hover:text-brand-700">
+                    <Link href={`${l.path}`} className="flex items-center gap-[12px] font-semibold text-ink hover:text-brand-700">
                       <Image src={l.img} alt="" width={56} height={40} className="h-[40px] w-[56px] shrink-0 rounded-[8px] object-cover" />
                       <span className="line-clamp-1">{l.title}</span>
                     </Link>

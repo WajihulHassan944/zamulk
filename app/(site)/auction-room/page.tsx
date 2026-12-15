@@ -9,7 +9,7 @@ import { LOTS } from "@/lib/market";
 export const metadata: Metadata = {
   title: "Auction room: bid on verified property online",
   description: "Live online property auctions with verified documents, transparent bid ladders and a refundable deposit. Bid from anywhere in the world.",
-  alternates: { canonical: "/auctionroom" },
+  alternates: { canonical: "/auction-room" },
 };
 
 const STEPS = [

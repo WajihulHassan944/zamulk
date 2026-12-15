@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { delay } from "../motion-utils";
-import { pkrShort, type Society } from "@/lib/places";
+import { pkrShort, type Society, societyPath } from "@/lib/places";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -87,7 +87,7 @@ export function SizePrices({ rows }: { rows: { label: string; lo: number; hi: nu
 
 export function SocietyRowCard({ s, i = 0 }: { s: Society; i?: number }) {
   return (
-    <Link href={`/society/${s.slug}`} className="card hover-lift group flex overflow-hidden" data-reveal style={delay(i * 60)}>
+    <Link href={societyPath(s)} className="card hover-lift group flex overflow-hidden" data-reveal style={delay(i * 60)}>
       <span className="relative w-[40%] shrink-0 overflow-hidden">
         <Image src={s.img} alt={s.name} fill sizes="200px" className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       </span>

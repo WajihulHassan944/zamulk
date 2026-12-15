@@ -12,23 +12,23 @@ import { PriceTrend, SizePrices, SocietyRowCard } from "@/components/site/Societ
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
 import { formatPKR } from "@/lib/listings";
-import { SOCIETIES, getCity, getSociety, pkrShort } from "@/lib/places";
+import { SOCIETIES, getCity, getSociety, pkrShort, societyPath } from "@/lib/places";
 
-type P = { params: Promise<{ slug: string }> };
+type P = { params: Promise<{ city: string; slug: string }> };
 
 export function generateStaticParams() {
-  return SOCIETIES.map((s) => ({ slug: s.slug }));
+  return SOCIETIES.map((s) => ({ city: s.city, slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { slug } = await params;
-  const s = getSociety(slug);
+  const { city: c, slug } = await params;
+  const s = getSociety(slug, c);
   if (!s) return {};
   const city = getCity(s.city)?.name ?? "";
   return {
     title: `${s.name}, ${city}: map, prices and plots`,
     description: `${s.name} ${city} by ${s.developer}. ${s.status}. Plot sizes ${s.sizes.join(", ")}, prices from PKR ${pkrShort(s.priceFrom)}. Search the society map for available properties.`,
-    alternates: { canonical: `/society/${s.slug}` },
+    alternates: { canonical: societyPath(s) },
   };
 }
 
@@ -44,14 +44,14 @@ const HL_ICON = [ShieldCheck, Landmark, Car, Trees, Waypoints];
 const marlaOf = (size: string) => (/kanal/i.test(size) ? parseFloat(size) * 20 || 20 : parseFloat(size) || 5);
 
 async function Content({ params }: P) {
-  const { slug } = await params;
-  const s = getSociety(slug);
+  const { city: c, slug } = await params;
+  const s = getSociety(slug, c);
   if (!s) notFound();
   const city = getCity(s.city)!;
   const homes = listingsFor({ society: s.name });
   const pins = homes
     .filter((l, i, a) => a.findIndex((x) => x.pin.x === l.pin.x && x.pin.y === l.pin.y) === i)
-    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: `${l.block} · ${s.name}`, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `/property/${l.id}` }));
+    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: `${l.block} · ${s.name}`, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `${l.path}` }));
   const nearby = SOCIETIES.filter((x) => x.slug !== s.slug && x.city === s.city)
     .concat(SOCIETIES.filter((x) => x.city !== s.city))
     .slice(0, 3);
@@ -137,14 +137,14 @@ async function Content({ params }: P) {
       <Wrap className="mt-[34px]">
         <SectionHead dash title={pins.length ? "Draw a box to search the map" : "Society map"} />
         <div className="mt-[14px]" data-reveal>
-          <MapDraw img={s.map} alt={`${s.name} map`} pins={pins} tools aspect={16 / 10} imgAspect={2 / 3} resultsHref="/buy" />
+          <MapDraw img={s.map} alt={`${s.name} map`} pins={pins} tools aspect={16 / 10} imgAspect={2 / 3} resultsHref="/properties/buy" />
         </div>
       </Wrap>
 
       <Wrap className="mt-[34px]">
         <SectionHead dash title="Phases & blocks" />
         <div className="mt-[14px]">
-          <PhaseTabs phases={phases} href="/buy" />
+          <PhaseTabs phases={phases} href="/properties/buy" />
         </div>
       </Wrap>
 
@@ -161,7 +161,7 @@ async function Content({ params }: P) {
             dash
             title="Verified listings in this society"
             action={
-              <Link href="/buy" className="flex items-center gap-[6px] text-[14px] font-semibold text-brand-600 hover:underline">
+              <Link href="/properties/buy" className="flex items-center gap-[6px] text-[14px] font-semibold text-brand-600 hover:underline">
                 See all {homes.length} <ArrowRight className="size-[15px]" />
               </Link>
             }

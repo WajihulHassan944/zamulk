@@ -23,7 +23,7 @@ const FEATURES = [
   { icon: MessagesSquare, title: "Talk to agents for free", text: "Chat, call or video-call verified agents about any property at no cost, from anywhere in the world.", href: "/agents" },
   { icon: Map, title: "Society maps", text: "Draw an area on a society map and see every available property inside it, block by block.", href: "/societies/rawalpindi" },
   { icon: Rotate3d, title: "Vision360", text: "360° virtual tours and street views, so you can understand a property without travelling.", href: "/vision360" },
-  { icon: Gavel, title: "Auction room", text: "Transparent, timed online auctions with a reserve price and a live bid ladder.", href: "/auctionroom" },
+  { icon: Gavel, title: "Auction room", text: "Transparent, timed online auctions with a reserve price and a live bid ladder.", href: "/auction-room" },
   { icon: ShoppingBag, title: "Industry marketplace", text: "Construction, furniture, solar and home services from verified suppliers in one place.", href: "/products" },
   { icon: Calculator, title: "Price assessment", text: "A market-based valuation of your property, with nearby agents and recent comparable deals.", href: "/property-assessment" },
 ];

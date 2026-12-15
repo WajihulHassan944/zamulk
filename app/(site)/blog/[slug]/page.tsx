@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, Calculator, Clock3, Play, Search } from "lucide-react";
@@ -8,13 +8,13 @@ import { ArticleCard } from "@/components/site/ArticleHub";
 import { Crumbs, HelpBand, SectionHead, Wrap } from "@/components/site/kit";
 import { WhatsAppIcon, FacebookIcon, LinkedInIcon } from "@/components/icons";
 import { MotionRoot } from "@/components/Motion";
-import { ARTICLES, KIND_META, getArticle } from "@/lib/content";
+import { ARTICLES, KIND_META, getArticle, articlePath } from "@/lib/content";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 type P = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return ARTICLES.map((a) => ({ slug: a.slug }));
+  return ARTICLES.map((a) => ({ slug: articlePath(a).slice(6) }));
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: a.title,
     description: a.excerpt,
-    alternates: { canonical: `/blog/${a.slug}` },
-    openGraph: { type: "article", title: a.title, description: a.excerpt, siteName: SITE_NAME, locale: "en_PK", url: `/blog/${a.slug}`, images: [{ url: a.img, width: 1200, height: 750, alt: a.title }] },
+    alternates: { canonical: articlePath(a) },
+    openGraph: { type: "article", title: a.title, description: a.excerpt, siteName: SITE_NAME, locale: "en_PK", url: articlePath(a), images: [{ url: a.img, width: 1200, height: 750, alt: a.title }] },
   };
 }
 
@@ -37,7 +37,10 @@ export default function Page({ params }: P) {
 }
 
 async function Content({ params }: P) {
-  const a = getArticle((await params).slug);
+  const { slug } = await params;
+  const a = getArticle(slug);
+  // bare slugs from the redesign forward to the original /blog/{slug}-{id}
+  if (a && articlePath(a) !== `/blog/${slug}`) permanentRedirect(articlePath(a));
   if (!a) notFound();
   const meta = KIND_META[a.kind];
   const url = `${SITE_URL}/blog/${a.slug}`;
@@ -52,7 +55,7 @@ async function Content({ params }: P) {
   // a call to action that fits the story: owners → assessment, everyone else → search
   const cta = a.tags.some((t) => /sell|owner|landlord|rent/i.test(t))
     ? { I: Calculator, t: "What is your property worth?", d: "Get a free, market-based price assessment in under a minute.", href: "/property-assessment", b: "Free assessment" }
-    : { I: Search, t: "Looking for a property?", d: "Every listing on Zamulk is verified and re-confirmed by the agent.", href: "/buy", b: "Search verified listings" };
+    : { I: Search, t: "Looking for a property?", d: "Every listing on Zamulk is verified and re-confirmed by the agent.", href: "/properties/buy", b: "Search verified listings" };
   const mid = Math.min(2, a.body.length - 1);
 
   return (
