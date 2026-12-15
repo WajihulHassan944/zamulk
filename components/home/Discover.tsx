@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, BadgeCheck, Camera, ChevronRight, ClipboardCheck, Gauge, Home, KeyRound, LayoutDashboard, PlusCircle, Send } from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, ChevronRight, ClipboardCheck, Gauge, LayoutDashboard } from "lucide-react";
 import { delay } from "../motion-utils";
 import { CITIES } from "@/lib/places";
-import { BUY, RENT } from "@/lib/routes";
 
 /** Homepage section title: eyebrow, one title size, optional link. */
 export function HomeHead({ eyebrow, title, sub, href, cta = "View all", id }: { eyebrow?: string; title: ReactNode; sub?: string; href?: string; cta?: string; id?: string }) {
@@ -47,41 +46,6 @@ export function ServiceTiles() {
               <span className="mt-[3px] block text-[12.5px] leading-snug text-muted lg:text-[13px]">{sub}</span>
             </span>
             <ChevronRight className="hidden size-[18px] shrink-0 text-ink/50 transition-transform group-hover:translate-x-[3px] lg:block" />
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** Buy · Sell · Rent · Wanted: the four journeys, each to its own page. */
-export function RouteCards() {
-  const items = [
-    { icon: Home, k: "Buy", title: "Buy a property", sub: "Fresh, verified homes and plots, re-confirmed by agencies.", href: BUY, cta: "Browse for sale", img: "/img/listing-1.jpg" },
-    { icon: PlusCircle, k: "Sell", title: "Sell or list free", sub: "Post in minutes. Reach serious buyers on WhatsApp.", href: "/add-property", cta: "Add your property", img: "/img/inspection-house.jpg" },
-    { icon: KeyRound, k: "Rent", title: "Rent a home", sub: "Portions, flats and houses with real availability.", href: RENT, cta: "Browse rentals", img: "/img/interior-1.jpg" },
-    { icon: Send, k: "Wanted", title: "Post what you want", sub: "Tell us your budget. Verified agents come to you.", href: "/wanted", cta: "Post a Wanted", img: "/img/listing-3.jpg" },
-  ];
-  return (
-    <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
-      <HomeHead eyebrow="Start here" title="What would you like to do?" />
-      <div className="mt-[16px] grid grid-cols-2 gap-[10px] lg:mt-[22px] lg:grid-cols-4 lg:gap-[18px]">
-        {items.map(({ icon: Icon, k, title, sub, href, cta, img }, i) => (
-          <Link key={k} href={href} data-reveal style={delay(i * 70)} className="card hover-lift img-zoom group flex flex-col overflow-hidden">
-            <span className="relative block h-[96px] overflow-hidden lg:h-[132px]">
-              <Image src={img} alt="" fill sizes="(min-width:1024px) 340px, 50vw" className="object-cover" />
-              <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(11,31,68,0.55))]" />
-              <span className="absolute bottom-[10px] left-[12px] flex items-center gap-[6px] rounded-full bg-white/95 px-[10px] py-[4px] text-[12px] font-bold text-ink">
-                <Icon className="size-[13px] text-brand-600" strokeWidth={2.4} /> {k}
-              </span>
-            </span>
-            <span className="flex flex-1 flex-col p-[12px] lg:p-[16px]">
-              <span className="text-[15px] font-bold text-ink lg:text-[16.5px]">{title}</span>
-              <span className="mt-[4px] text-[12.5px] leading-snug text-muted lg:text-[13.5px]">{sub}</span>
-              <span className="mt-auto flex items-center gap-[6px] pt-[10px] text-[13px] font-semibold text-brand-600">
-                {cta} <ArrowRight className="size-[15px] transition-transform group-hover:translate-x-[3px]" />
-              </span>
-            </span>
           </Link>
         ))}
       </div>

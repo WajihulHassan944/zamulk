@@ -81,63 +81,100 @@ export function FeaturedAgents() {
   );
 }
 
-const STORIES = [
-  { img: "/img/avatar-1.jpg", poster: "/img/listing-1.jpg", name: "Adeel Khan", role: "Home buyer · Rawalpindi", quote: "The listing was real, and the agent replied in ten minutes.", len: "0:42", kind: "Buyer" },
-  { img: "/img/avatar-2.jpg", poster: "/img/office-2.jpg", name: "Sarah Ali", role: "Agency owner · Islamabad", quote: "Broker Desk keeps my leads, deals and team on one phone.", len: "1:05", kind: "Agent" },
-  { img: "/img/avatar-3.jpg", poster: "/img/insp-arrival.jpg", name: "Usman Baig", role: "Overseas Pakistani · Dubai", quote: "Their inspector sent dated photos of my plot within two days.", len: "0:58", kind: "Overseas" },
-  { img: "/img/broker-3.jpg", poster: "/img/interior-2.jpg", name: "Imran Malik", role: "Agent · Bahria Town", quote: "Zamulk leads are serious buyers, not window shoppers.", len: "0:36", kind: "Agent" },
+type Kind = "Buyer" | "Seller" | "Agent" | "Overseas";
+const STORIES: { img: string; poster: string; name: string; role: string; quote: string; len: string; kind: Kind }[] = [
+  { img: "/img/review-buyer.jpg", poster: "/img/review-buyer.jpg", name: "Adeel Khan", role: "Home buyer · Rawalpindi", quote: "The listing was real, and the agent replied in ten minutes.", len: "0:42", kind: "Buyer" },
+  { img: "/img/review-agency.jpg", poster: "/img/review-agency.jpg", name: "Sarah Ali", role: "Agency owner · Islamabad", quote: "Broker Desk keeps my leads, deals and team on one phone.", len: "1:05", kind: "Agent" },
+  { img: "/img/review-overseas.jpg", poster: "/img/review-overseas.jpg", name: "Usman Baig", role: "Overseas Pakistani · Dubai", quote: "Their inspector sent dated photos of my plot within two days.", len: "0:58", kind: "Overseas" },
+  { img: "/img/review-agent.jpg", poster: "/img/review-agent.jpg", name: "Imran Malik", role: "Agent · Bahria Town", quote: "Zamulk leads are serious buyers, not window shoppers.", len: "0:36", kind: "Agent" },
 ];
+/** Not everyone wants to record a video: written reviews sit in the same row. */
+const WRITTEN = { name: "Fahad Rehman", role: "Sold a plot · DHA Phase 2", quote: "I listed my 10 marla plot on Zamulk and had genuine enquiries within a few days. The team was helpful all the way to transfer.", img: "/img/avatar-2.jpg", kind: "Seller" as Kind };
+const FILTERS = ["All", "Buyer", "Seller", "Agent", "Overseas"] as const;
+const NEXT: Record<(typeof FILTERS)[number], { text: string; cta: string; href: string }> = {
+  All: { text: "Bought, sold or rented with Zamulk? Tell others how it went.", cta: "Send a 30-second video", href: CONTACT.whatsapp },
+  Buyer: { text: "Real listings, agents who reply. Start where they did.", cta: "Find a property", href: "/properties/buy" },
+  Seller: { text: "List free and hear from serious buyers, not window shoppers.", cta: "List for free", href: "/add-property" },
+  Agent: { text: "Leads, listings, deals and your team on one phone.", cta: "Book a Broker Desk demo", href: "/broker-desk" },
+  Overseas: { text: "We visit, photograph and report, so you don’t have to fly home.", cta: "Get overseas support", href: "/overseas" },
+};
 
-/** Video reviews from buyers, agents and overseas owners (text kept as a caption). */
+/** Real people first: portrait videos where the person is the picture, plus a written review. */
 export function VideoTestimonials() {
   const [play, setPlay] = useState<number | null>(null);
-  const [filter, setFilter] = useState<"All" | "Buyer" | "Agent" | "Overseas">("All");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const list = STORIES.filter((s) => filter === "All" || s.kind === filter);
+  const showWritten = filter === "All" || filter === WRITTEN.kind;
+  const next = NEXT[filter];
   return (
     <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
       <div className="flex flex-wrap items-end justify-between gap-[12px]">
-        <HomeHead eyebrow="Video reviews" title="Hear it from real users" />
-        <div className="flex gap-[6px]">
-          {(["All", "Buyer", "Agent", "Overseas"] as const).map((f) => (
-            <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={`h-[32px] rounded-full border px-[12px] text-[12.5px] font-semibold transition ${filter === f ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-brand-300"}`}>
-              {f === "All" ? "All" : `${f}s`}
+        <HomeHead eyebrow="The Zamulk community" title="Real people. Real experiences." sub="Homeowners, agencies and overseas Pakistanis on what using Zamulk was actually like." />
+        <div className="swipe-row -mx-[16px] flex gap-[6px] overflow-x-auto px-[16px] sm:mx-0 sm:px-0">
+          {FILTERS.map((f) => (
+            <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={`h-[32px] shrink-0 rounded-full border px-[12px] text-[12.5px] font-semibold transition ${filter === f ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink hover:border-brand-300"}`}>
+              {f === "All" || f === "Overseas" ? f : `${f}s`}
             </button>
           ))}
         </div>
       </div>
-      <div className="swipe-row -mx-[16px] mt-[16px] flex gap-[14px] overflow-x-auto px-[16px] pb-[12px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:mt-[22px] lg:grid lg:grid-cols-4 lg:gap-[20px] lg:overflow-visible lg:p-0">
-        {list.map((s) => (
-          <figure key={s.name} className="card w-[74%] max-w-[300px] shrink-0 overflow-hidden lg:w-auto lg:max-w-none">
-            <button onClick={() => setPlay(STORIES.indexOf(s))} aria-label={`Play video review from ${s.name}`} className="group relative block aspect-[1/1] w-full overflow-hidden">
-              <Image src={s.poster} alt="" fill sizes="(min-width:1024px) 330px, 74vw" className="object-cover transition duration-700 group-hover:scale-[1.05]" />
-              <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,31,68,0.1)_30%,rgba(11,31,68,0.85))]" />
-              <span className="absolute top-[10px] left-[10px] rounded-full bg-white/90 px-[9px] py-[3px] text-[11.5px] font-bold text-ink">{s.kind}</span>
-              <span className="absolute top-[10px] right-[10px] rounded-full bg-black/45 px-[8px] py-[3px] text-[11.5px] font-semibold text-white tabular-nums">{s.len}</span>
-              <span className="absolute top-1/2 left-1/2 grid size-[58px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand-600 shadow-float transition group-hover:scale-110">
-                <Play className="ml-[3px] size-[24px] fill-brand-600" />
+      <div key={filter} className="swipe-row -mx-[16px] mt-[16px] flex gap-[12px] overflow-x-auto px-[16px] pb-[10px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:mt-[22px] lg:grid lg:grid-cols-5 lg:gap-[16px] lg:overflow-visible lg:p-0">
+        {list.map((s, i) => (
+          <figure key={s.name} data-reveal="soft" style={delay(i * 60)} className="card pop-in w-[62%] max-w-[250px] shrink-0 overflow-hidden lg:w-auto lg:max-w-none">
+            <button onClick={() => setPlay(STORIES.indexOf(s))} aria-label={`Play video review from ${s.name}`} className="group relative block aspect-[4/5] w-full overflow-hidden">
+              <Image src={s.poster} alt={s.name} fill sizes="(min-width:1024px) 270px, 62vw" className="object-cover object-[50%_32%] transition duration-700 group-hover:scale-[1.04]" />
+              <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,31,68,0.15),transparent_30%,transparent_45%,rgba(11,31,68,0.88))]" />
+              <span className="absolute top-[9px] left-[9px] flex items-center gap-[4px] rounded-full bg-white/92 px-[8px] py-[3px] text-[11px] font-bold text-ink">
+                <Play className="size-[10px] fill-brand-600 text-brand-600" /> Video
               </span>
-              <span className="absolute inset-x-[14px] bottom-[12px] text-left text-white">
-                <span className="block text-[14px] leading-snug font-semibold">“{s.quote}”</span>
+              <span className="absolute top-[9px] right-[9px] rounded-full bg-black/45 px-[7px] py-[2px] text-[11px] font-semibold text-white tabular-nums">{s.len}</span>
+              <span className="absolute top-[60%] left-1/2 grid size-[44px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand-600 shadow-float transition group-hover:scale-110">
+                <Play className="ml-[3px] size-[20px] fill-brand-600" />
               </span>
+              <span className="absolute inset-x-[12px] bottom-[10px] text-left text-[13px] leading-snug font-semibold text-white">“{s.quote}”</span>
             </button>
-            <figcaption className="flex items-center gap-[10px] px-[14px] py-[11px]">
-              <span className="relative size-[36px] shrink-0 overflow-hidden rounded-full">
-                <Image src={s.img} alt="" fill sizes="36px" className="object-cover" />
+            <figcaption className="flex items-center gap-[9px] px-[12px] py-[10px]">
+              <span className="relative size-[32px] shrink-0 overflow-hidden rounded-full">
+                <Image src={s.img} alt="" fill sizes="32px" className="object-cover object-[50%_26%] scale-[1.6]" />
               </span>
-              <span className="leading-tight">
-                <span className="block text-[14px] font-bold text-ink">{s.name}</span>
-                <span className="block text-[12.5px] text-muted">{s.role}</span>
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-[13.5px] font-bold text-ink">{s.name}</span>
+                <span className="block truncate text-[12px] text-muted">{s.role}</span>
               </span>
             </figcaption>
           </figure>
         ))}
+        {showWritten && (
+          <figure data-reveal="soft" className="card pop-in flex w-[62%] max-w-[250px] shrink-0 flex-col p-[16px] lg:w-auto lg:max-w-none">
+            <div className="flex items-center justify-between">
+              <span className="font-display text-[34px] leading-none text-brand-300">“</span>
+              <span className="flex gap-[2px] text-[#f5a524]" aria-label="5 out of 5">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <Star key={n} className="size-[13px] fill-current" />
+                ))}
+              </span>
+            </div>
+            <blockquote className="mt-[6px] flex-1 text-[13.5px] leading-relaxed text-ink/85">{WRITTEN.quote}</blockquote>
+            <figcaption className="mt-[14px] flex items-center gap-[9px] border-t border-line pt-[12px]">
+              <span className="relative size-[32px] shrink-0 overflow-hidden rounded-full">
+                <Image src={WRITTEN.img} alt="" fill sizes="32px" className="object-cover" />
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-[13.5px] font-bold text-ink">{WRITTEN.name}</span>
+                <span className="block truncate text-[12px] text-muted">{WRITTEN.role}</span>
+              </span>
+            </figcaption>
+            <span className="mt-[10px] self-start rounded-full bg-page px-[8px] py-[3px] text-[11px] font-semibold text-muted">Written review</span>
+          </figure>
+        )}
       </div>
-      <p className="mt-[4px] text-[13px] text-muted">
-        Bought, sold or rented with Zamulk?{" "}
-        <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">
-          Send us a 30-second video review
-        </a>
-      </p>
+      {/* the next step for whoever is reading this filter */}
+      <div className="mt-[12px] flex flex-col gap-[10px] rounded-[14px] bg-[linear-gradient(90deg,#0b1f44,#14407e)] px-[16px] py-[12px] text-white sm:flex-row sm:items-center sm:justify-between lg:px-[20px]">
+        <p className="text-[13.5px] text-white/85">{next.text}</p>
+        <Link href={next.href} {...(next.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="flex h-[38px] shrink-0 items-center justify-center gap-[6px] rounded-[10px] bg-white px-[14px] text-[13px] font-semibold text-brand-700 transition hover:bg-brand-50">
+          {next.cta} <ChevronRight className="size-[15px]" />
+        </Link>
+      </div>
       {play !== null && createPortal(<VideoModal s={STORIES[play]} onClose={() => setPlay(null)} />, document.body)}
     </section>
   );
@@ -169,7 +206,7 @@ function VideoModal({ s, onClose }: { s: (typeof STORIES)[number]; onClose: () =
         <div className="absolute inset-x-[16px] bottom-[16px] text-white">
           <div className="flex items-center gap-[10px]">
             <span className="relative size-[40px] overflow-hidden rounded-full ring-2 ring-white">
-              <Image src={s.img} alt="" fill sizes="40px" className="object-cover" />
+              <Image src={s.img} alt="" fill sizes="40px" className="object-cover object-[50%_26%] scale-[1.6]" />
             </span>
             <span className="leading-tight">
               <b className="block text-[15px]">{s.name}</b>

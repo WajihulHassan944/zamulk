@@ -71,7 +71,7 @@ function suggest(q: string, tab: Tab): string[] {
   return [...out];
 }
 
-function hrefFor(q: string, tab: Tab) {
+export function hrefFor(q: string, tab: Tab = "Buy") {
   if (tab === "Wanted") return "/wanted#post";
   if (tab === "Projects") return "/projects";
   const p = parse(q, tab);

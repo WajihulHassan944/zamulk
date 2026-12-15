@@ -3,9 +3,10 @@ import { PropertyTypes } from "@/components/TypesAndLocalities";
 import { BrokerDesk } from "@/components/BrokerDesk";
 import { Overseas } from "@/components/Overseas";
 import { CtaBand, WantedBar } from "@/components/BottomSections";
-import { UnderOneRoof } from "@/components/UnderOneRoof";
+import { Concierge } from "@/components/home/Concierge";
 import { MotionRoot } from "@/components/Motion";
-import { MajorCities, RouteCards, ServiceTiles } from "@/components/home/Discover";
+import { MajorCities, ServiceTiles } from "@/components/home/Discover";
+import { RouteCards } from "@/components/home/RouteCards";
 import { NearbyListings, RentByCity, VerifiedListings } from "@/components/home/HomeListings";
 import { FeaturedAgents, VideoTestimonials } from "@/components/home/People";
 import { AreaInsights, InvestmentAdvisor } from "@/components/home/Invest";
@@ -52,7 +53,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <Hero />
       <ServiceTiles />
-      <UnderOneRoof />
+      <Concierge />
       <RouteCards />
       <PropertyTypes />
       <MajorCities />
