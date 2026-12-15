@@ -1520,3 +1520,36 @@ textarea.ap-input:focus {
     animation: none;
   }
 }
+
+/* ── auction room: drifting lot rows ── */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: marquee 70s linear infinite;
+}
+.marquee-track.is-rev {
+  animation-direction: reverse;
+  animation-duration: 80s;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% / 3 - 4px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}

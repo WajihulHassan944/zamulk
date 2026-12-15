@@ -82,13 +82,22 @@ export const BUSINESSES: Business[] = [
   { id: "b9", kind: "marriage-halls", name: "Shalimar Grand Hall", city: "Lahore", area: "Canal Road", from: 2_700, unit: "per head", rating: 4.6, img: "/img/project-2.jpg", perks: ["1,000 guests", "Generator", "Décor packages"] },
 ];
 
-export type Lot = { id: string; title: string; place: string; img: string; area: string; reserve: number; current: number; bids: number; endsInMin: number; step: number; tag?: string };
+export type Lot = {
+  id: string; title: string; place: string; society: string; city: string; img: string; area: string;
+  reserve: number; current: number; market: number; bids: number; endsInMin: number; step: number;
+  tag?: string; source?: "assessment" | "agency" | "bank";
+};
 
+/** Live lots. `market` is Zamulk's assessed market value, so investors see the discount at a glance. */
 export const LOTS: Lot[] = [
-  { id: "A-114", title: "10 Marla corner plot", place: "Bahria Town Phase 8, Sector F", img: "/img/locality-bahria.jpg", area: "10 Marla", reserve: 11_000_000, current: 11_850_000, bids: 17, endsInMin: 42, step: 50_000, tag: "Corner" },
-  { id: "A-115", title: "5 Marla house, ready to move", place: "Bahria Town Phase 8, Usman Block", img: "/img/listing-3.jpg", area: "5 Marla", reserve: 15_500_000, current: 16_250_000, bids: 23, endsInMin: 95, step: 50_000 },
-  { id: "A-116", title: "Commercial shop, ground floor", place: "DHA Phase 2, Sector A", img: "/img/project-2.jpg", area: "420 sq ft", reserve: 24_000_000, current: 24_400_000, bids: 9, endsInMin: 185, step: 100_000, tag: "Rented" },
-  { id: "A-117", title: "1 Kanal residential plot", place: "Gulberg Greens, Block A", img: "/img/insp-aerial.jpg", area: "1 Kanal", reserve: 29_000_000, current: 30_100_000, bids: 12, endsInMin: 300, step: 100_000 },
+  { id: "A-114", title: "10 Marla corner plot", place: "Sector F", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/locality-bahria.jpg", area: "10 Marla", reserve: 11_000_000, current: 11_850_000, market: 14_200_000, bids: 17, endsInMin: 42, step: 50_000, tag: "Corner", source: "assessment" },
+  { id: "A-115", title: "5 Marla house, ready to move", place: "Usman Block", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/listing-3.jpg", area: "5 Marla", reserve: 15_500_000, current: 16_250_000, market: 19_000_000, bids: 23, endsInMin: 95, step: 50_000 },
+  { id: "A-116", title: "Commercial shop, ground floor", place: "Sector A", society: "DHA Phase 2", city: "Islamabad", img: "/img/project-2.jpg", area: "420 sq ft", reserve: 24_000_000, current: 24_400_000, market: 29_500_000, bids: 9, endsInMin: 185, step: 100_000, tag: "Rented", source: "agency" },
+  { id: "A-117", title: "1 Kanal residential plot", place: "Block A", society: "Gulberg Greens", city: "Islamabad", img: "/img/insp-aerial.jpg", area: "1 Kanal", reserve: 29_000_000, current: 30_100_000, market: 36_000_000, bids: 12, endsInMin: 300, step: 100_000, source: "assessment" },
+  { id: "A-118", title: "8 Marla double-storey house", place: "Sector J", society: "DHA Phase 6", city: "Lahore", img: "/img/listing-1.jpg", area: "8 Marla", reserve: 27_000_000, current: 27_650_000, market: 33_800_000, bids: 14, endsInMin: 68, step: 50_000, source: "bank" },
+  { id: "A-119", title: "2-bed apartment, 7th floor", place: "Tower 3", society: "DHA City", city: "Karachi", img: "/img/project-tower.jpg", area: "1,150 sq ft", reserve: 13_500_000, current: 13_900_000, market: 16_400_000, bids: 8, endsInMin: 240, step: 50_000, tag: "Sea view" },
+  { id: "A-120", title: "1 Kanal house with basement", place: "Overseas B", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/listing-2.jpg", area: "1 Kanal", reserve: 41_000_000, current: 42_300_000, market: 52_000_000, bids: 19, endsInMin: 130, step: 100_000, source: "assessment" },
+  { id: "A-121", title: "4 Marla commercial plot", place: "Main Boulevard", society: "B-17 Multi Gardens", city: "Islamabad", img: "/img/project-1.jpg", area: "4 Marla", reserve: 18_000_000, current: 18_450_000, market: 22_500_000, bids: 11, endsInMin: 410, step: 50_000, tag: "Boulevard" },
 ];
 
 export type V360 = { slug: string; title: string; icon: string; tagline: string; points: string[]; img: string };

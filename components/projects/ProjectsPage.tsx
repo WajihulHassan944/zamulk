@@ -27,7 +27,7 @@ import { formatPKR } from "@/lib/listings";
 import { delay } from "../motion-utils";
 import { Dropdown } from "../ui/Dropdown";
 import { MotionRoot } from "../Motion";
-import { PlanStudio } from "./PlanStudio";
+import { Walkthrough3D } from "./Walkthrough3D";
 
 const TABS: { id: "all" | ProjectStatus; label: string; count: number }[] = [
   { id: "all", label: "All", count: 42 },
@@ -126,9 +126,9 @@ export function ProjectsPage() {
             <div className="mt-[8px] flex items-center gap-[7px] text-[13px] text-ink">
               <CalendarDays className="size-[15px] text-brand-600" /> 3-year instalment plan
             </div>
-            <a href="#payment-plan" className="btn-primary mt-[14px] flex h-[40px] items-center justify-center gap-[8px] rounded-[10px] text-[13.5px] font-semibold">
-              Book a site visit <ArrowRight className="size-[15px]" />
-            </a>
+            <Link href="/projects/plan-your-investment" className="btn-primary mt-[14px] flex h-[40px] items-center justify-center gap-[8px] rounded-[10px] text-[13.5px] font-semibold">
+              Plan my investment <ArrowRight className="size-[15px]" />
+            </Link>
           </div>
         </div>
       </section>
@@ -247,9 +247,9 @@ export function ProjectsPage() {
                   </div>
                   <div className="mt-[14px] grid grid-cols-2 gap-[10px]">
                     <button className="h-[40px] rounded-[10px] border border-brand-200 text-[13.5px] font-semibold text-brand-600 transition hover:bg-brand-50">View project</button>
-                    <a href="#payment-plan" className="btn-primary flex h-[40px] items-center justify-center rounded-[10px] text-[13.5px] font-semibold">
-                      Get payment plan
-                    </a>
+                    <Link href="/projects/plan-your-investment" className="btn-primary flex h-[40px] items-center justify-center rounded-[10px] text-[13.5px] font-semibold">
+                      Does it fit me?
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -257,7 +257,48 @@ export function ProjectsPage() {
           })}
         </div>
 
-        <PlanStudio />
+        <Walkthrough3D />
+
+        {/* plan your investment */}
+        <section data-reveal className="mt-[34px] overflow-hidden rounded-[22px] border border-line bg-white">
+          <div className="grid grid-cols-1 items-center gap-[20px] p-[20px] sm:p-[26px] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+            <div>
+              <div className="flex items-center gap-[10px]">
+                <span className="relative size-[46px] overflow-hidden rounded-full ring-2 ring-brand-100">
+                  <Image src="/img/broker-5.jpg" alt="Ayesha Tariq" fill sizes="46px" className="object-cover" />
+                </span>
+                <span className="text-[13px] text-muted">
+                  <b className="block text-[14px] text-ink">Ayesha Tariq</b> Investment advisor, Zamulk
+                </span>
+              </div>
+              <h2 className="font-display mt-[14px] text-[20px] font-extrabold text-ink lg:text-[24px]">“Tell me what you can pay. I’ll tell you what fits.”</h2>
+              <p className="mt-[6px] max-w-[540px] text-[14px] leading-relaxed text-muted">
+                Put in your budget, the down payment you have and what you can pay each month. We show the projects that match at least 70% of your plan. If none do, make us an offer and we take it to the developer within 24 hours.
+              </p>
+              <Link href="/projects/plan-your-investment" className="btn-primary mt-[16px] inline-flex h-[44px] items-center gap-[8px] rounded-[12px] px-[18px] text-[14px] font-semibold">
+                Plan your investment <ArrowRight className="size-[16px]" />
+              </Link>
+            </div>
+            <div className="rounded-[16px] bg-page p-[16px] text-[15px] leading-[2] text-ink">
+              I can put down <b className="rounded-[6px] border-b-2 border-dashed border-brand-400 px-[3px] text-brand-700">PKR 40 Lac</b> now and pay about <b className="rounded-[6px] border-b-2 border-dashed border-brand-400 px-[3px] text-brand-700">PKR 4 Lac</b> a month for <b className="rounded-[6px] border-b-2 border-dashed border-brand-400 px-[3px] text-brand-700">3 years</b>.
+              <div className="mt-[10px] space-y-[6px] text-[13.5px] leading-normal">
+                {[
+                  ["Zamulk Heights", 94],
+                  ["Faisal Hills Residences", 86],
+                  ["Park View Enclave Phase 2", 78],
+                ].map(([n, v]) => (
+                  <div key={n} className="flex items-center gap-[10px] rounded-[10px] bg-white px-[10px] py-[7px]">
+                    <span className="flex-1 font-semibold">{n}</span>
+                    <span className="h-[6px] w-[90px] overflow-hidden rounded-full bg-page">
+                      <span className="block h-full rounded-full bg-[linear-gradient(90deg,#1875E5,#43B3F3)]" style={{ width: `${v}%` }} />
+                    </span>
+                    <b className="w-[38px] text-right tabular-nums">{v}%</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Developers */}
         <section data-reveal className="mt-[34px]">
