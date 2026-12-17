@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { BadgeCheck, ChevronRight, Medal, Pause, Play, Star, Volume2, X } from "lucide-react";
 import { HomeHead, SEC } from "./Discover";
 import { delay } from "../motion-utils";
-import { agencies, brokers } from "@/lib/agents";
+import { agencies, agentPath, brokers } from "@/lib/agents";
 import { CONTACT } from "@/lib/site";
 
 const SINCE = [2009, 2013, 2006, 2016, 2011, 2008];
@@ -17,7 +17,7 @@ const SERVED = ["5,500+", "2,500+", "21,000+", "1,500+", "3,200+", "8,400+"];
 export function FeaturedAgents() {
   const row = useRef<HTMLDivElement>(null);
   return (
-    <section id="agents" className={`${SEC} pt-[40px] lg:pt-[54px]`}>
+    <section id="agents" className={`${SEC} sec-gap`}>
       <HomeHead eyebrow="Verified agents" title="Zamulk Preferred agents near you" sub="Agents with verified offices, real reviews and the fastest WhatsApp replies in their area." href="/agents" cta="See all agents" />
       <div className="relative mt-[16px] lg:mt-[22px]">
         <div ref={row} className="swipe-row -mx-[16px] flex snap-x gap-[14px] overflow-x-auto px-[16px] pb-[12px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:gap-[20px] lg:px-[2px]">
@@ -25,49 +25,40 @@ export function FeaturedAgents() {
             const ag = agencies.find((a) => a.name === b.agency) ?? agencies[i % agencies.length];
             const sale = Math.round(ag.listings * 0.72);
             return (
-              <Link key={b.id} href="/agents" data-reveal="soft" style={delay(i * 50)} className="card hover-lift flex w-[84%] max-w-[330px] shrink-0 snap-start flex-col overflow-hidden sm:w-[46%] lg:w-[calc((100%-60px)/4)] lg:max-w-none">
-                <div className="flex items-center gap-[12px] bg-[linear-gradient(100deg,#e6f1fe,#eef7ff)] px-[14px] py-[12px]">
-                  <span className="relative size-[54px] shrink-0 overflow-hidden rounded-[12px] ring-2 ring-white">
-                    <Image src={b.photo} alt={b.name} fill sizes="54px" className="object-cover" />
+              <Link key={b.id} href={agentPath(b)} data-reveal="soft" style={delay(i * 50)} className="card hover-lift flex w-[84%] max-w-[330px] shrink-0 snap-start flex-col p-[18px] sm:w-[46%] lg:w-[calc((100%-60px)/4)] lg:max-w-none">
+                <div className="flex items-center gap-[14px]">
+                  <span className="relative size-[60px] shrink-0 overflow-hidden rounded-full ring-1 ring-line">
+                    <Image src={b.photo} alt={b.name} fill sizes="60px" className="object-cover" />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block text-[12.5px] font-semibold text-brand-600">Zamulk Preferred</span>
-                    <span className="mt-[2px] block truncate text-[16px] font-bold text-ink">{b.name}</span>
-                  </span>
-                  <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-[linear-gradient(160deg,#1875e5,#43b3f3)] text-white shadow-[0_6px_14px_-6px_rgb(24_117_229/0.8)]" title="Preferred agent">
-                    <Medal className="size-[20px]" />
+                    <span className="block truncate text-[16px] font-semibold text-ink">{b.name}</span>
+                    <span className="mt-[6px] inline-flex items-center gap-[5px] rounded-full bg-[#EAF4FF] px-[9px] py-[3px] text-[11.5px] font-medium text-brand-700">
+                      <Medal className="size-[13px]" /> Zamulk Preferred
+                    </span>
                   </span>
                 </div>
-                <div className="flex items-center gap-[12px] border-b border-line px-[14px] py-[12px]">
-                  <span className="grid size-[44px] shrink-0 place-items-center rounded-[10px] border border-line bg-white">
-                    <Image src={ag.logo} alt="" width={30} height={30} className="h-[28px] w-auto object-contain" />
-                  </span>
+                <div className="mt-[16px] flex items-center gap-[10px] rounded-[12px] bg-page px-[12px] py-[10px]">
+                  <Image src={ag.logo} alt="" width={28} height={28} className="h-[24px] w-[28px] shrink-0 object-contain" />
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-[5px] truncate text-[14px] font-bold text-ink">
-                      {ag.name} <BadgeCheck className="size-[15px] shrink-0 fill-brand-500 text-white" />
+                    <span className="flex items-center gap-[5px] truncate text-[13.5px] font-medium text-ink">
+                      {ag.name} <BadgeCheck className="size-[14px] shrink-0 fill-brand-500 text-white" />
                     </span>
-                    <span className="mt-[3px] grid grid-cols-2 gap-[8px] text-[12px] leading-tight text-muted">
-                      <span>
-                        Operating since <b className="block font-semibold text-ink">{SINCE[i % SINCE.length]}</b>
-                      </span>
-                      <span className="border-l border-line pl-[8px]">
-                        Buyers served <b className="block font-semibold text-ink">{SERVED[i % SERVED.length]}</b>
-                      </span>
-                    </span>
+                    <span className="block text-[12px] text-muted">Since {SINCE[i % SINCE.length]} · {SERVED[i % SERVED.length]} buyers served</span>
                   </span>
                 </div>
-                <div className="grid grid-cols-2 px-[14px] py-[12px]">
+                <div className="mt-[14px] grid grid-cols-2 gap-[10px]">
                   <span>
-                    <b className="font-display block text-[20px] font-extrabold text-ink">{sale}</b>
-                    <span className="text-[12.5px] text-muted">Properties for sale</span>
+                    <b className="block text-[18px] font-semibold text-ink">{sale}</b>
+                    <span className="text-[12.5px] text-muted">For sale</span>
                   </span>
                   <span>
-                    <b className="font-display block text-[20px] font-extrabold text-ink">{ag.listings - sale}</b>
-                    <span className="text-[12.5px] text-muted">Properties for rent</span>
+                    <b className="block text-[18px] font-semibold text-ink">{ag.listings - sale}</b>
+                    <span className="text-[12.5px] text-muted">For rent</span>
                   </span>
                 </div>
-                <div className="mt-auto flex items-center gap-[6px] border-t border-line px-[14px] py-[9px] text-[12.5px] text-muted">
-                  <Star className="size-[14px] fill-[#f5a623] text-[#f5a623]" /> <b className="text-ink">{b.rating}</b> ({b.reviews}) · replies ~{b.replyMins} min
+                <div className="min-h-[16px] flex-1" />
+                <div className="flex items-center gap-[6px] border-t border-line pt-[12px] text-[12.5px] text-muted">
+                  <Star className="size-[14px] fill-[#f5a623] text-[#f5a623]" /> <b className="font-medium text-ink">{b.rating}</b> ({b.reviews}) · replies in ~{b.replyMins} min
                 </div>
               </Link>
             );
@@ -107,7 +98,7 @@ export function VideoTestimonials() {
   const showWritten = filter === "All" || filter === WRITTEN.kind;
   const next = NEXT[filter];
   return (
-    <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
+    <section className={`${SEC} sec-gap`}>
       <div className="flex flex-wrap items-end justify-between gap-[12px]">
         <HomeHead eyebrow="The Zamulk community" title="Real people. Real experiences." sub="Homeowners, agencies and overseas Pakistanis on what using Zamulk was actually like." />
         <div className="swipe-row -mx-[16px] flex gap-[6px] overflow-x-auto px-[16px] sm:mx-0 sm:px-0">

@@ -13,6 +13,7 @@ export function Dropdown<T extends string>({
   align = "left",
   prefix,
   buttonClass,
+  label,
 }: {
   value: T;
   options: readonly { value: T; label: string; hint?: string }[];
@@ -22,6 +23,8 @@ export function Dropdown<T extends string>({
   align?: "left" | "right";
   prefix?: string;
   buttonClass?: string;
+  /** Spoken name, for bars that show no visible label */
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -49,6 +52,7 @@ export function Dropdown<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
+        aria-label={label ? `${label}: ${current?.label ?? ""}` : undefined}
         onClick={() => setOpen((o) => !o)}
         className={
           buttonClass ??

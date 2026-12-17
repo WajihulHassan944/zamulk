@@ -76,7 +76,7 @@ async function Content({ params }: P) {
         }}
       />
       <article>
-        <div className="bg-[linear-gradient(180deg,#eaf3fe_0%,#f5f8fc_100%)] pb-[6px]">
+        <div className="bg-[linear-gradient(180deg,#eaf3fe_0%,#ffffff_100%)] pb-[6px]">
         <Wrap narrow className="pt-[22px]">
           <div className="lg:mx-auto lg:max-w-[750px]">
           <Crumbs items={[["Insights", "/blog"], [meta.label, meta.path], [a.title.length > 40 ? a.title.slice(0, 40) + "…" : a.title]]} />

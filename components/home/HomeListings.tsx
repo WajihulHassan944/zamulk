@@ -3,8 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, BedDouble, ChevronLeft, ChevronRight, Heart, LocateFixed, MapPin, RotateCw, Ruler, Scale, Send } from "lucide-react";
-import { ContactButtons } from "../LeadGate";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Clock, Heart, LocateFixed, MapPin, Scale, Send, Tag, Zap } from "lucide-react";
 import { HomeHead, SEC } from "./Discover";
 import { brokers } from "@/lib/agents";
 import { byPurpose, formatPKR, freshness, type Listing } from "@/lib/listings";
@@ -22,62 +21,49 @@ function HomeCard({ c, i }: { c: Card; i: number }) {
   const [saved, setSaved] = useState(false);
   const on = compare.includes(l.id);
   const a = agentFor(l, i);
+  const badge = l.tour ? "360° tour" : (l.tags[0] ?? l.type);
+  const specs = [l.beds > 0 ? `${l.beds} bed · ${l.baths} bath` : null, l.area, badge === l.type ? null : l.type].filter(Boolean).join(" · ");
   return (
-    <article className="card hover-lift img-zoom relative flex w-[80%] max-w-[320px] shrink-0 snap-start flex-col overflow-hidden sm:w-[46%] lg:w-[calc((100%-66px)/4)] lg:max-w-none">
-      <div className="relative h-[180px] overflow-hidden lg:h-[200px]">
-        <Image src={l.img} alt={`${l.title}, ${c.place}`} fill sizes="(min-width: 1024px) 330px, 80vw" className="object-cover" />
-        {l.tour && (
-          <span className="absolute top-[12px] left-[12px] inline-flex h-[28px] items-center gap-[5px] rounded-full bg-white px-[10px] text-[12.5px] font-semibold text-ink shadow-soft">
-            <RotateCw className="size-[13px] text-brand-600" strokeWidth={2.6} /> 360° Tour
-          </span>
-        )}
-        <div className="absolute top-[10px] right-[10px] z-[2] flex gap-[6px]">
-          {c.compare && (
-            <button onClick={() => shortlist.toggleCompare(l.id)} aria-pressed={on} aria-label={on ? "Remove from compare" : "Add to compare"} title={on ? "Comparing" : "Compare"} className={`grid size-[34px] place-items-center rounded-full backdrop-blur transition ${on ? "bg-brand-600 text-white" : "bg-black/30 text-white hover:bg-black/45"}`}>
-              <Scale className="size-[16px]" strokeWidth={2.2} />
-            </button>
-          )}
-          <button onClick={() => setSaved((s) => !s)} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save listing"} className="grid size-[34px] place-items-center rounded-full bg-black/30 text-white backdrop-blur transition hover:bg-black/45">
-            <Heart key={String(saved)} className={`size-[17px] ${saved ? "heart-pop fill-[#ff4d6d] text-[#ff4d6d]" : ""}`} strokeWidth={2} />
+    <article className="list-card group relative flex w-[78%] max-w-[330px] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] bg-white ring-1 ring-line sm:w-[44%] lg:w-[calc((100%-4*20px)/4.3)] lg:max-w-none">
+      <div className="relative h-[184px] overflow-hidden lg:h-[196px]">
+        <Image src={l.img} alt={`${l.title}, ${c.place}`} fill sizes="(min-width: 1024px) 330px, 80vw" className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[56px] bg-[linear-gradient(180deg,transparent,rgb(14_23_38/0.38))]" />
+        <span className="absolute top-[12px] left-[12px] rounded-[7px] bg-brand-600 px-[8px] py-[4px] text-[11px] font-semibold tracking-[0.06em] text-white uppercase">{badge}</span>
+        {c.compare && (
+          <button onClick={() => shortlist.toggleCompare(l.id)} aria-pressed={on} aria-label={on ? "Remove from compare" : "Add to compare"} title={on ? "Comparing" : "Compare"} className={`absolute top-[10px] right-[10px] z-[2] grid size-[32px] place-items-center rounded-full shadow-soft transition ${on ? "bg-brand-600 text-white" : "bg-white/95 text-ink hover:text-brand-600"}`}>
+            <Scale className="size-[15px]" strokeWidth={2.1} />
           </button>
-        </div>
-        <span className="absolute bottom-[10px] left-[10px] inline-flex h-[26px] items-center rounded-full bg-verified-dark/95 px-[10px] text-[12px] font-medium text-white shadow-soft">
-          Verified · {freshness(l.confirmedHours).replace("Confirmed ", "")}
+        )}
+        <button onClick={() => setSaved((s) => !s)} aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save listing"} className="absolute right-[10px] bottom-[10px] z-[2] grid size-[34px] place-items-center text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.45)] transition hover:scale-110">
+          <Heart key={String(saved)} className={`size-[22px] ${saved ? "heart-pop fill-[#ff4d6d] text-[#ff4d6d]" : ""}`} strokeWidth={2} />
+        </button>
+        <span className="absolute bottom-[12px] left-[12px] inline-flex items-center gap-[5px] text-[12px] font-medium text-white">
+          <BadgeCheck className="size-[15px] fill-verified text-white" strokeWidth={2} /> Verified · {freshness(l.confirmedHours).replace("Confirmed ", "")}
         </span>
       </div>
-      <div className="flex flex-1 flex-col px-[14px] pt-[12px] pb-[14px]">
-        <Link href={c.href} className="font-display text-[18px] font-bold tracking-[-0.02em] text-ink after:absolute after:inset-0 after:content-[''] lg:text-[19px]">
-          {formatPKR(l.price)}
-          {l.purpose === "rent" && <span className="ml-1 text-[13px] font-semibold text-muted">/ month</span>}
+      <div className="flex flex-1 flex-col px-[15px] pt-[13px] pb-[14px]">
+        <Link href={c.href} className="line-clamp-2 min-h-[42px] text-[15px] leading-[1.4] font-semibold text-ink after:absolute after:inset-0 after:content-[''] group-hover:text-brand-700">
+          {l.title}
         </Link>
-        <div className="mt-[6px] flex items-center gap-[6px] text-[13.5px] text-[#3d4b60]">
-          <MapPin className="size-[15px] shrink-0" strokeWidth={2} />
-          <span className="truncate">{c.place}</span>
-        </div>
-        <div className="mt-[6px] flex items-center gap-[12px] text-[13px] text-[#3d4b60]">
-          {l.beds > 0 && (
-            <span className="flex items-center gap-[5px]">
-              <BedDouble className="size-[15px]" strokeWidth={1.8} /> {l.beds} Bed · {l.baths} Bath
+        <div className="mt-[7px] truncate text-[13px] text-muted">{c.place}</div>
+        <div className="mt-[4px] truncate text-[12.5px] text-[#3d4b60]">{specs}</div>
+        <div className="mt-auto flex items-center justify-between gap-[10px] pt-[14px]">
+          <span className="font-display text-[19px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap text-ink lg:text-[20px]">
+            {formatPKR(l.price)}
+            {l.purpose === "rent" && <span className="ml-[3px] text-[12px] font-medium text-muted">/mo</span>}
+          </span>
+          {/* agent */}
+          <span className="relative z-[2] flex min-w-0 items-center gap-[7px] rounded-full bg-[linear-gradient(90deg,#f1f6ff,#f6fbf8)] py-[4px] pr-[10px] pl-[4px]" title={`${a.name}, ${l.agency}`}>
+            <span className="relative size-[26px] shrink-0">
+              <Image src={a.photo} alt={a.name} fill sizes="26px" className="rounded-full object-cover" />
+              <BadgeCheck className="absolute -right-[3px] -bottom-[3px] size-[13px] fill-brand-600 text-white" />
             </span>
-          )}
-          <span className="flex items-center gap-[5px]">
-            <Ruler className="size-[14px]" strokeWidth={1.8} /> {l.area}
-          </span>
-        </div>
-        {/* agent profile */}
-        <div className="relative z-[2] mt-[12px] flex items-center gap-[10px] border-t border-line pt-[10px]">
-          <span className="relative size-[36px] shrink-0">
-            <Image src={a.photo} alt={a.name} fill sizes="36px" className="rounded-full object-cover" />
-            <BadgeCheck className="absolute -right-[3px] -bottom-[3px] size-[16px] fill-brand-600 text-white" />
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[13px] font-semibold text-ink">{a.name}</span>
-            <span className="block truncate text-[12px] text-muted">
-              {l.agency} · replies ~{l.replyMins} min
+            <span className="min-w-0 leading-[1.15]">
+              <span className="block truncate text-[11.5px] font-semibold text-ink">{a.name.split(" ")[0]}</span>
+              <span className="block truncate text-[10.5px] text-muted">replies ~{l.replyMins}m</span>
             </span>
           </span>
         </div>
-        <ContactButtons id={l.id} agency={l.agency} title={l.title} size="sm" className="mt-[10px]" />
       </div>
     </article>
   );
@@ -88,17 +74,17 @@ function Rail({ cards }: { cards: Card[] }) {
   const by = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth * 0.9), behavior: "smooth" });
   return (
     <div className="relative">
-      <div ref={ref} className="swipe-row -mx-[16px] flex snap-x gap-[14px] overflow-x-auto scroll-smooth px-[16px] pt-[2px] pb-[14px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:gap-[22px] lg:px-[2px]">
+      <div ref={ref} className="swipe-row -mx-[16px] flex snap-x gap-[14px] overflow-x-auto scroll-smooth px-[16px] pt-[2px] pb-[14px] sm:-mx-[24px] sm:px-[24px] lg:mx-0 lg:gap-[20px] lg:px-[2px]">
         {cards.map((c, i) => (
           <HomeCard key={`${c.l.id}-${c.place}`} c={c} i={i} />
         ))}
       </div>
       {cards.length > 4 && (
         <>
-          <button onClick={() => by(-1)} aria-label="Previous listings" className="absolute top-[86px] -left-[16px] hidden size-[42px] place-items-center rounded-full border border-line bg-white shadow-float transition hover:text-brand-600 lg:grid">
+          <button onClick={() => by(-1)} aria-label="Previous listings" className="absolute top-[98px] -left-[16px] hidden size-[42px] place-items-center rounded-full border border-line bg-white shadow-float transition hover:text-brand-600 lg:grid">
             <ChevronLeft className="size-[20px]" />
           </button>
-          <button onClick={() => by(1)} aria-label="More listings" className="absolute top-[86px] -right-[16px] hidden size-[42px] place-items-center rounded-full border border-line bg-white shadow-float transition hover:text-brand-600 lg:grid">
+          <button onClick={() => by(1)} aria-label="More listings" className="absolute top-[98px] -right-[16px] hidden size-[42px] place-items-center rounded-full border border-line bg-white shadow-float transition hover:text-brand-600 lg:grid">
             <ChevronRight className="size-[20px]" />
           </button>
         </>
@@ -110,51 +96,75 @@ function Rail({ cards }: { cards: Card[] }) {
 const real = (l: Listing): Card => ({ l, href: l.path, place: `${l.block}, ${l.society}`, compare: true });
 
 /** 1 · Verified listings */
-export function VerifiedListings() {
-  return (
-    <section id="buy" className={`${SEC} pt-[44px] lg:pt-[58px]`}>
-      <HomeHead eyebrow="New & verified" title="Verified listings, fresh this week" sub="Every home here was re-confirmed by its agency in the last few days. Tap the scale icon to compare." href={BUY} cta="Browse all" />
-      <div className="mt-[16px] lg:mt-[22px]">
-        <Rail cards={byPurpose("buy").map(real)} />
-      </div>
-    </section>
-  );
-}
+const SORTS = [
+  { k: "fresh", label: "Fresh this week", icon: Clock, by: (a: Listing, b: Listing) => a.confirmedHours - b.confirmedHours },
+  { k: "value", label: "Best value per marla", icon: Tag, by: (a: Listing, b: Listing) => a.price / a.marla - b.price / b.marla },
+  { k: "reply", label: "Quickest reply", icon: Zap, by: (a: Listing, b: Listing) => a.replyMins - b.replyMins },
+] as const;
 
-/** 2 · Rentals by city: "Property for rent in Lahore", then the areas inside it. */
-export function RentByCity() {
-  const tabs = CITIES.slice(0, 5);
+const chip = (on: boolean) => `flex h-[40px] shrink-0 items-center gap-[7px] rounded-[11px] px-[15px] text-[14px] font-medium transition ${on ? "bg-brand-600 text-white shadow-[0_6px_16px_-8px_rgb(24_117_229/0.7)]" : "bg-white text-ink ring-1 ring-line hover:ring-brand-600/40"}`;
+
+/** Homes for sale and for rent in one block. Sale sorts three ways; rent goes city by city, then area by area. */
+export function HomeListings() {
+  const [mode, setMode] = useState<"buy" | "rent">("buy");
+  const [sort, setSort] = useState<(typeof SORTS)[number]["k"]>("fresh");
   const [city, setCity] = useState("rawalpindi");
+  const buy = mode === "buy";
+  const list = byPurpose("buy").slice().sort(SORTS.find((x) => x.k === sort)!.by);
   const c = CITIES.find((x) => x.slug === city)!;
   const socs = SOCIETIES.filter((s) => s.city === city);
-  const cards: Card[] = byPurpose("rent").map((l, i) => {
+  const rentals: Card[] = byPurpose("rent").map((l, i) => {
     if (city === "rawalpindi") return real(l);
     const s = socs[i % Math.max(1, socs.length)];
     return { l, href: `/${city}/${l.type === "Apartment" ? "flat" : l.type === "Commercial" ? "shop" : "house"}-for-rent`, place: `${s ? s.name : c.name}, ${c.name}`, compare: false };
   });
   return (
-    <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
-      <HomeHead eyebrow="Rental listings" title={<>Property for rent in <span className="text-brand-600">{c.name}</span></>} href={`/${city}/house-for-rent`} cta={`All rentals in ${c.name}`} />
-      <div className="swipe-row mt-[14px] flex gap-[8px] overflow-x-auto pb-[2px]">
-        {tabs.map((t) => (
-          <button key={t.slug} onClick={() => setCity(t.slug)} aria-pressed={city === t.slug} className={`h-[36px] shrink-0 rounded-full border px-[16px] text-[13.5px] font-semibold transition ${city === t.slug ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink hover:border-brand-300"}`}>
-            {t.name}
-          </button>
-        ))}
-      </div>
-      <div key={city} className="pop-in mt-[14px]">
-        <Rail cards={cards} />
-      </div>
-      {socs.length > 0 && (
-        <div className="mt-[4px] flex flex-wrap items-center gap-[8px] text-[13px]">
-          <span className="font-semibold text-muted">Rent by area:</span>
-          {socs.map((s) => (
-            <Link key={s.slug} href={societyPath(s)} className="rounded-full border border-line bg-white px-[12px] py-[5px] font-medium text-ink hover:border-brand-300 hover:text-brand-600">
-              {s.name}
-            </Link>
+    <section id="buy" className={`${SEC} sec-gap`}>
+      <HomeHead
+        eyebrow="New & verified"
+        title={buy ? "Verified homes for sale" : <>Property for rent in <span className="text-brand-600">{c.name}</span></>}
+        href={buy ? BUY : `/${city}/house-for-rent`}
+        cta={buy ? "Browse all" : "All rentals"}
+      />
+      <div className="mt-[14px] flex flex-col gap-[10px] sm:flex-row sm:items-center sm:gap-[18px] lg:mt-[18px]">
+        <div className="flex shrink-0 rounded-full bg-white p-[4px] ring-1 ring-line sm:w-[210px]" role="group" aria-label="For sale or for rent">
+          {([["buy", "For sale"], ["rent", "For rent"]] as const).map(([m, l]) => (
+            <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`flex-1 rounded-full py-[7px] text-[13.5px] font-medium transition ${mode === m ? "bg-ink text-white" : "text-ink/65 hover:text-ink"}`}>
+              {l}
+            </button>
           ))}
         </div>
-      )}
+        <div className="swipe-row -mx-[16px] flex gap-[8px] overflow-x-auto px-[16px] py-[2px] sm:mx-0 sm:px-[2px]">
+          {buy
+            ? SORTS.map((t) => (
+                <button key={t.k} onClick={() => setSort(t.k)} aria-pressed={sort === t.k} className={chip(sort === t.k)}>
+                  <t.icon className={`size-[15px] ${sort === t.k ? "text-white" : "text-brand-600"}`} strokeWidth={2} /> {t.label}
+                </button>
+              ))
+            : CITIES.slice(0, 5).map((t) => (
+                <button key={t.slug} onClick={() => setCity(t.slug)} aria-pressed={city === t.slug} className={chip(city === t.slug)}>
+                  {t.name}
+                </button>
+              ))}
+        </div>
+      </div>
+      {/* Both lists stay in the page so search engines can read them */}
+      <div key={sort} hidden={!buy} className="pop-in mt-[16px] lg:mt-[18px]">
+        <Rail cards={list.map(real)} />
+      </div>
+      <div key={city} hidden={buy} className="pop-in mt-[16px] lg:mt-[18px]">
+        <Rail cards={rentals} />
+        {socs.length > 0 && (
+          <div className="mt-[4px] flex flex-wrap items-center gap-[8px] text-[13px]">
+            <span className="font-semibold text-muted">Rent by area:</span>
+            {socs.map((s) => (
+              <Link key={s.slug} href={societyPath(s)} className="rounded-full border border-line bg-white px-[12px] py-[5px] font-medium text-ink hover:border-brand-300 hover:text-brand-600">
+                {s.name}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -187,7 +197,7 @@ export function NearbyListings() {
   };
   const cards = mode === "wanted" ? [] : byPurpose(mode).slice().reverse().map(real);
   return (
-    <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
+    <section className={`${SEC} sec-gap`}>
       <HomeHead eyebrow="Near you" title="Nearby listings" sub={`Homes and requests close to ${near}. Use your location for the most accurate results.`} />
       <div className="mt-[14px] flex flex-wrap items-center gap-[10px]">
         <div className="seg relative grid h-[40px] w-[270px] grid-cols-3 rounded-[11px] border border-line bg-white p-[3px]">

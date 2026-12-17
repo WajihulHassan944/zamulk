@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Nastaliq_Urdu, Source_Sans_3 } from "next/font/google";
+import { Lexend, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import "./pages.css";
 import { ScrollFlag } from "@/components/Motion";
 import { BASE_OPEN_GRAPH, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-// The approved design is set in Source Sans 3 throughout (headings 700–800, UI 400–600).
-const sourceSans = Source_Sans_3({
+// Lexend throughout (the client liked it on emlakjet): headings 600, UI 400–500.
+// Kept on the --font-source variable so every page picks it up unchanged.
+const sourceSans = Lexend({
   variable: "--font-source",
   subsets: ["latin"],
 });

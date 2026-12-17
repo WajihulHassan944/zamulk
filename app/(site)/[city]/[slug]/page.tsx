@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default function Page({ params }: P) {
   return (
-    <Suspense fallback={<div className="h-[70vh] animate-pulse bg-[linear-gradient(180deg,#eaf3fe,#f5f8fc)]" />}>
+    <Suspense fallback={<div className="h-[70vh] animate-pulse bg-[linear-gradient(180deg,#eaf3fe,#ffffff)]" />}>
       <Content params={params} />
     </Suspense>
   );

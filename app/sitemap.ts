@@ -4,6 +4,8 @@ import { listings } from "@/lib/listings";
 import { NETWORK_CATS, PRODUCT_CATS, SERVICE_CATS, VISION360 } from "@/lib/market";
 import { NAV_GROUPS } from "@/lib/nav";
 import { CITIES, PROPERTY_TYPES, SOCIETIES, societyPath } from "@/lib/places";
+import { profileSlugs } from "@/lib/agents";
+import { projectPath, projects } from "@/lib/projects";
 import { CATEGORY_TYPES } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 
@@ -28,6 +30,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(["buy", "rent"] as const).flatMap((p) => Object.entries(CATEGORY_TYPES).flatMap(([cat, types]) => [url(`/properties/${p}/${cat}`, 0.7, "daily"), ...types.map((t) => url(`/properties/${p}/${cat}/${t}`, 0.7, "daily"))])),
     ...CITIES.map((c) => url(`/${c.slug}`, 0.8, "daily")),
     ...CITIES.flatMap((c) => PROPERTY_TYPES.flatMap((t) => (t.rent ? ["sale", "rent"] : ["sale"]).map((p) => url(`/${c.slug}/${t.slug}-for-${p}`, 0.7, "daily")))),
+    ...projects.map((p) => url(projectPath(p), 0.7, "weekly")),
+    ...profileSlugs.map((s) => url(`/agents/${s}`, 0.6, "weekly")),
     ...CITIES.map((c) => url(`/societies/${c.slug}`, 0.6, "weekly")),
     ...SOCIETIES.map((s) => url(societyPath(s), 0.7, "weekly")),
     ...ARTICLES.map((a) => url(articlePath(a), 0.6, "monthly")),

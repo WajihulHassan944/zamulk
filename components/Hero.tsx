@@ -1,11 +1,12 @@
 import Image from "next/image";
-import { BadgeCheck, ShieldCheck, Trash2, Zap } from "lucide-react";
+import { IconBroker, IconExpired, IconFast, IconShield } from "./home/ToolIcons";
+import { TONE } from "./home/tones";
 import { SmartSearch } from "./SmartSearch";
 
 export function Hero() {
   return (
     <>
-      <section className="relative flex flex-col overflow-x-clip bg-[#f3f6fb] pb-[22px] lg:block lg:h-[640px] lg:pb-0">
+      <section className="relative flex flex-col overflow-x-clip bg-white pb-[22px] lg:block lg:h-[640px] lg:pb-0">
         {/* full villa photo: roof to driveway visible, like the design */}
         <div className="relative order-2 mt-[18px] h-[230px] w-full overflow-hidden sm:h-[320px] lg:absolute lg:top-[-30px] lg:right-0 lg:bottom-0 lg:order-none lg:mt-0 lg:h-auto lg:w-[67%]">
           <Image
@@ -17,9 +18,9 @@ export function Hero() {
             className="hero-settle object-cover object-[60%_35%] lg:object-[60%_0%]"
           />
           {/* soft left wash so the photo melts into the page */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#f3f6fb_0%,rgba(243,246,251,0)_28%,rgba(243,246,251,0)_70%,#f3f6fb_100%)] lg:bg-[linear-gradient(90deg,#f3f6fb_0%,rgba(243,246,251,0.7)_10%,rgba(243,246,251,0)_30%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#ffffff_0%,rgba(255,255,255,0)_28%,rgba(255,255,255,0)_70%,#ffffff_100%)] lg:bg-[linear-gradient(90deg,#ffffff_0%,rgba(255,255,255,0.7)_10%,rgba(255,255,255,0)_30%)]" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 hidden h-[150px] lg:block bg-[linear-gradient(0deg,rgba(236,243,252,0.9),rgba(236,243,252,0))]" />
+        <div className="absolute inset-x-0 bottom-0 hidden h-[150px] lg:block bg-[linear-gradient(0deg,rgba(234,244,255,0.85),rgba(234,244,255,0))]" />
         <Image
           src="/img/mosque-lineart.png"
           alt=""
@@ -74,19 +75,23 @@ export function Hero() {
         </div>
       </section>
 
-      {/* Trust strip */}
-      <div className="border-y border-[#dbe8f8] bg-[#e9f2fd]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-4 px-[6px] py-[12px] lg:flex lg:h-[76px] lg:items-center lg:justify-center lg:p-0">
+      {/* Trust strip: the four promises, quiet and readable */}
+      <div className="bg-white">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-y-[12px] px-[16px] py-[16px] sm:grid-cols-4 lg:flex lg:h-[72px] lg:items-center lg:justify-center lg:p-0">
           {[
-            { icon: ShieldCheck, label: "Verified properties" },
-            { icon: BadgeCheck, label: "Broker verified" },
-            { icon: Zap, label: "Fastest response" },
-            { icon: Trash2, label: "Expired listings removed" },
-          ].map(({ icon: Icon, label }, i) => (
-            <div key={label} className="hero-rise flex flex-col items-center gap-[6px] text-center lg:flex-row lg:gap-0 lg:text-left" style={{ animationDelay: `${900 + i * 100}ms` }}>
-              {i > 0 && <span className="mx-[44px] hidden h-[30px] w-px bg-[#b9cde6] lg:block" />}
-              <Icon className="size-[24px] text-brand-600 lg:size-[32px]" strokeWidth={1.7} />
-              <span className="text-[12px] leading-tight font-medium text-ink lg:ml-[16px] lg:text-[16px]">{label}</span>
+            { icon: IconShield, label: "Verified properties", tone: TONE.sky },
+            { icon: IconBroker, label: "Broker verified", tone: TONE.mint },
+            { icon: IconFast, label: "Fastest response", tone: TONE.sand },
+            { icon: IconExpired, label: "Expired listings removed", tone: TONE.lilac },
+          ].map(({ icon: Icon, label, tone }, i) => (
+            <div key={label} className="hero-rise flex items-center gap-[10px]" style={{ animationDelay: `${900 + i * 100}ms` }}>
+              {i > 0 && <span className="mx-[36px] hidden h-[26px] w-px bg-line lg:block" />}
+              <span className={`grid size-[36px] shrink-0 place-items-center rounded-[11px] ${tone.bg}`}>
+                <span className="block size-[22px]">
+                  <Icon dark={tone.dark} light={tone.light} />
+                </span>
+              </span>
+              <span className="text-[13px] leading-tight font-medium text-ink lg:text-[14.5px]">{label}</span>
             </div>
           ))}
         </div>

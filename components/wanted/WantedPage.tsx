@@ -111,7 +111,7 @@ export function WantedPage() {
 
   return (
     <main className="pb-[30px]">
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eaf3fe_0%,#f5f8fc_100%)]">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eaf3fe_0%,#ffffff_100%)]">
         <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 gap-[24px] px-[14px] pt-[26px] pb-[30px] sm:px-[32px] xl:grid-cols-[1fr_760px] xl:gap-[30px] xl:px-[44px] xl:pt-[34px] xl:pb-[40px] min-[1400px]:grid-cols-[1fr_820px]">
           {/* Left copy */}
           <div className="relative">

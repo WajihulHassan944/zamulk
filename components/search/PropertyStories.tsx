@@ -32,8 +32,8 @@ export function PropertyStories({ purpose }: { purpose: Purpose }) {
       </div>
       <div className="swipe-row -mx-[4px] mt-[10px] flex gap-[10px] overflow-x-auto px-[4px] pb-[6px]">
         {items.map((l, i) => (
-          <button key={l.id} onClick={() => setOpen(i)} className="story-card group relative h-[210px] w-[124px] shrink-0 overflow-hidden rounded-[16px] text-left shadow-soft lg:h-[236px] lg:w-[138px]">
-            <Image src={l.img} alt={l.title} fill sizes="140px" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+          <button key={l.id} onClick={() => setOpen(i)} className="story-card group relative h-[210px] w-[124px] shrink-0 overflow-hidden rounded-[16px] text-left shadow-soft lg:h-[250px] lg:w-auto lg:min-w-[138px] lg:flex-1">
+            <Image src={l.img} alt={l.title} fill sizes="(min-width: 1024px) 190px, 140px" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
             <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.25)_0%,transparent_30%,transparent_50%,rgba(0,0,0,0.78)_100%)]" />
             <span className="story-ring absolute top-[8px] left-[8px] grid size-[34px] place-items-center rounded-full bg-white p-[2px]">
               <Image src={l.agencyLogo} alt="" width={22} height={22} className="h-[20px] w-auto object-contain" />

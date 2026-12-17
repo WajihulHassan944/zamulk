@@ -68,7 +68,7 @@ export function RouteCards() {
   };
 
   return (
-    <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
+    <section className={`${SEC} sec-gap`}>
       <HomeHead eyebrow="Your next move" title="What would you like to do?" sub="Choose your goal. We’ll guide you through the rest." />
       <div className="mt-[16px] grid grid-cols-2 gap-[10px] lg:mt-[22px] lg:grid-cols-4 lg:gap-[18px]">
         {ROUTES.map(({ k, icon: Icon, tag, title, sub, steps, cta, img, pos, ur }, i) => {

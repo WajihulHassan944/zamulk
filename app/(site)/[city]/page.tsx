@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
 
 export default function CityPage({ params }: { params: Promise<{ city: string }> }) {
   return (
-    <Suspense fallback={<div className="h-[70vh] animate-pulse bg-[linear-gradient(180deg,#eaf3fe,#f5f8fc)]" />}>
+    <Suspense fallback={<div className="h-[70vh] animate-pulse bg-[linear-gradient(180deg,#eaf3fe,#ffffff)]" />}>
       <CityContent params={params} />
     </Suspense>
   );

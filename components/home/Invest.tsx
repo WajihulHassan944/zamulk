@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, BadgeCheck, CalendarClock, ChevronDown, HardHat, Info, MapPin, Plus, Route, Scale, School, ShieldCheck, Sparkles, TrendingDown, TrendingUp, Zap } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, HardHat, Info, MapPin, Plus, Route, Scale, School, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { HomeHead, SEC } from "./Discover";
 import { WhatsAppIcon } from "../icons";
 import { requestContact } from "../LeadGate";
@@ -22,11 +22,11 @@ const REASONS = [
 projects.forEach((p, i) => (WHY[p.id] = { score: [8.8, 8.4, 8.1, 7.9, 7.7, 7.5, 7.3][i % 7], ret: ["18–22%", "15–19%", "12–15%", "14–18%"][i % 4], reasons: REASONS[i % REASONS.length] }));
 
 /** 4 · Investment advisor: the projects and areas Zamulk itself rates as good investments. */
-export function InvestmentAdvisor() {
+export function InvestmentAdvisor({ embedded = false }: { embedded?: boolean }) {
   const picks = projects.slice(0, 3);
   return (
-    <section id="projects" className={`${SEC} pt-[40px] lg:pt-[54px]`}>
-      <HomeHead eyebrow="Zamulk research desk" title="Where Zamulk would invest right now" sub="We score projects on approvals, construction pace, location and resale history. Here are this month’s top picks." href="/projects" cta="All projects" />
+    <section id="research-desk" className={embedded ? "mt-[34px] scroll-mt-[96px]" : `${SEC} sec-gap`}>
+      <HomeHead eyebrow="Zamulk research desk" title="Where Zamulk would invest right now" sub="We score projects on approvals, construction pace, location and resale history. Here are this month’s top picks." {...(embedded ? {} : { href: "/projects", cta: "All projects" })} />
       <div className="mt-[16px] grid gap-[14px] lg:mt-[22px] lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-[22px]">
         {/* advisor card */}
         <div data-reveal className="relative overflow-hidden rounded-[18px] bg-[linear-gradient(160deg,#0b1f44,#14407e)] p-[18px] text-white shadow-float lg:p-[22px]">
@@ -178,66 +178,51 @@ function series(a: (typeof AREAS)[number], m: number) {
 }
 const pkr = (v: number) => (v >= 1 ? `${v.toFixed(2)} Cr` : `${Math.round(v * 100)} Lac`);
 
-function CompareChart({ lines, labels }: { lines: number[][]; labels: string[] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const W = 760;
-  const H = 170;
+/** A slim two-line trend: hovering scrubs through the months and drives the price figures. */
+function Sparkline({ lines, hover, onHover }: { lines: number[][]; hover: number | null; onHover: (i: number | null) => void }) {
+  const W = 400;
+  const H = 64;
   const n = lines[0].length;
   const all = lines.flat();
-  const lo = Math.min(...all) * 0.96;
-  const hi = Math.max(...all) * 1.03;
+  const lo = Math.min(...all);
+  const hi = Math.max(...all);
+  const pad = (hi - lo) * 0.12 || 0.1;
   const x = (i: number) => (i / (n - 1)) * W;
-  const y = (v: number) => H - ((v - lo) / (hi - lo)) * H;
+  const y = (v: number) => H - ((v - (lo - pad)) / (hi - lo + pad * 2)) * H;
   const path = (pts: number[]) => pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const h = hover ?? n - 1;
-  const ticks = [hi, (hi + lo) / 2, lo];
+  const months = MONTHS.slice(12 - n);
+  const marks = n <= 4 ? months.map((_, i) => i) : [0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1];
   return (
-    <div className="grid grid-cols-[44px_minmax(0,1fr)] gap-[6px]">
-      <div className="flex h-[190px] flex-col justify-between pt-[2px] pb-[22px] text-right text-[11px] text-muted tabular-nums">
-        {ticks.map((t) => (
-          <span key={t}>{pkr(t)}</span>
-        ))}
-      </div>
-      <div
-        className="relative"
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          setHover(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
-        }}
-        onPointerLeave={() => setHover(null)}
-      >
-        <svg viewBox={`0 -8 ${W} ${H + 16}`} className="h-[170px] w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="mx-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#1875e5" stopOpacity="0.18" />
-              <stop offset="1" stopColor="#1875e5" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {[0, 0.5, 1].map((g) => (
-            <line key={g} x1="0" x2={W} y1={H * g} y2={H * g} stroke="#e3eaf3" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" />
-          ))}
-          <path d={`${path(lines[0])} L${W},${H} L0,${H} Z`} fill="url(#mx-fill)" />
-          {lines.map((pts, li) => (
-            <path key={li} d={path(pts)} fill="none" stroke={COLORS[li]} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-          ))}
-          <line x1={x(h)} x2={x(h)} y1="0" y2={H} stroke="#9fb3cc" strokeWidth="1" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-        </svg>
+    <div
+      className="relative h-[92px] cursor-crosshair touch-none select-none"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        onHover(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1)))));
+      }}
+      onPointerLeave={() => onHover(null)}
+      aria-hidden
+    >
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-x-0 top-[4px] h-[64px] w-full overflow-visible">
+        <line x1="0" x2={W} y1={H} y2={H} stroke="#e3eaf3" vectorEffect="non-scaling-stroke" />
         {lines.map((pts, li) => (
-          <span key={li} className="pointer-events-none absolute size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white shadow" style={{ background: COLORS[li], left: `${(h / (n - 1)) * 100}%`, top: `${((y(pts[h]) + 8) / (H + 16)) * 170}px` }} />
+          <path key={li} d={path(pts)} fill="none" stroke={COLORS[li]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         ))}
-        <div className="pointer-events-none absolute top-[-4px] rounded-[10px] border border-line bg-white/95 px-[10px] py-[6px] text-[11.5px] shadow-soft backdrop-blur" style={{ left: `clamp(0px, calc(${(h / (n - 1)) * 100}% - 70px), calc(100% - 150px))` }}>
-          <b className="block text-ink">{MONTHS[12 - n + h]}</b>
-          {lines.map((pts, li) => (
-            <span key={li} className="flex items-center gap-[6px] whitespace-nowrap text-ink/80">
-              <span className="size-[7px] rounded-full" style={{ background: COLORS[li] }} /> {labels[li]} · <b className="tabular-nums">PKR {pkr(pts[h])}</b>
-            </span>
-          ))}
-        </div>
-        <div className="mt-[4px] flex justify-between text-[11px] text-muted">
-          {MONTHS.slice(12 - n).map((m) => (
-            <span key={m}>{m}</span>
-          ))}
-        </div>
+        {hover !== null && <line x1={x(h)} x2={x(h)} y1="0" y2={H} stroke="#b8c7da" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />}
+      </svg>
+      {lines.map((pts, li) => (
+        <span
+          key={li}
+          className="pointer-events-none absolute size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_rgb(14_23_38/0.25)] transition-[left,top] duration-150"
+          style={{ background: COLORS[li], left: `${(h / (n - 1)) * 100}%`, top: `${4 + (y(pts[h]) / H) * 64}px` }}
+        />
+      ))}
+      <div className="absolute inset-x-0 bottom-0 flex justify-between text-[11px] text-muted">
+        {marks.map((m) => (
+          <span key={m} className={m === h && hover !== null ? "font-medium text-ink" : ""}>
+            {months[m]}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -252,160 +237,133 @@ const BLOCKS = [
 ] as const;
 const DOT: Record<Status, string> = { ok: "bg-verified", part: "bg-[#f59e0b]", no: "bg-[#ef4444]" };
 
-export function AreaInsights() {
+/** Two areas side by side: price trend, then the five-part area guide. Sits in the market section's second tab. */
+export function AreaCompare() {
   const [area, setArea] = useState(0);
   const [vs, setVs] = useState<number | null>(1);
   const [size, setSize] = useState(1);
   const [range, setRange] = useState(2);
-  const [block, setBlock] = useState<string | null>("approvals");
+  const [hover, setHover] = useState<number | null>(null);
+  const [block, setBlock] = useState<string | null>(null);
   const a = AREAS[area];
   const n = RANGES[range].n;
   const ids = vs === null ? [area] : [area, vs];
   const lines = ids.map((i) => series(AREAS[i], SIZES[size].m).slice(12 - n));
-  const stat = (i: number, pts: number[]) => ({ now: pts[pts.length - 1], chg: ((pts[pts.length - 1] - pts[0]) / pts[0]) * 100, a: AREAS[i] });
+  const at = hover ?? n - 1;
   const g = a.guide;
+  const open = BLOCKS.find((b) => b.k === block);
+  const token = "inline-flex h-[34px] items-center gap-[6px] rounded-[10px] bg-[#EAF4FF] px-[11px] text-[14px] font-medium text-brand-700 transition hover:bg-[#dcebff] [&>span]:flex-none";
+  const areaOpts = AREAS.map((x, i) => ({ value: String(i), label: x.short }));
 
   return (
-    <section className={`${SEC} pt-[40px] lg:pt-[54px]`}>
-      <HomeHead eyebrow="Property intelligence" title="Know the market before you make a move" sub="Asking prices from live Zamulk listings, refreshed every 3 days. Compare two areas, then open the guide for the one you like." href="/real-estate-reports" cta="Market reports" />
-
-      <div data-reveal className="card mt-[16px] min-w-0 p-[14px] lg:mt-[22px] lg:p-[22px]">
-        {/* controls */}
-        <div className="flex flex-wrap items-center gap-x-[18px] gap-y-[10px]">
-          <div className="flex min-w-0 flex-1 items-center gap-[8px]">
-            <span className="hidden shrink-0 text-[12px] font-semibold text-muted sm:block">Area</span>
-            <div className="swipe-row -mx-[4px] flex min-w-0 gap-[6px] overflow-x-auto px-[4px] pb-[2px]">
-              {AREAS.map((x, i) => {
-                const main = i === area;
-                return (
-                  <button
-                    key={x.k}
-                    onClick={() => (i === vs && setVs(area), setArea(i))}
-                    aria-pressed={main}
-                    className={`h-[32px] shrink-0 rounded-full border px-[12px] text-[12.5px] font-semibold transition ${main ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink hover:border-brand-300"}`}
-                  >
-                    {x.short}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-[8px]">
+      <div className="card p-[16px] lg:p-[24px]">
+        {/* the question, as a sentence */}
+        <div className="flex flex-wrap items-center justify-between gap-[12px]">
+          <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[8px] text-[14px] text-muted">
+            <Dropdown value={String(size)} onChange={(v) => setSize(+v)} options={SIZES.map((x, i) => ({ value: String(i), label: x.k }))} buttonClass={token} />
+            <span>in</span>
+            <Dropdown value={String(area)} onChange={(v) => (+v === vs && setVs(area), setArea(+v))} options={areaOpts} buttonClass={token} />
+            <span>vs</span>
             <Dropdown
               value={vs === null ? "none" : String(vs)}
               onChange={(v) => setVs(v === "none" ? null : +v)}
-              prefix="Compare"
-              icon={<span className="size-[8px] rounded-full" style={{ background: COLORS[1] }} />}
-              options={[{ value: "none", label: "Off" }, ...AREAS.map((x, i) => ({ value: String(i), label: x.short })).filter((o) => +o.value !== area)]}
+              options={[...areaOpts.filter((o) => +o.value !== area), { value: "none", label: "No comparison" }]}
+              buttonClass={vs === null ? token.replace("bg-[#EAF4FF] ", "bg-page ").replace("text-brand-700", "text-muted") : token.replace("text-brand-700", "text-[#6d4bd8]").replace("bg-[#EAF4FF]", "bg-[#F1EFFF]").replace("hover:bg-[#dcebff]", "hover:bg-[#e7e3ff]")}
             />
-            <div className="grid grid-cols-3 gap-[3px] rounded-[10px] bg-page p-[3px]">
-              {SIZES.map((s, i) => (
-                <button key={s.k} onClick={() => setSize(i)} aria-pressed={size === i} className={`h-[28px] rounded-[8px] px-[9px] text-[12px] font-semibold transition ${size === i ? "bg-white text-brand-700 shadow-soft" : "text-ink/75"}`}>
-                  {s.k}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-3 gap-[3px] rounded-[10px] bg-page p-[3px]">
-              {RANGES.map((r, i) => (
-                <button key={r.k} onClick={() => setRange(i)} aria-pressed={range === i} className={`h-[28px] rounded-[8px] px-[9px] text-[12px] font-semibold transition ${range === i ? "bg-white text-brand-700 shadow-soft" : "text-ink/75"}`}>
-                  {r.k}
-                </button>
-              ))}
-            </div>
           </div>
-        </div>
-
-        <div className="mt-[16px] grid gap-[16px] lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-[24px]">
-          {/* stats */}
-          <div className="grid grid-cols-2 gap-[10px] lg:grid-cols-1 lg:content-start">
-            {ids.map((i, li) => {
-              const s = stat(i, lines[li]);
-              return (
-                <div key={`${i}-${size}-${range}`} className="pop-in rounded-[12px] border border-line p-[12px]">
-                  <div className="flex items-center gap-[6px] text-[12px] font-semibold text-ink">
-                    <span className="size-[8px] rounded-full" style={{ background: COLORS[li] }} /> {s.a.k}
-                  </div>
-                  <div className="mt-[2px] text-[11.5px] text-muted">{SIZES[size].k} plot · average asking</div>
-                  <div className="mt-[6px] flex flex-wrap items-center gap-[8px]">
-                    <span className="font-display text-[20px] font-extrabold text-ink tabular-nums">PKR {pkr(s.now)}</span>
-                    <span className={`flex items-center gap-[3px] rounded-full px-[7px] py-[2px] text-[11.5px] font-bold ${s.chg >= 0 ? "bg-[#e7f7ee] text-verified-dark" : "bg-[#fdecec] text-[#b91c1c]"}`}>
-                      {s.chg >= 0 ? <TrendingUp className="size-[12px]" /> : <TrendingDown className="size-[12px]" />}
-                      {s.chg >= 0 ? "+" : ""}
-                      {s.chg.toFixed(1)}% ({RANGES[range].k})
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-            {vs === null && (
-              <button onClick={() => setVs(area === 1 ? 0 : 1)} className="flex items-center justify-center gap-[6px] rounded-[12px] border border-dashed border-[#c9d6e6] p-[12px] text-[12.5px] font-semibold text-brand-700 hover:border-brand-300 hover:bg-brand-50/50">
-                <Plus className="size-[14px]" /> Compare with another area
+          <div className="grid grid-cols-3 gap-[2px] rounded-[9px] bg-page p-[3px]" role="group" aria-label="Time range">
+            {RANGES.map((r, i) => (
+              <button key={r.k} onClick={() => setRange(i)} aria-pressed={range === i} className={`h-[26px] rounded-[7px] px-[10px] text-[12px] font-medium transition ${range === i ? "bg-white text-brand-700 shadow-soft" : "text-muted hover:text-ink"}`}>
+                {r.k}
               </button>
-            )}
-          </div>
-          <div key={`${area}-${vs}-${size}-${range}`} className="min-w-0">
-            <CompareChart lines={lines} labels={ids.map((i) => AREAS[i].short)} />
+            ))}
           </div>
         </div>
 
-        <div className="mt-[12px] flex flex-wrap items-center justify-between gap-[8px] border-t border-line pt-[12px] text-[12px] text-muted">
-          <span className="flex items-center gap-[6px]">
-            <Info className="size-[14px]" /> Based on {a.listings} listings · refreshed 2 days ago · asking prices, not sale prices
-          </span>
-          <span className="flex gap-[16px]">
-            <Link href="/property-assessment" className="font-semibold text-brand-600 hover:underline">
-              Value my property →
-            </Link>
-            <Link href={`/society/${a.city}/${a.slug}`} className="font-semibold text-brand-600 hover:underline">
-              Listings in {a.short} →
-            </Link>
-          </span>
-        </div>
-      </div>
-
-      {/* area guide: small blocks, open only what you need */}
-      <div data-reveal style={delay(80)} className="mt-[18px]">
-        <div className="flex items-end justify-between gap-[10px]">
-          <h3 className="text-[15.5px] font-bold text-ink lg:text-[16.5px]">
-            {a.k} <span className="font-normal text-muted">· at a glance</span>
-          </h3>
-          <Link href={`/society/${a.city}/${a.slug}`} className="text-[13px] font-semibold whitespace-nowrap text-brand-600 hover:underline">
-            Full area guide →
-          </Link>
-        </div>
-        <div className="mt-[10px] grid grid-cols-2 gap-[8px] sm:grid-cols-3 lg:grid-cols-5 lg:gap-[12px]">
-          {BLOCKS.map(({ k, label, icon: Icon }) => {
-            const items = g[k];
-            const on = block === k;
-            const worst: Status = items.some((x) => x[1] === "no") ? "no" : items.some((x) => x[1] === "part") ? "part" : "ok";
+        {/* prices + trend */}
+        <div className="mt-[18px] grid items-center gap-[16px] sm:grid-cols-2 lg:mt-[22px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-[28px]">
+          {ids.map((i, li) => {
+            const pts = lines[li];
+            const chg = ((pts[at] - pts[0]) / pts[0]) * 100;
             return (
-              <div key={k} className={`card self-start overflow-hidden transition ${on ? "border-brand-300 ring-4 ring-brand-400/10" : ""}`}>
-                <button onClick={() => setBlock(on ? null : k)} aria-expanded={on} className="flex w-full items-center gap-[9px] p-[11px] text-left">
-                  <span className={`grid size-[30px] shrink-0 place-items-center rounded-[9px] ${on ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-600"}`}>
-                    <Icon className="size-[15px]" />
+              <div key={i} className={`min-w-0 ${li ? "sm:border-l sm:border-line sm:pl-[16px] lg:pl-[28px]" : ""}`}>
+                <div className="flex items-center gap-[7px] text-[13px] text-muted">
+                  <span className="size-[8px] shrink-0 rounded-full" style={{ background: COLORS[li] }} />
+                  <span className="truncate">{AREAS[i].short}</span>
+                  {hover !== null && <span className="text-ink/60">· {MONTHS[12 - n + at]}</span>}
+                </div>
+                <div className="mt-[4px] flex flex-wrap items-baseline gap-x-[10px] gap-y-[4px]">
+                  <span className="text-[24px] font-semibold tracking-[-0.01em] text-ink tabular-nums lg:text-[26px]">PKR {pkr(pts[at])}</span>
+                  <span className={`rounded-full px-[8px] py-[2px] text-[12px] font-medium tabular-nums ${chg >= 0 ? "bg-[#E9F8F1] text-verified-dark" : "bg-[#fdecec] text-[#b91c1c]"}`}>
+                    {chg >= 0 ? "+" : ""}
+                    {chg.toFixed(0)}%
                   </span>
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <b className="block truncate text-[13px] text-ink">{label}</b>
-                    <span className="flex items-center gap-[5px] text-[11.5px] text-muted">
-                      <span className={`size-[6px] rounded-full ${DOT[worst]}`} /> {worst === "ok" ? "All clear" : worst === "part" ? "Check details" : "Missing"}
-                    </span>
-                  </span>
-                  <ChevronDown className={`size-[15px] shrink-0 text-ink/50 transition-transform ${on ? "rotate-180" : ""}`} />
-                </button>
-                {on && (
-                  <ul className="pop-in space-y-[6px] border-t border-line px-[11px] py-[10px]">
-                    {items.map(([t, st]) => (
-                      <li key={t} className="flex items-start gap-[7px] text-[12px] leading-snug text-ink/85">
-                        <span className={`mt-[5px] size-[6px] shrink-0 rounded-full ${DOT[st]}`} /> {t}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                </div>
               </div>
             );
           })}
+          {vs === null && (
+            <button onClick={() => setVs(area === 1 ? 0 : 1)} className="flex h-[52px] items-center justify-center gap-[6px] rounded-[12px] border border-dashed border-[#c9d6e6] text-[13px] font-medium text-brand-700 hover:border-brand-300 hover:bg-[#f5f9ff] sm:ml-[16px] lg:ml-[28px]">
+              <Plus className="size-[14px]" /> Compare an area
+            </button>
+          )}
+          <div key={`${area}-${vs}-${size}-${range}`} className="min-w-0 sm:col-span-2 lg:col-span-1 lg:border-l lg:border-line lg:pl-[28px]">
+            <Sparkline lines={lines} hover={hover} onHover={setHover} />
+          </div>
+        </div>
+
+        {/* area guide: the dot carries the status, a tap shows why */}
+        <div className="mt-[18px] border-t border-line pt-[16px] lg:mt-[22px]">
+          <div className="swipe-row -mx-[4px] flex gap-[8px] overflow-x-auto px-[4px] pb-[2px]">
+            {BLOCKS.map(({ k, label, icon: Icon }) => {
+              const items = g[k];
+              const on = block === k;
+              const worst: Status = items.some((x) => x[1] === "no") ? "no" : items.some((x) => x[1] === "part") ? "part" : "ok";
+              return (
+                <button
+                  key={k}
+                  onClick={() => setBlock(on ? null : k)}
+                  aria-expanded={on}
+                  aria-controls="area-guide-detail"
+                  title={worst === "ok" ? "All clear" : worst === "part" ? "Check details" : "Missing"}
+                  className={`flex h-[38px] shrink-0 items-center gap-[8px] rounded-full border px-[13px] text-[13px] font-medium transition ${on ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink hover:border-brand-300"}`}
+                >
+                  <span className={`size-[7px] rounded-full ${DOT[worst]} ${on ? "ring-2 ring-white" : ""}`} />
+                  <Icon className={`size-[14px] ${on ? "text-white/85" : "text-muted"}`} />
+                  {label}
+                </button>
+              );
+            })}
+            <span className="ml-auto hidden shrink-0 items-center gap-[12px] pl-[8px] text-[12px] text-muted lg:flex">
+              <span className="flex items-center gap-[5px]"><span className="size-[6px] rounded-full bg-verified" /> Clear</span>
+              <span className="flex items-center gap-[5px]"><span className="size-[6px] rounded-full bg-[#f59e0b]" /> Check</span>
+            </span>
+          </div>
+          {open && (
+            <div id="area-guide-detail" className="pop-in mt-[12px] flex flex-wrap items-center gap-x-[20px] gap-y-[8px] rounded-[12px] bg-page px-[14px] py-[11px]">
+              {g[open.k].map(([t, st]) => (
+                <span key={t} className="flex items-center gap-[7px] text-[13px] text-ink/85">
+                  <span className={`size-[6px] shrink-0 rounded-full ${DOT[st]}`} /> {t}
+                </span>
+              ))}
+              <Link href={`/society/${a.city}/${a.slug}`} className="ml-auto text-[13px] font-medium whitespace-nowrap text-brand-600 hover:underline">
+                Full {a.short} guide →
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-[16px] flex flex-wrap items-center justify-between gap-[10px] text-[12px] text-muted">
+          <span>{a.listings} listings · asking prices, not sale prices</span>
+          <span className="flex gap-[18px] text-[13px]">
+            <Link href="/property-assessment" className="font-medium text-brand-600 hover:underline">
+              Value my property →
+            </Link>
+            <Link href={`/society/${a.city}/${a.slug}`} className="font-medium text-brand-600 hover:underline">
+              See listings →
+            </Link>
+          </span>
         </div>
       </div>
-    </section>
   );
 }

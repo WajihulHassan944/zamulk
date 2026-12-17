@@ -100,7 +100,7 @@ export function PageHero({
   photo?: string;
 }) {
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eaf3fe_0%,#f5f8fc_100%)]">
+    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eaf3fe_0%,#ffffff_100%)]">
       {photo ? (
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] lg:block">
           <Image src={photo} alt="" fill priority sizes="62vw" className="hero-settle object-cover object-center opacity-95 [mask-image:linear-gradient(90deg,transparent,#000_38%),linear-gradient(0deg,transparent,#000_22%)] [mask-composite:intersect]" />

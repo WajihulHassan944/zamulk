@@ -211,32 +211,22 @@ export function BrokerDesk() {
   return (
     <section
       id="broker-desk"
-      className="relative overflow-hidden bg-[radial-gradient(120%_120%_at_80%_10%,#14407e_0%,#0c2a5a_42%,#0a1f44_100%)]"
+      className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#eaf4ff_0%,#f5f9ff_55%,#eef6ff_100%)] ring-1 ring-brand-600/10"
     >
-      {/* neon light curves (generated asset matching the design) */}
-      <Image
-        src="/img/broker-neon-bg.jpg"
-        alt=""
-        fill
-        sizes="100vw"
-        className="pointer-events-none object-cover object-[70%_50%]"
-      />
-      <div className="glow-breathe pointer-events-none absolute right-[180px] bottom-[-160px] h-[380px] w-[680px] rounded-full bg-[#2a84f0]/20 blur-[90px]" />
-
-      <div className="relative mx-auto flex max-w-[1440px] flex-col px-[18px] pt-[44px] pb-[48px] sm:px-[32px] lg:h-[660px] lg:flex-row lg:items-center lg:px-[38px] lg:py-0">
+      <div className="relative mx-auto flex max-w-[1440px] flex-col px-[18px] pt-[44px] pb-[48px] sm:px-[32px] lg:h-[600px] lg:flex-row lg:items-center lg:px-[48px] lg:py-0">
         <div className="w-full shrink-0 lg:w-[520px] xl:w-[630px]">
           <div data-reveal>
-          <div className="eyebrow text-[#4fa8f8]!">Zamulk 2.0 · Broker Desk</div>
-          <h2 className="font-display mt-[12px] text-[28px] leading-[1.08] font-extrabold text-white lg:mt-[14px] lg:text-[40px] lg:leading-[1.04]">
+          <div className="eyebrow">Zamulk 2.0 · Broker Desk</div>
+          <h2 className="font-display mt-[12px] text-[28px] leading-[1.08] font-extrabold text-ink lg:mt-[14px] lg:text-[36px] lg:leading-[1.06]">
             Run your agency <br className="hidden sm:block" />
             from your phone.
           </h2>
-          <p className="mt-[12px] text-[14.5px] leading-[1.45] text-white/85 lg:mt-[16px] lg:text-[16.5px] lg:leading-[1.35]">
+          <p className="mt-[12px] text-[14.5px] leading-[1.45] text-muted lg:mt-[16px] lg:text-[16.5px] lg:leading-[1.35]">
             Every WhatsApp and portal enquiry lands in one lead inbox, <br className="hidden lg:block" />scored by AI, with listings, deals and commissions beside it.
           </p>
           <ul className="mt-[16px] flex flex-wrap gap-[8px]">
             {["AI lead scoring", "WhatsApp lead capture", "Works on any Android phone"].map((t) => (
-              <li key={t} className="rounded-full border border-white/20 bg-white/8 px-[12px] py-[5px] text-[12.5px] font-semibold text-white/90">
+              <li key={t} className="rounded-full border border-brand-600/15 bg-white px-[12px] py-[5px] text-[12.5px] font-semibold text-ink/80">
                 {t}
               </li>
             ))}
@@ -249,8 +239,8 @@ export function BrokerDesk() {
                 key={p.name}
                 data-reveal="soft"
                 style={delay(200 + i * 70)}
-                className={`relative w-[200px] shrink-0 rounded-[14px] bg-white px-[15px] pt-[18px] pb-[18px] sm:w-auto ${
-                  p.popular ? "ring-[3px] ring-[#7cc0ff] shadow-[0_0_30px_rgba(80,163,251,0.55)]" : ""
+                className={`relative w-[200px] shrink-0 rounded-[14px] bg-white px-[15px] pt-[18px] pb-[18px] shadow-soft sm:w-auto ${
+                  p.popular ? "ring-2 ring-brand-600" : "ring-1 ring-line"
                 }`}
               >
                 {p.popular && (

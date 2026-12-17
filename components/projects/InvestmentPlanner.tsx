@@ -9,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, CalendarDays, Check, ChevronDown, CircleAlert, HandCoins, MapPin, Send, ShieldCheck } from "lucide-react";
-import { projects, type Project } from "@/lib/projects";
+import { PROJECT_NOTES, projects, type Project } from "@/lib/projects";
 import { formatPKR } from "@/lib/listings";
 import { requestContact } from "@/components/LeadGate";
 import { shortlist, useShortlist } from "@/lib/shortlist";
@@ -18,16 +18,6 @@ const CITIES = ["Any city", "Islamabad", "Rawalpindi", "Lahore"] as const;
 const TYPES = ["Anything", "Plot", "Apartment", "Villa"] as const;
 const GOALS = ["Rental income", "Capital growth", "To live in"] as const;
 const typeOf = (unit: string) => (/plot/i.test(unit) ? "Plot" : /villa|house/i.test(unit) ? "Villa" : "Apartment");
-
-/** A few honest lines per project, the way an advisor would say it. */
-const NOTES: Record<string, string> = {
-  "parkview-city-2": "Early in the launch, so prices are at their lowest. Possession is a few years away; buy here for growth, not rent.",
-  "faisal-hills-residences": "Construction is moving on schedule and the motorway access helps resale. A solid middle-of-the-road pick.",
-  "dha-valley-homes": "Ready to move, so rent starts on day one. You pay more upfront for that certainty.",
-  "zamulk-heights": "Small launch with a short, clean plan. Good for a first investment if you want monthly payments you won’t feel.",
-  "bahria-orchard-villas": "Bigger ticket, but villas here have held value through every slowdown. Plan for the 30% down payment.",
-  "capital-greens": "The lowest entry point on Zamulk right now. Short plan, so monthly payments are higher than they look.",
-};
 
 type Fit = { p: Project; unit: string; price: number; down: number; monthly: number; months: number; score: number; checks: { ok: boolean; text: string }[] };
 
@@ -233,9 +223,9 @@ function Result({ f, open, onToggle }: { f: Fit; open: boolean; onToggle: () => 
               </li>
             ))}
           </ul>
-          {NOTES[p.id] && (
+          {PROJECT_NOTES[p.id] && (
             <p className="mt-[10px] rounded-[10px] bg-[#fffbeb] px-[10px] py-[7px] text-[13px] leading-relaxed text-[#713f12]">
-              <b>Ayesha’s take:</b> {NOTES[p.id]}
+              <b>Ayesha’s take:</b> {PROJECT_NOTES[p.id]}
             </p>
           )}
         </div>

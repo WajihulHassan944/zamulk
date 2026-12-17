@@ -1,93 +1,80 @@
 "use client";
 
-import { Wallet, ChevronUp } from "lucide-react";
-import { useState } from "react";
-import { Dropdown } from "../ui/Dropdown";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { formatPKR } from "@/lib/listings";
 
-// A plausible bell-shaped price distribution for the histogram behind the slider.
-const HIST = [6, 9, 14, 22, 30, 41, 55, 62, 70, 64, 76, 58, 49, 44, 36, 31, 26, 20, 16, 12, 9, 7, 5, 4];
-
-/** Dual-thumb budget slider sitting on a live price histogram. Values are indexes into `steps`. */
+/** Budget filter: one button that opens a min / max slider. Values are indexes into `steps`; the two ends mean "no limit". */
 export function BudgetRange({
   steps,
   value,
   onChange,
+  rent,
+  className = "",
 }: {
   steps: readonly number[];
   value: [number, number];
   onChange: (v: [number, number]) => void;
+  rent: boolean;
+  className?: string;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const last = steps.length - 1;
   const [lo, hi] = value;
   const pct = (i: number) => (i / last) * 100;
-  const options = steps.map((s, i) => ({ value: String(i), label: formatPKR(s).replace("PKR ", "") }));
+  const short = (i: number) => formatPKR(steps[i], { short: true });
+  const any = lo === 0 && hi === last;
+  const label = any ? "Any budget" : lo === 0 ? `Up to ${short(hi)}` : hi === last ? `${short(lo)} +` : `${short(lo)} – ${short(hi)}`;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
-    <section data-reveal="soft" className="card px-[14px] py-[14px] sm:px-[22px] sm:py-[16px]" aria-label="Budget range">
-      <div className="flex flex-col gap-[12px] sm:flex-row sm:items-center sm:gap-[26px]">
-        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-[196px] shrink-0 items-center gap-[10px] text-left whitespace-nowrap">
-          <Wallet className="size-[20px] text-brand-600" strokeWidth={2} />
-          <span className="text-[14.5px] font-bold text-ink">Budget range (PKR)</span>
-          <ChevronUp className={`size-[16px] text-ink transition-transform duration-300 ${open ? "" : "rotate-180"}`} strokeWidth={2.4} />
-        </button>
-
-        <div className={`budget-wrap grid flex-1 transition-[grid-template-rows,opacity] duration-500 ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-60"}`}>
-          <div className="min-h-0 overflow-hidden">
-            <div className="flex flex-wrap items-end gap-[12px] sm:flex-nowrap sm:gap-[22px]">
-              <div className="relative w-full shrink-0 pt-[2px] sm:w-[200px]">
-                <div className="flex h-[40px] items-end gap-[2px]" aria-hidden="true">
-                  {HIST.map((h, i) => {
-                    const at = (i / (HIST.length - 1)) * last;
-                    const on = at >= lo - 0.2 && at <= hi + 0.2;
-                    return (
-                      <span
-                        key={i}
-                        className={`flex-1 rounded-t-[2px] transition-colors duration-300 ${on ? "bg-brand-400/80" : "bg-[#dfe8f4]"}`}
-                        style={{ height: `${(h / 76) * 100}%` }}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="dual-range relative h-[22px]">
-                  <span className="absolute top-1/2 right-0 left-0 h-[3px] -translate-y-1/2 rounded-full bg-[#dfe8f4]" />
-                  <span
-                    className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-brand-600"
-                    style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
-                  />
-                  <input
-                    type="range"
-                    min={0}
-                    max={last}
-                    value={lo}
-                    aria-label="Minimum budget"
-                    aria-valuetext={formatPKR(steps[lo])}
-                    onChange={(e) => onChange([Math.min(+e.target.value, hi - 1), hi])}
-                  />
-                  <input
-                    type="range"
-                    min={0}
-                    max={last}
-                    value={hi}
-                    aria-label="Maximum budget"
-                    aria-valuetext={formatPKR(steps[hi])}
-                    onChange={(e) => onChange([lo, Math.max(+e.target.value, lo + 1)])}
-                  />
-                </div>
-              </div>
-              <label className="block min-w-0 flex-1 sm:w-[112px] sm:flex-none">
-                <span className="mb-[4px] block text-[12px] text-muted">Min</span>
-                <Dropdown value={String(lo)} options={options.slice(0, last)} onChange={(v) => onChange([+v, Math.max(hi, +v + 1)])} />
-              </label>
-              <label className="block min-w-0 flex-1 sm:w-[112px] sm:flex-none">
-                <span className="mb-[4px] block text-[12px] text-muted">Max</span>
-                <Dropdown value={String(hi)} options={options.slice(1)} onChange={(v) => onChange([Math.min(lo, +v - 1), +v])} align="right" />
-              </label>
-            </div>
+    <div ref={ref} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={`Budget: ${label}`}
+        className={`flex h-[42px] w-full items-center gap-[9px] rounded-[10px] border bg-white px-[12px] text-left text-[13.5px] text-ink transition ${open ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#d9e1ec] hover:border-brand-400"}`}
+      >
+        <span className="min-w-0 flex-1 truncate">{any ? "Budget" : label}</span>
+        <ChevronDown className={`size-[16px] shrink-0 text-ink/70 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="pop-in absolute top-[calc(100%+6px)] right-0 z-40 w-[290px] rounded-[14px] border border-line bg-white p-[18px] shadow-float lg:right-auto lg:left-0">
+          <div className="flex items-baseline justify-between gap-[10px]">
+            <span className="text-[15px] font-semibold text-ink">{label}</span>
+            <span className="text-[12.5px] text-muted">{rent ? "PKR a month" : "PKR"}</span>
+          </div>
+          <div className="dual-range relative mt-[14px] h-[22px]">
+            <span className="absolute top-1/2 right-0 left-0 h-[3px] -translate-y-1/2 rounded-full bg-[#dfe8f4]" />
+            <span className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-brand-600" style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }} />
+            <input type="range" min={0} max={last} value={lo} aria-label="Minimum budget" aria-valuetext={lo === 0 ? "No minimum" : formatPKR(steps[lo])} onChange={(e) => onChange([Math.min(+e.target.value, hi - 1), hi])} />
+            <input type="range" min={0} max={last} value={hi} aria-label="Maximum budget" aria-valuetext={hi === last ? "No maximum" : formatPKR(steps[hi])} onChange={(e) => onChange([lo, Math.max(+e.target.value, lo + 1)])} />
+          </div>
+          <div className="mt-[14px] flex items-center justify-between text-[13.5px]">
+            <button type="button" onClick={() => onChange([0, last])} disabled={any} className="font-medium text-muted hover:text-ink disabled:opacity-40">
+              Clear
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="font-semibold text-brand-600 hover:underline">
+              Done
+            </button>
           </div>
         </div>
-      </div>
-    </section>
+      )}
+    </div>
   );
 }

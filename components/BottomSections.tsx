@@ -2,8 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { CONTACT } from "@/lib/site";
 import {
-  ArrowRight,
-  ChevronDown,
   Home,
   Send,
   Target,
@@ -18,61 +16,30 @@ import {
   YouTubeIcon,
 } from "./icons";
 
-export function WantedBar() {
-  return (
-    <section id="wanted" className="mx-auto max-w-[1440px] px-[16px] sm:px-[24px] lg:px-[30px] pt-[26px]">
-      <div data-reveal="soft" className="flex flex-wrap items-center gap-y-[14px] rounded-[16px] border border-[#d6e6fa] bg-[#e8f1fd] px-[16px] py-[16px] xl:h-[86px] xl:flex-nowrap xl:px-[24px] xl:py-0">
-        <Target className="size-[28px] shrink-0 text-brand-600 xl:size-[34px]" strokeWidth={2} />
-        <div className="ml-[12px] min-w-0 flex-1 xl:ml-[20px] xl:flex-none">
-          <div className="font-display text-[17px] leading-[1.2] xl:text-[19px] xl:leading-none font-extrabold text-ink">
-            Can’t find it? Post a Wanted request.
-          </div>
-          <div className="mt-[6px] text-[13px] text-ink/80 xl:text-[14px]">Tell us what you need and let verified agents contact you.</div>
-        </div>
-        <div className="grid w-full grid-cols-2 gap-[8px] sm:grid-cols-5 xl:ml-auto xl:flex xl:w-auto xl:items-center xl:gap-[12px]">
-          {[
-            ["Property Type", "xl:w-[162px]"],
-            ["Location", "xl:w-[162px]"],
-            ["Budget (PKR)", "xl:w-[162px]"],
-            ["Area (Marla)", "xl:w-[148px]"],
-          ].map(([label, w]) => (
-            <button
-              key={label}
-              className={`flex h-[42px] items-center justify-between rounded-[8px] border border-[#d9e1ec] bg-white px-[12px] text-[13px] xl:px-[14px] xl:text-[14px] text-ink/85 transition duration-200 hover:border-brand-400 focus-visible:ring-4 focus-visible:ring-brand-400/20 focus-visible:outline-none ${w}`}
-            >
-              {label} <ChevronDown className="size-[17px]" />
-            </button>
-          ))}
-          <Link href="/wanted#post" className="btn-primary col-span-2 inline-flex h-[44px] items-center justify-center rounded-[9px] px-[24px] text-[14px] font-semibold whitespace-nowrap sm:col-span-1">Post Wanted</Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+const ASKS = [
+  { icon: <Home className="size-[34px] shrink-0" strokeWidth={1.8} />, title: "List your property free", sub: "Reach serious buyers and tenants across Pakistan.", cta: "Add Property", href: "/add-property" },
+  { icon: <Target className="size-[34px] shrink-0" strokeWidth={1.8} />, title: "Can’t find it? Post Wanted", sub: "Say what you need. Verified agents contact you.", cta: "Post Wanted", href: "/wanted#post" },
+  { icon: <WhatsAppIcon className="size-[38px] shrink-0 rounded-full bg-[#25d366] p-[6px]" />, title: "Get WhatsApp alerts", sub: "Hear first about new listings in your area.", cta: "Subscribe", href: "/properties/buy" },
+];
 
+/** Closing band: list a property, post a Wanted request, or get alerts. */
 export function CtaBand() {
   return (
-    <section className="mx-auto max-w-[1440px] px-[16px] pt-[26px] pb-[16px] sm:px-[24px]">
-      <div data-reveal="soft" className="cta-band relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[14px] gap-y-[12px] overflow-hidden rounded-[16px] py-[18px] xl:flex xl:h-[98px] xl:gap-0 xl:py-0 bg-[linear-gradient(90deg,#1670e2_0%,#2f8ff0_55%,#57b6f7_100%)] px-[18px] text-white xl:px-[34px] shadow-[0_18px_40px_-18px_rgba(24,117,229,0.7)]">
+    <section className="mx-auto max-w-[1440px] px-[16px] sec-gap pb-[44px] sm:px-[24px] lg:px-[30px] lg:pb-[64px] xl:px-[44px]">
+      <div data-reveal="soft" className="cta-band relative grid overflow-hidden rounded-[18px] bg-[linear-gradient(90deg,#1670e2_0%,#2f8ff0_55%,#57b6f7_100%)] px-[18px] text-white shadow-[0_18px_40px_-18px_rgba(24,117,229,0.7)] lg:grid-cols-3 lg:px-[8px] lg:py-[22px]">
         <span aria-hidden="true" className="cta-sweep pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,transparent_30%,rgba(255,255,255,0.22)_50%,transparent_70%)]" />
-        <Home className="size-[34px] shrink-0 xl:size-[42px]" strokeWidth={2} />
-        <span className="mx-[22px] hidden h-[46px] w-px bg-white/40 xl:block" />
-        <div>
-          <div className="font-display text-[16px] leading-tight font-bold xl:text-[18px] xl:leading-none xl:whitespace-nowrap">List your property free</div>
-          <div className="mt-[4px] text-[13px] text-white/90 xl:mt-[6px] xl:text-[14px] xl:whitespace-nowrap">Reach serious buyers and tenants across Pakistan.</div>
-        </div>
-        <Link href="/add-property" className="col-start-2 justify-self-start xl:ml-[22px] inline-flex h-[36px] shrink-0 items-center gap-2 rounded-[8px] bg-white px-[18px] transition hover:bg-brand-50 active:scale-[0.98] text-[14px] font-bold whitespace-nowrap text-brand-600">
-          Add Property <ArrowRight className="size-[17px]" strokeWidth={2.6} />
-        </Link>
-        <span className="col-span-2 h-px w-full bg-white/30 xl:mx-[24px] xl:h-[46px] xl:w-px xl:shrink-0 xl:bg-white/40" />
-        <WhatsAppIcon className="size-[40px] xl:size-[50px] shrink-0 rounded-full bg-[#25d366] p-[7px] text-white" />
-        <div className="xl:ml-[18px]">
-          <div className="font-display text-[16px] leading-tight font-bold xl:text-[18px] xl:leading-none xl:whitespace-nowrap">Get WhatsApp alerts for new listings</div>
-          <div className="mt-[4px] text-[13px] text-white/90 xl:mt-[6px] xl:text-[14px] xl:whitespace-nowrap">Be the first to know about properties in your area.</div>
-        </div>
-        <Link href="/properties/buy" className="col-start-2 justify-self-start xl:ml-auto inline-flex h-[36px] shrink-0 items-center rounded-[8px] bg-white px-[18px] transition hover:bg-brand-50 active:scale-[0.98] text-[14px] font-bold whitespace-nowrap text-brand-600">
-          Subscribe Now
-        </Link>
+        {ASKS.map((a) => (
+          <div key={a.title} className="relative flex items-center gap-[14px] border-white/25 py-[18px] not-last:border-b lg:px-[20px] lg:py-[4px] lg:not-last:border-b-0 lg:not-last:border-r">
+            {a.icon}
+            <div className="min-w-0 flex-1">
+              <div className="text-[15px] leading-tight font-semibold">{a.title}</div>
+              <div className="mt-[4px] text-[13px] leading-snug text-white/90">{a.sub}</div>
+            </div>
+            <Link href={a.href} className="inline-flex h-[36px] shrink-0 items-center rounded-[9px] bg-white px-[14px] text-[13px] font-semibold whitespace-nowrap text-brand-600 transition hover:bg-brand-50 active:scale-[0.98]">
+              {a.cta}
+            </Link>
+          </div>
+        ))}
       </div>
     </section>
   );
