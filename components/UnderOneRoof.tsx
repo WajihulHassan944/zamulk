@@ -7,33 +7,18 @@ import { ArrowRight, Phone, X } from "lucide-react";
 import { WhatsAppIcon } from "./icons";
 import { CONTACT } from "@/lib/site";
 import { TONE } from "./home/tones";
-import {
-  IconBroker,
-  IconCrm,
-  IconHome,
-  IconKey,
-  IconMaps,
-  IconOverseas,
-  IconProjects,
-  IconReports,
-  IconShield,
-  IconTarget,
-} from "./home/ToolIcons";
+import { IconAssessment, IconBroker, IconHome, IconKey, IconOverseas, IconProjects } from "./home/ToolIcons";
 
 type Tone = (typeof TONE)[keyof typeof TONE];
 type Service = { id: string; label: string; title: string; desc: string; cta: string; href: string; icon: (p: { dark: string; light: string }) => React.ReactElement; tone: Tone };
 
 const SERVICES: Service[] = [
-  { id: "buy", label: "Buy", title: "Buy property", desc: "Verified homes, plots and shops across top cities.", cta: "Browse homes for sale", href: "/properties/buy", icon: IconHome, tone: TONE.sky },
-  { id: "rent", label: "Rent", title: "Rent a home", desc: "Houses, portions and flats that are really available.", cta: "Browse rentals", href: "/properties/rent", icon: IconKey, tone: TONE.sand },
-  { id: "wanted", label: "Post wanted", title: "Post what you need", desc: "Tell us the home you want. Verified agents come to you.", cta: "Post a request", href: "/wanted#post", icon: IconTarget, tone: TONE.rose },
-  { id: "verified", label: "Verified", title: "Verified listings", desc: "Every listing is reconfirmed by its broker every 30 days.", cta: "See verified listings", href: "/properties/buy", icon: IconShield, tone: TONE.mint },
-  { id: "projects", label: "New projects", title: "New projects", desc: "Launches from trusted developers with clear payment plans.", cta: "Explore projects", href: "/projects", icon: IconProjects, tone: TONE.lilac },
-  { id: "overseas", label: "Overseas", title: "Overseas inspections", desc: "We visit your property and send a dated photo report.", cta: "Book an inspection", href: "/overseas", icon: IconOverseas, tone: TONE.teal },
-  { id: "broker", label: "Broker Desk", title: "Broker Desk", desc: "Listings, leads, deals and commissions in one place.", cta: "Explore Broker Desk", href: "/broker-desk", icon: IconCrm, tone: TONE.sky },
-  { id: "agencies", label: "Agencies", title: "Find an agency", desc: "Rated, verified agencies in every major society.", cta: "Browse agencies", href: "/agents", icon: IconBroker, tone: TONE.sand },
-  { id: "insights", label: "Insights", title: "Market insights", desc: "Price trends by society, size and property type.", cta: "View price trends", href: "/real-estate-reports", icon: IconReports, tone: TONE.mint },
-  { id: "maps", label: "Maps", title: "Society maps", desc: "Every sector, block and live listing on one map.", cta: "Open maps", href: "/search-on-maps", icon: IconMaps, tone: TONE.lilac },
+  { id: "buy", label: "Buy or rent", title: "Buy or rent", desc: "Verified homes, plots and shops.", cta: "Browse homes", href: "/properties/buy", icon: IconHome, tone: TONE.sky },
+  { id: "sell", label: "Sell", title: "Sell your property", desc: "List it free and hear from buyers.", cta: "Add property", href: "/add-property", icon: IconKey, tone: TONE.sand },
+  { id: "projects", label: "New projects", title: "New projects", desc: "Approved launches with payment plans.", cta: "See projects", href: "/projects", icon: IconProjects, tone: TONE.lilac },
+  { id: "value", label: "Price check", title: "Price check", desc: "What a property is worth today.", cta: "Check a price", href: "/property-assessment", icon: IconAssessment, tone: TONE.mint },
+  { id: "overseas", label: "Overseas", title: "Overseas inspections", desc: "We visit and send you a dated report.", cta: "Book a visit", href: "/overseas", icon: IconOverseas, tone: TONE.teal },
+  { id: "agents", label: "Agents", title: "Find an agent", desc: "Verified agents who reply fast.", cta: "See agents", href: "/agents", icon: IconBroker, tone: TONE.rose },
 ];
 
 const N = SERVICES.length;
@@ -44,7 +29,7 @@ const pos = (i: number) => {
   return { x: 50 + R * Math.cos(a), y: 50 + R * Math.sin(a) };
 };
 
-/** "Click or call, we do it": tap the mark and the ten services open in a circle around it. */
+/** "Click or call, we do it": tap the mark and the services open in a circle around it. */
 export function UnderOneRoof() {
   const [open, setOpen] = useState(false);
   /* whole steps round the circle, never wrapped, so the coloured part of the skyline always takes the short way */
@@ -86,18 +71,15 @@ export function UnderOneRoof() {
 
   return (
     <section id="services" className="mx-auto max-w-[1440px] px-[16px] sec-gap sm:px-[24px] lg:px-[30px] xl:px-[44px]" aria-labelledby="orb-title">
-      <div className="grid items-center gap-[28px] overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#f3f8ff_0%,#ffffff_55%,#f4fbf7_100%)] px-[18px] py-[30px] ring-1 ring-brand-600/10 sm:px-[30px] lg:grid-cols-[0.85fr_1.15fr] lg:gap-[20px] lg:px-[64px] lg:py-[48px]">
+      <div className="grid items-center gap-[28px] overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#f3f8ff_0%,#ffffff_55%,#f4fbf7_100%)] px-[18px] py-[30px] ring-1 ring-brand-600/10 sm:px-[30px] lg:grid-cols-[0.85fr_1.15fr] lg:gap-[20px] lg:px-[64px] lg:py-[36px]">
         {/* copy */}
         <div data-reveal className="max-w-[480px]">
-          <div className="eyebrow">Zamulk services</div>
-          <h2 id="orb-title" className="font-display mt-[10px] text-[32px] leading-[1.06] font-extrabold tracking-[-0.02em] text-ink lg:text-[44px]">
-            Click or call,
-            <br />
-            <span className="text-brand-600">we do it.</span>
+          <h2 id="orb-title" className="text-[30px] leading-[1.15] font-medium tracking-[-0.01em] text-ink lg:text-[40px]">
+            Click or call, <span className="text-brand-600">we do it.</span>
           </h2>
           <p lang="ur" dir="rtl" className="font-urdu mt-[10px] text-left text-[18px] leading-[1.9] text-brand-600/80">کلک کریں یا کال کریں، باقی کام ہمارا</p>
           <p className="mt-[6px] text-[14px] leading-relaxed text-muted lg:text-[15px]">
-            Ten property services under one roof. Pick one on the circle, or call us and we’ll handle it for you.
+            Pick a service, or call us and we’ll handle it for you.
           </p>
           <div className="mt-[22px] flex flex-wrap gap-[10px]">
             <a href={tel} className="inline-flex h-[46px] items-center gap-[8px] rounded-[12px] bg-brand-600 px-[18px] text-[14px] font-semibold text-white transition hover:bg-brand-700">
@@ -112,7 +94,7 @@ export function UnderOneRoof() {
 
         {/* orbit */}
         <div
-          className="orb relative mx-auto aspect-square w-full max-w-[540px]"
+          className="orb relative mx-auto aspect-square w-full max-w-[480px]"
           data-open={open}
           onPointerEnter={() => setHold(true)}
           onPointerLeave={() => setHold(false)}
@@ -182,7 +164,7 @@ export function UnderOneRoof() {
                   <span className="mt-[10px] inline-flex items-center gap-[6px] rounded-full bg-brand-600 px-[14px] py-[7px] text-[12.5px] font-semibold text-white transition group-hover:bg-brand-700 sm:text-[13.5px]">
                     Tap to see <ArrowRight className="size-[15px] transition-transform group-hover:translate-x-[2px]" />
                   </span>
-                  <span className="mt-[6px] hidden text-[12px] text-muted sm:block">10 services, one tap away</span>
+                  <span className="mt-[6px] hidden text-[12px] text-muted sm:block">6 services</span>
                 </span>
               </button>
             ) : (

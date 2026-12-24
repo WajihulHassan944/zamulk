@@ -4,65 +4,6 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { delay } from "../motion-utils";
 import { pkrShort, type Society, societyPath } from "@/lib/places";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** 12-month price-per-marla line, drawn on scroll. Values are a smooth demo series ending at `end`. */
-export function PriceTrend({ title, end }: { title: string; end: number }) {
-  const vals = MONTHS.map((_, i) => end * (0.78 + 0.22 * (1 - Math.exp(-i / 3.2)) + 0.012 * Math.sin(i * 1.7)));
-  vals[11] = end;
-  const lo = Math.min(...vals) * 0.92;
-  const hi = Math.max(...vals) * 1.05;
-  const W = 640;
-  const H = 180;
-  const pts = vals.map((v, i) => [30 + (i / 11) * (W - 50), 12 + (1 - (v - lo) / (hi - lo)) * (H - 40)] as const);
-  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  const ticks = [hi * 0.97, (hi + lo) / 2, lo * 1.03];
-  const [lx, ly] = pts[11];
-  return (
-    <div className="card p-[18px] sm:p-[20px]" data-reveal>
-      <div className="flex items-center justify-between gap-[10px]">
-        <h3 className="text-[16.5px] font-bold text-ink">{title}</h3>
-        <span className="rounded-[9px] bg-page px-[10px] py-[5px] text-[12.5px] font-semibold text-ink">Per marla · 12 months</span>
-      </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="trend-draw mt-[12px] h-auto w-full overflow-visible" role="img" aria-label={`${title}: now PKR ${pkrShort(end)} per marla`}>
-        <defs>
-          <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#1875e5" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#1875e5" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {ticks.map((t) => {
-          const y = 12 + (1 - (t - lo) / (hi - lo)) * (H - 40);
-          return (
-            <g key={t}>
-              <line x1="30" x2={W - 20} y1={y} y2={y} stroke="#e6edf6" />
-              <text x="0" y={y + 4} fontSize="11" fill="#6b7a90">
-                {pkrShort(t)}
-              </text>
-            </g>
-          );
-        })}
-        <path d={`${line} L${lx} ${H - 28} L30 ${H - 28} Z`} fill="url(#trend-fill)" className="trend-area" />
-        <path d={line} fill="none" stroke="#1875e5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="trend-line" />
-        {pts.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i === 11 ? 5 : 3} fill={i === 11 ? "#1875e5" : "#fff"} stroke="#1875e5" strokeWidth="2" className="trend-dot" style={{ animationDelay: `${0.6 + i * 0.05}s` }} />
-        ))}
-        {MONTHS.map((m, i) => (
-          <text key={m} x={pts[i][0]} y={H - 8} fontSize="11" fill="#6b7a90" textAnchor="middle">
-            {m}
-          </text>
-        ))}
-        <g className="trend-dot" style={{ animationDelay: "1.3s" }}>
-          <rect x={lx - 50} y={ly - 34} width="80" height="22" rx="7" fill="#1875e5" />
-          <text x={lx - 10} y={ly - 19} fontSize="11.5" fontWeight="700" fill="#fff" textAnchor="middle">
-            PKR {pkrShort(end)}
-          </text>
-        </g>
-      </svg>
-    </div>
-  );
-}
-
 export function SizePrices({ rows }: { rows: { label: string; lo: number; hi: number }[] }) {
   const max = Math.max(...rows.map((r) => r.hi)) * 1.04;
   return (

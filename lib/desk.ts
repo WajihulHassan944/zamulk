@@ -65,13 +65,13 @@ export type Lead = {
 
 export const LEADS: Lead[] = [
   { id: "L-301", name: "Usman Baig", phone: "+92 300 •••• 214", source: "WhatsApp", need: "10 Marla house, Phase 8", budget: "1.7 – 2.0 Cr", stage: "New", agent: "ali", hot: true, last: "4 min ago", property: "P-1042", note: "Wants a corner plot near the mosque. Can visit this evening." },
-  { id: "L-302", name: "Ayesha Noor", phone: "+92 333 •••• 902", source: "Zamulk", need: "2 bed flat on rent", budget: "90K – 1 Lac / month", stage: "New", agent: "ayesha", last: "18 min ago", property: "P-1047" },
-  { id: "L-303", name: "Bilal Ahmed", phone: "+92 321 •••• 455", source: "Wanted", need: "Plot, Sector P or N", budget: "50 – 60 Lac", stage: "New", agent: "hamza", last: "1 h ago", property: "P-1052" },
+  { id: "L-302", name: "Ayesha Noor", phone: "+92 333 •••• 902", source: "Zamulk", need: "2 bed flat on rent", budget: "90K – 1 Lakh / month", stage: "New", agent: "ayesha", last: "18 min ago", property: "P-1047" },
+  { id: "L-303", name: "Bilal Ahmed", phone: "+92 321 •••• 455", source: "Wanted", need: "Plot, Sector P or N", budget: "50 – 60 Lakh", stage: "New", agent: "hamza", last: "1 h ago", property: "P-1052" },
   { id: "L-304", name: "Kamran Sheikh", phone: "+92 345 •••• 118", source: "WhatsApp", need: "1 Kanal, Sector F", budget: "6 – 6.5 Cr", stage: "Contacted", agent: "sara", hot: true, last: "2 h ago", property: "P-1043" },
   { id: "L-305", name: "Mehwish Ali", phone: "+92 312 •••• 671", source: "Facebook", need: "5 Marla house", budget: "1 – 1.2 Cr", stage: "Contacted", agent: "hamza", last: "5 h ago", property: "P-1044" },
   { id: "L-306", name: "Hira Tahir", phone: "+92 300 •••• 349", source: "Zamulk", need: "8 Marla, Usman Block", budget: "1.5 – 1.6 Cr", stage: "Viewing", agent: "hamza", last: "Today 5:30 PM", property: "P-1048" },
   { id: "L-307", name: "Fahad Raza", phone: "+92 333 •••• 287", source: "Walk-in", need: "12 Marla, Overseas A", budget: "2.3 – 2.5 Cr", stage: "Viewing", agent: "ali", last: "Tomorrow 11:00 AM", property: "P-1053" },
-  { id: "L-308", name: "Sana Iqbal", phone: "+92 345 •••• 552", source: "WhatsApp", need: "10 Marla rental, Phase 7", budget: "1.3 – 1.4 Lac / month", stage: "Offer", agent: "ayesha", hot: true, last: "Offer PKR 1.35 Lac", property: "P-1050" },
+  { id: "L-308", name: "Sana Iqbal", phone: "+92 345 •••• 552", source: "WhatsApp", need: "10 Marla rental, Phase 7", budget: "1.3 – 1.4 Lakh / month", stage: "Offer", agent: "ayesha", hot: true, last: "Offer PKR 1.35 Lakh", property: "P-1050" },
   { id: "L-309", name: "Zain Abbas", phone: "+92 321 •••• 730", source: "Zamulk", need: "1 Kanal plot, DHA 2", budget: "3 – 3.2 Cr", stage: "Offer", agent: "sara", last: "Offer PKR 3.05 Cr", property: "P-1051" },
   { id: "L-310", name: "Rabia Khalid", phone: "+92 300 •••• 815", source: "WhatsApp", need: "1 Kanal villa", budget: "4.5 – 5 Cr", stage: "Closed", agent: "sara", last: "Closed 2 Dec", property: "P-1046" },
   { id: "L-312", name: "Haroon Sheikh", phone: "+92 321 •••• 640", source: "WhatsApp", need: "1 Kanal, Phase 7", budget: "6 – 7.5 Cr", stage: "New", agent: "sara", hot: true, last: "26 min ago", property: "P-1043" },
@@ -81,7 +81,7 @@ export const LEADS: Lead[] = [
   { id: "L-316", name: "Nida Rehman", phone: "+92 312 •••• 486", source: "WhatsApp", need: "10 Marla plot, Sector E", budget: "1.1 – 1.3 Cr", stage: "Viewing", agent: "ayesha", last: "Tue 4:00 PM", property: "P-1045" },
   { id: "L-317", name: "Asad Mahmood", phone: "+92 300 •••• 932", source: "Walk-in", need: "10 Marla, Phase 8", budget: "1.8 – 1.9 Cr", stage: "Offer", agent: "hamza", last: "Offer PKR 1.82 Cr", property: "P-1042" },
   { id: "L-318", name: "Areeba Saeed", phone: "+92 333 •••• 215", source: "Facebook", need: "8 Marla, Usman Block", budget: "1.45 – 1.55 Cr", stage: "Closed", agent: "ayesha", last: "Closed 5 Dec", property: "P-1048" },
-  { id: "L-311", name: "Omar Farooq", phone: "+92 333 •••• 064", source: "Walk-in", need: "Shop on rent", budget: "1.8 Lac / month", stage: "Closed", agent: "ali", last: "Closed 28 Nov", property: "P-1049" },
+  { id: "L-311", name: "Omar Farooq", phone: "+92 333 •••• 064", source: "Walk-in", need: "Shop on rent", budget: "1.8 Lakh / month", stage: "Closed", agent: "ali", last: "Closed 28 Nov", property: "P-1049" },
 ];
 
 export type DealStatus = "Paid" | "Pending" | "Due";
@@ -151,5 +151,5 @@ export const WA_FEED = [
 export const COMMISSION_DAILY = [12, 18, 9, 24, 30, 22, 41, 38, 26, 52, 47, 35, 61, 58, 44, 70, 66, 52, 84, 79, 63, 92, 88, 74, 101, 96, 112, 120, 108, 126];
 
 export const fmtPKR = (n: number) => "PKR " + Math.round(n).toLocaleString("en-IN");
-export const fmtShort = (n: number) => (n >= 10_000_000 ? `${(n / 10_000_000).toFixed(2).replace(/\.?0+$/, "")} Cr` : n >= 100_000 ? `${(n / 100_000).toFixed(2).replace(/\.?0+$/, "")} Lac` : `${Math.round(n / 1000)}K`);
+export const fmtShort = (n: number) => (n >= 10_000_000 ? `${(n / 10_000_000).toFixed(2).replace(/\.?0+$/, "")} Cr` : n >= 100_000 ? `${(n / 100_000).toFixed(2).replace(/\.?0+$/, "")} Lakh` : `${Math.round(n / 1000)}K`);
 export const regById = (id?: string) => REGISTER.find((r) => r.id === id);

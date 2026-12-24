@@ -552,7 +552,7 @@ function LotCard({ l, sec, open, credits, onUnlock, onBid }: { l: Live; sec: num
               </div>
             ) : (
               <div className="font-display text-[20px] font-extrabold text-ink blur-[7px] select-none" aria-label="Hidden until unlocked">
-                PKR 00.0 Lac
+                PKR 00.0 Lakh
               </div>
             )}
           </div>

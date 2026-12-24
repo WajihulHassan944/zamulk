@@ -8,7 +8,7 @@ import { Crumbs, HelpBand, SectionHead, Wrap } from "@/components/site/kit";
 import { ListingCard, listingsFor } from "@/components/site/ListingCard";
 import { MapDraw } from "@/components/site/MapDraw";
 import { PhaseTabs } from "@/components/site/PhaseTabs";
-import { PriceTrend, SizePrices, SocietyRowCard } from "@/components/site/SocietyParts";
+import { SizePrices, SocietyRowCard } from "@/components/site/SocietyParts";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
 import { formatPKR } from "@/lib/listings";
@@ -149,10 +149,7 @@ async function Content({ params }: P) {
       </Wrap>
 
       <Wrap className="mt-[34px]">
-        <div className="grid grid-cols-1 gap-[16px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <PriceTrend title={`Price trend in ${s.name}`} end={perMarla} />
-          <SizePrices rows={sizeRows} />
-        </div>
+        <SizePrices rows={sizeRows} />
       </Wrap>
 
       {homes.length > 0 && (

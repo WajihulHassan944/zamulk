@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Images, RotateCw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FreshBadge } from "../search/ResultCard";
 
 /** Bento gallery with a keyboard-friendly lightbox. */
-export function Gallery({ photos, title, hours, total, tour }: { photos: string[]; title: string; hours: number; total: number; tour?: boolean }) {
+export function Gallery({ photos, title, hours }: { photos: string[]; title: string; hours: number }) {
   const [open, setOpen] = useState<number | null>(null);
   const n = photos.length;
   const go = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + n) % n)), [n]);
@@ -34,7 +34,7 @@ export function Gallery({ photos, title, hours, total, tour }: { photos: string[
             key={src}
             onClick={() => setOpen(i)}
             className={`gallery-tile img-zoom relative overflow-hidden ${i === 0 ? "sm:row-span-2" : i > 2 ? "hidden lg:block" : "hidden sm:block"}`}
-            aria-label={`Open photo ${i + 1} of ${total}`}
+            aria-label={`Open photo ${i + 1} of ${n}`}
           >
             <Image src={src} alt={i === 0 ? title : ""} fill sizes={i === 0 ? "640px" : "300px"} className="object-cover" priority={i === 0} />
             {i === 0 && <span className="absolute inset-x-0 bottom-0 h-[110px] bg-gradient-to-t from-black/35 to-transparent" />}
@@ -45,13 +45,8 @@ export function Gallery({ photos, title, hours, total, tour }: { photos: string[
         <FreshBadge hours={hours} className="absolute top-[16px] left-[16px] !h-[30px] !px-[13px] !text-[13px]" />
         <div className="pointer-events-auto absolute bottom-[12px] left-[12px] flex gap-[8px] lg:bottom-[16px] lg:left-[16px] lg:gap-[10px]">
           <button onClick={() => setOpen(0)} className="gallery-pill">
-            <Images className="size-[16px]" /> View all {total} photos
+            <Images className="size-[16px]" /> {n} photos
           </button>
-          {tour && (
-            <button className="gallery-pill">
-              <RotateCw className="size-[15px] text-brand-600" strokeWidth={2.5} /> 360° Tour
-            </button>
-          )}
         </div>
       </div>
 

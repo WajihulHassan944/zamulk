@@ -70,7 +70,7 @@ export function Dropdown<T extends string>({
         <ul
           id={id}
           role="listbox"
-          className={`pop-in absolute top-[calc(100%+6px)] z-40 min-w-full overflow-hidden rounded-[12px] border border-line bg-white p-[5px] shadow-float ${align === "right" ? "right-0" : "left-0"}`}
+          className={`pop-in absolute top-[calc(100%+6px)] z-40 max-h-[min(300px,50vh)] min-w-full overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-white p-[5px] shadow-float ${align === "right" ? "right-0" : "left-0"}`}
         >
           {options.map((o) => (
             <li key={o.value}>

@@ -85,3 +85,5 @@ export function useDesk() {
   if (!v) throw new Error("useDesk must be used inside DeskProvider");
   return v;
 }
+
+export const SMALL_BTN = "flex h-[32px] w-full items-center gap-[6px] rounded-[9px] border border-[#d9e1ec] bg-white px-[10px] text-left text-[12.5px] whitespace-nowrap text-ink transition hover:border-brand-400";

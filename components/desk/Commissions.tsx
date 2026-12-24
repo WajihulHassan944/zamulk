@@ -25,7 +25,7 @@ import { TEAM, commissionOf, fmtPKR, fmtShort, member, splitOf, type Deal, type 
 import { WhatsAppIcon } from "../icons";
 import { Dropdown } from "../ui/Dropdown";
 import { useTween } from "../ui/useTween";
-import { SMALL_BTN } from "./Dashboard";
+import { SMALL_BTN } from "./store";
 import { useDesk } from "./store";
 
 type Month = NonNullable<Deal["month"]>;

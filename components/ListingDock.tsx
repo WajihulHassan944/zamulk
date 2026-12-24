@@ -29,7 +29,7 @@ export function ListingDock() {
 
   return (
     <>
-      <div className="fixed right-[12px] bottom-[14px] z-[60] flex flex-col items-end gap-[10px] lg:right-[22px] lg:bottom-[22px]">
+      <div className={`listing-dock fixed right-[12px] bottom-[14px] z-[60] flex flex-col items-end gap-[10px] lg:right-[22px] lg:bottom-[22px]`}>
         {open && (
           <div className="pop-in w-[min(340px,calc(100vw-24px))] rounded-[18px] border border-line bg-white p-[14px] shadow-float">
             <div className="flex items-center justify-between">

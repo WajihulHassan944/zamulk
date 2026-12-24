@@ -31,7 +31,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LEADS, TEAM, fmtShort, member, type RegItem, type RegStatus } from "@/lib/desk";
 import { WhatsAppIcon } from "../icons";
 import { Dropdown } from "../ui/Dropdown";
-import { SMALL_BTN } from "./Dashboard";
+import { SMALL_BTN } from "./store";
 import { useDesk } from "./store";
 
 const STATUSES: RegStatus[] = ["Available", "Booked", "Sold", "Rented"];

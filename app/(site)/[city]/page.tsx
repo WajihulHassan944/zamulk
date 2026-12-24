@@ -8,8 +8,7 @@ import { CityBanner, PopularSearches } from "@/components/site/CityParts";
 import { ListingCard, listingsFor } from "@/components/site/ListingCard";
 import { SocietyCard } from "@/components/site/SocietyCard";
 import { MotionRoot } from "@/components/Motion";
-import { delay } from "@/components/motion-utils";
-import { CITIES, PROPERTY_TYPES, countFor, getCity, pkrShort, societiesIn } from "@/lib/places";
+import { CITIES, PROPERTY_TYPES, getCity, pkrShort, societiesIn } from "@/lib/places";
 
 export function generateStaticParams() {
   return CITIES.map((c) => ({ city: c.slug }));
@@ -47,16 +46,13 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
         <SectionHead eyebrow="Browse by type" title={`What are you looking for in ${c.name}?`} />
         {(["sale", "rent"] as const).map((purpose) => (
           <div key={purpose} className="mt-[18px]">
-            <div className="text-[13px] font-bold tracking-[0.08em] text-muted uppercase">For {purpose}</div>
-            <div className="swipe-row mt-[10px] flex gap-[10px] overflow-x-auto pb-[4px] sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-4 xl:grid-cols-6">
-              {PROPERTY_TYPES.filter((t) => purpose === "sale" || t.rent)
-                .slice(0, 12)
-                .map((t, i) => (
-                  <Link key={t.slug} href={`/${c.slug}/${t.slug}-for-${purpose}`} className="card hover-lift group w-[150px] shrink-0 p-[14px] sm:w-auto" data-reveal="soft" style={delay(i * 30)}>
-                    <span className="block text-[14.5px] font-bold text-ink group-hover:text-brand-600">{t.plural}</span>
-                    <span className="mt-[2px] block text-[12.5px] text-muted">{countFor(c, t, purpose).toLocaleString("en-PK")} listings</span>
-                  </Link>
-                ))}
+            <div className="text-[14px] font-medium text-muted">For {purpose}</div>
+            <div className="mt-[10px] flex flex-wrap gap-[8px]">
+              {PROPERTY_TYPES.filter((t) => purpose === "sale" || t.rent).map((t) => (
+                <Link key={t.slug} href={`/${c.slug}/${t.slug}-for-${purpose}`} className="flex h-[40px] items-center rounded-full border border-line px-[16px] text-[14px] text-ink transition hover:border-brand-400 hover:text-brand-600">
+                  {t.plural}
+                </Link>
+              ))}
             </div>
           </div>
         ))}

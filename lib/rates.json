@@ -1,0 +1,404 @@
+{
+ "listings": 1927,
+ "cities": {
+  "faisalabad": {
+   "homes": {
+    "v": 2940000,
+    "n": 109
+   },
+   "plots": {
+    "v": 510000,
+    "n": 146
+   },
+   "rent": {
+    "v": 7000,
+    "n": 79
+   },
+   "areas": [
+    {
+     "name": "Canal Road",
+     "rent": {
+      "v": 8300,
+      "n": 9
+     }
+    },
+    {
+     "name": "FDA City",
+     "plots": {
+      "v": 400000,
+      "n": 35
+     }
+    },
+    {
+     "name": "Madina Town",
+     "rent": {
+      "v": 6900,
+      "n": 8
+     }
+    },
+    {
+     "name": "Saeed Colony",
+     "rent": {
+      "v": 6400,
+      "n": 14
+     }
+    },
+    {
+     "name": "Sargodha Road",
+     "plots": {
+      "v": 560000,
+      "n": 11
+     }
+    }
+   ]
+  },
+  "islamabad": {
+   "homes": {
+    "v": 4900000,
+    "n": 155
+   },
+   "plots": {
+    "v": 1680000,
+    "n": 127
+   },
+   "rent": {
+    "v": 9700,
+    "n": 159
+   },
+   "areas": [
+    {
+     "name": "Bahria Enclave",
+     "homes": {
+      "v": 4480000,
+      "n": 32
+     }
+    },
+    {
+     "name": "C-15",
+     "plots": {
+      "v": 1630000,
+      "n": 9
+     }
+    },
+    {
+     "name": "C-16",
+     "plots": {
+      "v": 1220000,
+      "n": 8
+     }
+    },
+    {
+     "name": "DHA Phase 2",
+     "plots": {
+      "v": 2380000,
+      "n": 14
+     }
+    },
+    {
+     "name": "DHA Phase 5",
+     "plots": {
+      "v": 1680000,
+      "n": 19
+     }
+    },
+    {
+     "name": "Faisal Town",
+     "homes": {
+      "v": 3690000,
+      "n": 15
+     }
+    },
+    {
+     "name": "Gulberg Residencia",
+     "homes": {
+      "v": 4880000,
+      "n": 8
+     },
+     "plots": {
+      "v": 1530000,
+      "n": 9
+     }
+    },
+    {
+     "name": "I-8/2",
+     "rent": {
+      "v": 9200,
+      "n": 19
+     }
+    },
+    {
+     "name": "I-8/3",
+     "rent": {
+      "v": 10600,
+      "n": 30
+     }
+    },
+    {
+     "name": "I-8/4",
+     "rent": {
+      "v": 9700,
+      "n": 18
+     }
+    },
+    {
+     "name": "PWD Housing Scheme",
+     "rent": {
+      "v": 5000,
+      "n": 10
+     }
+    }
+   ]
+  },
+  "karachi": {
+   "homes": {
+    "v": 5250000,
+    "n": 65
+   },
+   "plots": {
+    "v": 3250000,
+    "n": 136
+   },
+   "rent": {
+    "v": 17500,
+    "n": 37
+   },
+   "areas": [
+    {
+     "name": "DHA City",
+     "plots": {
+      "v": 580000,
+      "n": 10
+     }
+    },
+    {
+     "name": "DHA Phase 1",
+     "plots": {
+      "v": 3500000,
+      "n": 8
+     }
+    },
+    {
+     "name": "DHA Phase 2",
+     "plots": {
+      "v": 3440000,
+      "n": 9
+     }
+    },
+    {
+     "name": "DHA Phase 5",
+     "homes": {
+      "v": 5500000,
+      "n": 15
+     },
+     "plots": {
+      "v": 3690000,
+      "n": 16
+     }
+    },
+    {
+     "name": "DHA Phase 6",
+     "homes": {
+      "v": 5400000,
+      "n": 8
+     },
+     "plots": {
+      "v": 4440000,
+      "n": 12
+     }
+    },
+    {
+     "name": "DHA Phase 7",
+     "homes": {
+      "v": 5000000,
+      "n": 11
+     }
+    },
+    {
+     "name": "DHA Phase 7 Extension",
+     "homes": {
+      "v": 8750000,
+      "n": 10
+     }
+    },
+    {
+     "name": "DHA Phase 8",
+     "plots": {
+      "v": 2940000,
+      "n": 38
+     }
+    }
+   ]
+  },
+  "lahore": {
+   "homes": {
+    "v": 3750000,
+    "n": 158
+   },
+   "plots": {
+    "v": 950000,
+    "n": 151
+   },
+   "rent": {
+    "v": 10000,
+    "n": 154
+   },
+   "areas": [
+    {
+     "name": "Allama Iqbal Town",
+     "homes": {
+      "v": 4130000,
+      "n": 24
+     },
+     "rent": {
+      "v": 6000,
+      "n": 13
+     }
+    },
+    {
+     "name": "Architects Engineers Housing Society",
+     "homes": {
+      "v": 3550000,
+      "n": 8
+     }
+    },
+    {
+     "name": "Askari 10",
+     "rent": {
+      "v": 10500,
+      "n": 11
+     }
+    },
+    {
+     "name": "Askari 11",
+     "homes": {
+      "v": 4300000,
+      "n": 9
+     }
+    },
+    {
+     "name": "Divine Gardens",
+     "homes": {
+      "v": 3780000,
+      "n": 38
+     },
+     "rent": {
+      "v": 12000,
+      "n": 31
+     }
+    },
+    {
+     "name": "Fazaia Housing Scheme Phase 2",
+     "plots": {
+      "v": 900000,
+      "n": 11
+     }
+    },
+    {
+     "name": "Jubilee Town",
+     "homes": {
+      "v": 3730000,
+      "n": 14
+     },
+     "plots": {
+      "v": 2020000,
+      "n": 8
+     }
+    },
+    {
+     "name": "Lake City",
+     "rent": {
+      "v": 12300,
+      "n": 8
+     }
+    },
+    {
+     "name": "LDA Avenue",
+     "plots": {
+      "v": 930000,
+      "n": 30
+     }
+    },
+    {
+     "name": "New Lahore City",
+     "plots": {
+      "v": 1020000,
+      "n": 12
+     }
+    },
+    {
+     "name": "NFC 2",
+     "plots": {
+      "v": 450000,
+      "n": 25
+     }
+    },
+    {
+     "name": "Wapda Town",
+     "rent": {
+      "v": 5300,
+      "n": 20
+     }
+    },
+    {
+     "name": "Wapda Town Phase 1",
+     "homes": {
+      "v": 3150000,
+      "n": 15
+     }
+    }
+   ]
+  },
+  "rawalpindi": {
+   "homes": {
+    "v": 2000000,
+    "n": 153
+   },
+   "plots": {
+    "v": 1050000,
+    "n": 141
+   },
+   "rent": {
+    "v": 5400,
+    "n": 157
+   },
+   "areas": [
+    {
+     "name": "Bahria Greens",
+     "plots": {
+      "v": 1500000,
+      "n": 13
+     }
+    },
+    {
+     "name": "Bahria Town Phase 8",
+     "homes": {
+      "v": 3290000,
+      "n": 13
+     },
+     "plots": {
+      "v": 1130000,
+      "n": 60
+     }
+    },
+    {
+     "name": "Chaklala Scheme 3",
+     "homes": {
+      "v": 3750000,
+      "n": 16
+     },
+     "rent": {
+      "v": 7400,
+      "n": 22
+     }
+    },
+    {
+     "name": "Peshawar Road",
+     "plots": {
+      "v": 2900000,
+      "n": 12
+     }
+    }
+   ]
+  }
+ }
+}

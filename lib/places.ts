@@ -11,19 +11,19 @@ export type City = {
   img: string;
   listings: number;
   societies: number;
-  avgMarla: number; // average price per marla, PKR
+  avgMarla: number; // median asking price per marla for houses, PKR (the five largest cities come from lib/rates.json)
   trend: number; // % change, 12 months
   blurb: string;
 };
 
 export const CITIES: City[] = [
-  { slug: "islamabad", name: "Islamabad", province: "Capital Territory", img: "/img/locality-islamabad.jpg", listings: 4820, societies: 64, avgMarla: 1_850_000, trend: 9.4, blurb: "Planned sectors, DHA and Bahria enclaves, and the country’s steadiest prices." },
-  { slug: "rawalpindi", name: "Rawalpindi", province: "Punjab", img: "/img/locality-bahria.jpg", listings: 5310, societies: 58, avgMarla: 1_150_000, trend: 11.2, blurb: "Bahria Town phases, Gulraiz and the Ring Road corridor pulling new demand." },
-  { slug: "lahore", name: "Lahore", province: "Punjab", img: "/img/locality-lahore.jpg", listings: 9640, societies: 112, avgMarla: 1_420_000, trend: 8.1, blurb: "DHA, Bahria and Gulberg anchor Pakistan’s deepest property market." },
-  { slug: "karachi", name: "Karachi", province: "Sindh", img: "/img/locality-karachi.jpg", listings: 8120, societies: 77, avgMarla: 1_310_000, trend: 6.7, blurb: "Seaside DHA, Clifton apartments and the fast-growing Super Highway belt." },
-  { slug: "faisalabad", name: "Faisalabad", province: "Punjab", img: "/img/project-2.jpg", listings: 2140, societies: 41, avgMarla: 720_000, trend: 7.9, blurb: "Industrial money, Citi Housing and Canal Road schemes on the rise." },
-  { slug: "multan", name: "Multan", province: "Punjab", img: "/img/project-3.jpg", listings: 1480, societies: 33, avgMarla: 610_000, trend: 8.6, blurb: "DHA Multan and Royal Orchard leading South Punjab’s growth." },
-  { slug: "peshawar", name: "Peshawar", province: "Khyber Pakhtunkhwa", img: "/img/project-1.jpg", listings: 1210, societies: 26, avgMarla: 680_000, trend: 5.8, blurb: "Hayatabad and Regi Model Town, with DHA Peshawar maturing fast." },
+  { slug: "islamabad", name: "Islamabad", province: "Capital Territory", img: "/img/px/city-islamabad.webp", listings: 4820, societies: 64, avgMarla: 4_900_000, trend: 9.4, blurb: "Planned sectors, DHA and Bahria enclaves, and the country’s steadiest prices." },
+  { slug: "rawalpindi", name: "Rawalpindi", province: "Punjab", img: "/img/px/city-rawalpindi.webp", listings: 5310, societies: 58, avgMarla: 2_000_000, trend: 11.2, blurb: "Bahria Town phases, Gulraiz and the Ring Road corridor pulling new demand." },
+  { slug: "lahore", name: "Lahore", province: "Punjab", img: "/img/px/city-lahore.webp", listings: 9640, societies: 112, avgMarla: 3_750_000, trend: 8.1, blurb: "DHA, Bahria and Gulberg anchor Pakistan’s deepest property market." },
+  { slug: "karachi", name: "Karachi", province: "Sindh", img: "/img/px/city-karachi.webp", listings: 8120, societies: 77, avgMarla: 5_250_000, trend: 6.7, blurb: "Seaside DHA, Clifton apartments and the fast-growing Super Highway belt." },
+  { slug: "faisalabad", name: "Faisalabad", province: "Punjab", img: "/img/px/city-faisalabad.webp", listings: 2140, societies: 41, avgMarla: 2_940_000, trend: 7.9, blurb: "Industrial money, Citi Housing and Canal Road schemes on the rise." },
+  { slug: "multan", name: "Multan", province: "Punjab", img: "/img/px/city-multan.webp", listings: 1480, societies: 33, avgMarla: 610_000, trend: 8.6, blurb: "DHA Multan and Royal Orchard leading South Punjab’s growth." },
+  { slug: "peshawar", name: "Peshawar", province: "Khyber Pakhtunkhwa", img: "/img/px/city-peshawar.webp", listings: 1210, societies: 26, avgMarla: 680_000, trend: 5.8, blurb: "Hayatabad and Regi Model Town, with DHA Peshawar maturing fast." },
   { slug: "gujranwala", name: "Gujranwala", province: "Punjab", img: "/img/listing-3.jpg", listings: 890, societies: 22, avgMarla: 540_000, trend: 6.2, blurb: "Citi Housing and DC Colony serving a busy trading city." },
   { slug: "sialkot", name: "Sialkot", province: "Punjab", img: "/img/listing-4.jpg", listings: 760, societies: 19, avgMarla: 590_000, trend: 7.1, blurb: "Export-led incomes and Cantt-side schemes keep demand steady." },
   { slug: "gwadar", name: "Gwadar", province: "Balochistan", img: "/img/insp-aerial.jpg", listings: 640, societies: 28, avgMarla: 120_000, trend: 3.4, blurb: "Long-horizon plots around the port and coastal highway." },
@@ -108,6 +108,6 @@ export const societiesIn = (city: string) => SOCIETIES.filter((s) => s.city === 
 
 export function pkrShort(n: number) {
   if (n >= 10_000_000) return `${(n / 10_000_000).toFixed(n % 10_000_000 ? 2 : 0).replace(/\.?0+$/, "")} Cr`;
-  if (n >= 100_000) return `${(n / 100_000).toFixed(1).replace(/\.0$/, "")} Lac`;
+  if (n >= 100_000) return `${(n / 100_000).toFixed(1).replace(/\.0$/, "")} Lakh`;
   return n.toLocaleString("en-PK");
 }

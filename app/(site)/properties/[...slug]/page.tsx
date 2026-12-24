@@ -40,5 +40,9 @@ async function Content({ params }: P) {
   const s = parseSearch((await params).slug);
   if (!s) notFound();
   if (s.purpose === "wanted") permanentRedirect("/wanted");
-  return <SearchResults purpose={s.purpose} initialType={searchTypeFor(s.cat, s.type)} heading={s.title} />;
+  return (
+    <main>
+      <SearchResults purpose={s.purpose} base={{ type: searchTypeFor(s.cat, s.type) }} heading={s.title} />
+    </main>
+  );
 }

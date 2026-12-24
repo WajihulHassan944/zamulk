@@ -2,87 +2,76 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Building2, Clock3, Layers, MapPin, Maximize2, Mic, Search, SlidersHorizontal, Square, TrendingUp, X } from "lucide-react";
+import { Building2, MapPin, Maximize2, Mic, Search, Square, Wallet, X } from "lucide-react";
 import { Dropdown } from "./ui/Dropdown";
 import { useTypewriter } from "./ui/Typewriter";
-import { CITIES, SOCIETIES, societyPath } from "@/lib/places";
-import { BUY, RENT } from "@/lib/routes";
+import { BUDGETS, SEARCH_CITIES, SIZES, TYPES, areasIn, searchHref, type Query } from "@/lib/search";
 
 /**
- * One search bar, like a chat box: it types example searches, suggests "5 marla house for sale in Lahore"
- * style queries as you type, takes voice input, and keeps the detailed filters folded away until asked.
- * Every search lands on an SEO page (/lahore/house-for-sale, /society/rawalpindi/bahria-town-phase-8 …).
+ * The homepage search: say it in words or pick from the lists. Whatever is typed ("5 marla house in DHA
+ * Phase 6") fills the same filters as the lists, and both open the results page with those filters on.
  */
-const TABS = ["Buy", "Rent", "Wanted", "Projects"] as const;
+const TABS = ["Buy", "Rent", "Projects", "Wanted"] as const;
 type Tab = (typeof TABS)[number];
 
-const TYPES = [
-  { k: "house", words: ["house", "home", "ghar", "villa", "bungalow"], label: "house" },
-  { k: "plot", words: ["plot", "land plot", "file"], label: "plot" },
-  { k: "flat", words: ["flat", "apartment", "apt"], label: "flat" },
-  { k: "shop", words: ["shop", "dukan", "commercial"], label: "shop" },
-  { k: "office", words: ["office"], label: "office" },
-  { k: "room", words: ["room", "portion", "upper portion", "lower portion"], label: "room" },
-  { k: "farmhouse", words: ["farmhouse", "farm house"], label: "farmhouse" },
-] as const;
-const SIZES = ["3 marla", "5 marla", "7 marla", "8 marla", "10 marla", "1 kanal", "2 kanal"];
-const PLACES = [
-  ...SOCIETIES.map((s) => ({ name: s.name, slug: s.slug, city: s.city, kind: "society" as const })),
-  ...CITIES.map((c) => ({ name: c.name, slug: c.slug, city: c.slug, kind: "city" as const })),
-];
-const PLACEHOLDERS: Record<Tab, string[]> = {
-  Buy: ["5 marla house for sale in Lahore", "10 marla plot in Bahria Town Phase 8", "1 kanal house in DHA Islamabad", "2 bed flat for sale in Karachi"],
-  Rent: ["Upper portion for rent in Rawalpindi", "2 bed flat for rent in Islamabad", "10 marla house for rent in DHA Lahore", "Shop for rent in Gulberg"],
-  Wanted: ["Need a 5 marla house in Bahria, under 1.5 crore", "Want a furnished flat in F-10 for rent"],
-  Projects: ["Apartments on installments in Islamabad", "Plots on 3-year plan in Lahore"],
+const WORDS: Record<string, string[]> = {
+  farmhouse: ["farmhouse", "farm house"],
+  house: ["house", "home", "ghar", "makan", "villa", "bungalow", "portion", "kothi"],
+  flat: ["flat", "apartment"],
+  plot: ["plot", "zameen", "land"],
+  shop: ["shop", "dukan", "office", "commercial"],
 };
-const POPULAR = ["5 marla house for sale in Lahore", "10 marla house for sale in Bahria Town Phase 8", "1 kanal plot for sale in DHA Phase 2", "Flat for rent in Karachi", "7 marla house for sale in Islamabad"];
+const EXAMPLES: Record<Tab, string[]> = {
+  Buy: ["5 marla house in Johar Town", "1 kanal house in DHA Phase 6", "Plot in Bahria Town Phase 8"],
+  Rent: ["2 bed flat in E-11", "10 marla house in DHA Phase 2", "Shop in Gulshan-e-Iqbal"],
+  Projects: ["Apartments on instalments in Islamabad"],
+  Wanted: ["Need a 5 marla house in Bahria, under 2 crore"],
+};
+const POPULAR = [
+  ["DHA Lahore", "lahore", "dha-phase-6"],
+  ["Bahria Town Phase 8", "rawalpindi", "bahria-town-phase-8"],
+  ["E-11 Islamabad", "islamabad", "e-11"],
+  ["Clifton Karachi", "karachi", "clifton"],
+] as const;
 
-type Parsed = { size?: string; type?: (typeof TYPES)[number]; place?: (typeof PLACES)[number]; rent: boolean };
+const plain = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+const PLACES = SEARCH_CITIES.flatMap((c) => areasIn(c.slug).map((a) => ({ ...a, city: c.slug, cityName: c.name })));
 
-function parse(q: string, tab: Tab): Parsed {
-  const t = q.toLowerCase();
-  const sz = t.match(/(\d+)\s*(marla|kanal)/);
-  return {
-    size: sz ? `${sz[1]} ${sz[2]}` : undefined,
-    type: TYPES.find((x) => x.words.some((w) => t.includes(w))),
-    place: PLACES.find((p) => t.includes(p.name.toLowerCase())) ?? PLACES.find((p) => p.kind === "city" && t.includes(p.slug)),
-    rent: tab === "Rent" || /\b(rent|kiraya|kiraye)\b/.test(t),
-  };
-}
-
-function suggest(q: string, tab: Tab): string[] {
-  const t = q.trim().toLowerCase();
-  if (!t) return tab === "Rent" ? PLACEHOLDERS.Rent : POPULAR;
-  const p = parse(t, tab);
-  const verb = p.rent ? "for rent" : "for sale";
-  const sizes = p.size ? [p.size] : SIZES.filter((s) => s.startsWith(t.split(" ")[0])).slice(0, 3);
-  const types = p.type ? [p.type.label] : ["house", "plot", "flat"];
-  const lastWord = t.split(" ").pop() ?? "";
-  const places = p.place ? [p.place.name] : PLACES.filter((x) => x.name.toLowerCase().includes(lastWord) || x.name.toLowerCase().startsWith(t)).map((x) => x.name);
-  const placeList = places.length ? places.slice(0, 4) : ["Lahore", "Islamabad", "Rawalpindi", "Karachi"];
-  const out = new Set<string>();
-  for (const pl of placeList)
-    for (const ty of types)
-      for (const sz of sizes.length ? sizes : [""]) {
-        if ((ty === "flat" && sz) || out.size >= 7) continue;
-        out.add(`${sz ? sz + " " : ""}${ty} ${verb} in ${pl}`.replace(/^./, (c) => c.toUpperCase()));
-      }
-  return [...out];
-}
-
-export function hrefFor(q: string, tab: Tab = "Buy") {
-  if (tab === "Wanted") return "/wanted#post";
-  if (tab === "Projects") return "/projects";
-  const p = parse(q, tab);
-  const purpose = p.rent ? "rent" : "sale";
-  if (p.place?.kind === "society") {
-    const s = SOCIETIES.find((x) => x.slug === p.place!.slug)!;
-    return societyPath(s);
+/** Turns a sentence into filters. */
+export function parse(text: string): Partial<Query> & { rent?: boolean } {
+  const t = plain(text);
+  const out: Partial<Query> & { rent?: boolean } = {};
+  const city = SEARCH_CITIES.find((c) => t.includes(plain(c.name)));
+  const named = PLACES.filter((p) => t.includes(plain(p.label)));
+  const place = named.filter((p) => !city || p.city === city.slug).sort((a, b) => b.label.length - a.label.length)[0];
+  if (place) Object.assign(out, { city: place.city, area: place.value });
+  else if (city) out.city = city.slug;
+  for (const [k, ws] of Object.entries(WORDS)) if (!out.type && ws.some((w) => t.includes(` ${w}`))) out.type = k;
+  const size = t.match(/(\d+) (marla|kanal)/);
+  if (size) {
+    const m = +size[1] * (size[2] === "kanal" ? 20 : 1);
+    out.size = SIZES.find((s) => m >= s.from && m <= s.to)?.value;
   }
-  if (p.place) return `/${p.place.city}/${p.type?.k ?? "house"}-for-${purpose}`;
-  if (p.type) return `${p.rent ? RENT : BUY}/${p.type.k === "shop" || p.type.k === "office" ? "commercial" : p.type.k === "farmhouse" ? "agricultural" : "residential"}/${p.type.k === "room" ? "house" : p.type.k}`;
-  return p.rent ? RENT : BUY;
+  const beds = t.match(/(\d) bed/);
+  if (beds) out.beds = +beds[1];
+  const under = text.toLowerCase().match(/(?:under|below|upto|up to|max)\s*(\d+(?:\.\d+)?)\s*(crore|cr|lakh|lac)/);
+  if (under) out.max = +under[1] * (under[2].startsWith("c") ? 10_000_000 : 100_000);
+  if (/ (rent|kiraya|kiraye) /.test(t)) out.rent = true;
+  return out;
+}
+
+function suggest(text: string, rent: boolean) {
+  const t = plain(text).trim();
+  if (!t) return [];
+  const last = t.split(" ").pop()!;
+  const verb = rent ? "for rent" : "for sale";
+  const p = parse(text);
+  const type = TYPES.find((x) => x.value === (p.type ?? "house"))!.label;
+  const size = SIZES.find((s) => s.value === p.size);
+  const lead = `${size && p.type !== "flat" ? `${size.label} ` : ""}${type}`;
+  const at = p.area ? PLACES.filter((x) => x.value === p.area && x.city === p.city) : PLACES.filter((x) => (p.city ? x.city === p.city : plain(`${x.label} ${x.cityName}`).includes(` ${last}`)));
+  const list = at.length ? at : PLACES.filter((x) => ["dha-phase-6", "bahria-town-phase-8", "clifton", "e-11"].includes(x.value));
+  return list.slice(0, 5).map((x) => `${lead} ${verb} in ${x.label}, ${x.cityName}`);
 }
 
 type SR = { start: () => void; stop: () => void; abort: () => void; lang: string; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
@@ -90,60 +79,63 @@ type SR = { start: () => void; stop: () => void; abort: () => void; lang: string
 export function SmartSearch() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("Buy");
-  const [q, setQ] = useState("");
+  const [text, setText] = useState("");
   const [focus, setFocus] = useState(false);
   const [hi, setHi] = useState(-1);
-  const [filters, setFilters] = useState(false);
+  const [city, setCity] = useState("");
+  const [area, setArea] = useState("");
+  const [type, setType] = useState("");
+  const [budget, setBudget] = useState("");
+  const [size, setSize] = useState("");
   const [listening, setListening] = useState(false);
-  const [voiceNote, setVoiceNote] = useState<string | null>(null);
-  const [city, setCity] = useState("rawalpindi");
-  const [type, setType] = useState("house");
-  const [budget, setBudget] = useState("any");
-  const [area, setArea] = useState("any");
+  const [note, setNote] = useState<string | null>(null);
   const rec = useRef<SR | null>(null);
   const box = useRef<HTMLDivElement>(null);
-  const placeholder = useTypewriter(PLACEHOLDERS[tab], { paused: focus || !!q });
-  const list = useMemo(() => suggest(q, tab), [q, tab]);
+  const placeholder = useTypewriter(EXAMPLES[tab], { paused: focus || !!text });
+  const homes = tab === "Buy" || tab === "Rent";
+  const purpose = tab === "Rent" ? "rent" : "buy";
+  const list = useMemo(() => (homes ? suggest(text, tab === "Rent") : []), [text, tab, homes]);
 
   useEffect(() => {
     const off = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setFocus(false);
     document.addEventListener("pointerdown", off);
-    return () => document.removeEventListener("pointerdown", off);
+    return () => {
+      document.removeEventListener("pointerdown", off);
+      rec.current?.abort();
+    };
   }, []);
-  useEffect(() => () => rec.current?.abort(), []);
   useEffect(() => {
-    if (!voiceNote) return;
-    const t = setTimeout(() => setVoiceNote(null), 4000);
+    if (!note) return;
+    const t = setTimeout(() => setNote(null), 4000);
     return () => clearTimeout(t);
-  }, [voiceNote]);
+  }, [note]);
 
-  const go = (text = q) => {
-    if (filters && !text.trim()) {
-      const purpose = tab === "Rent" ? "rent" : "sale";
-      return router.push(tab === "Wanted" ? "/wanted#post" : tab === "Projects" ? "/projects" : `/${city}/${type}-for-${purpose}`);
-    }
-    router.push(hrefFor(text, tab));
+  const go = (words = text) => {
+    if (tab === "Wanted") return router.push("/wanted#post");
+    if (tab === "Projects") return router.push("/projects");
+    const [min, max] = budget.split("-").map(Number);
+    const { rent, ...said } = parse(words);
+    // Words win over the lists; a city said aloud also replaces the society picked for another city.
+    const base = said.city && said.city !== city ? { type, size } : { city, area, type, size };
+    router.push(searchHref(rent ? "rent" : purpose, { ...base, min: min || 0, max: max || 0, ...said }));
   };
 
   const voice = () => {
     if (listening) return rec.current?.stop();
     const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
     const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
-    if (!Ctor) return setVoiceNote("Voice search works in Chrome, Edge and on Android. Please type your search here.");
+    if (!Ctor) return setNote("Voice search works in Chrome and Edge. Please type your search here.");
     const r = new Ctor();
     r.lang = "en-PK";
     r.interimResults = true;
     r.onresult = (e) => {
-      const text = Array.from(e.results)
-        .map((x) => x[0].transcript)
-        .join("");
-      setQ(text);
+      setText(Array.from(e.results).map((x) => x[0].transcript).join(""));
       setFocus(true);
     };
     r.onend = () => setListening(false);
     r.onerror = () => {
       setListening(false);
-      setVoiceNote("We couldn’t hear you. Check microphone permission and try again.");
+      setNote("We couldn’t hear you. Check the microphone permission and try again.");
     };
     rec.current = r;
     setListening(true);
@@ -151,153 +143,117 @@ export function SmartSearch() {
   };
 
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       setFocus(true);
-      setHi((h) => Math.min(list.length - 1, h + 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setHi((h) => Math.max(-1, h - 1));
-    }
-    else if (e.key === "Enter") {
-      e.preventDefault();
-      const pick = hi >= 0 ? list[hi] : q;
-      setQ(pick);
-      go(pick);
+      setHi((h) => Math.max(-1, Math.min(list.length - 1, h + (e.key === "ArrowDown" ? 1 : -1))));
     } else if (e.key === "Escape") setFocus(false);
   };
-
-  const p = parse(q, tab);
-  const sizeChips = ["5 Marla", "7 Marla", "10 Marla", "1 Kanal"];
+  const pickCity = (c: string) => {
+    setCity(c);
+    setArea("");
+  };
+  const pickArea = (v: string) => {
+    if (!v) return setArea("");
+    const [c, a] = v.split("/");
+    setCity(c);
+    setArea(a);
+  };
+  const areas = PLACES.filter((p) => !city || p.city === city);
+  const icon = "size-[16px]";
 
   return (
-    <div ref={box} className="relative rounded-[18px] bg-white/95 p-[12px] shadow-[0_2px_6px_rgb(15_42_82/0.05),0_30px_70px_-24px_rgb(15_42_82/0.35)] backdrop-blur lg:rounded-[20px] lg:p-[18px]">
-      <div className="flex flex-wrap items-center gap-[10px]">
-        <div className="relative flex w-full rounded-[12px] bg-[#eef3fa] p-[4px] sm:w-[420px]" role="tablist" aria-label="What are you looking for?">
-          <span aria-hidden="true" className="btn-primary absolute top-[4px] left-[4px] h-[36px] w-[calc((100%-8px)/4)] rounded-[10px] transition-transform duration-[280ms] ease-[cubic-bezier(0.65,0,0.35,1)] lg:h-[38px]" style={{ transform: `translateX(${TABS.indexOf(tab) * 100}%)` }} />
-          {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => (setTab(t), setHi(-1))} className={`relative h-[36px] flex-1 rounded-[10px] text-[14px] font-semibold transition-colors lg:h-[38px] ${tab === t ? "text-white" : "text-ink hover:text-brand-600"}`}>
-              {t}
-            </button>
-          ))}
-        </div>
-        <button onClick={() => setFilters((f) => !f)} aria-expanded={filters} className={`ml-auto flex h-[38px] items-center gap-[7px] rounded-[10px] px-[12px] text-[13.5px] font-semibold transition ${filters ? "bg-brand-50 text-brand-700" : "text-ink/80 hover:bg-page"}`}>
-          <SlidersHorizontal className="size-[16px]" /> Filters
-        </button>
-      </div>
-
-      {/* the one search bar */}
-      <div className="relative mt-[10px]">
-      <div className={`search-bar flex h-[56px] items-center gap-[6px] rounded-[14px] border bg-white pr-[6px] pl-[14px] transition lg:h-[62px] ${focus ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#d6e0ec]"} ${listening ? "is-listening" : ""}`}>
-        <Search className="size-[20px] shrink-0 text-ink/60" strokeWidth={2.2} />
-        <div className="relative min-w-0 flex-1">
-          <input
-            value={q}
-            onChange={(e) => (setQ(e.target.value), setHi(-1), setFocus(true))}
-            onFocus={() => setFocus(true)}
-            onKeyDown={onKey}
-            role="combobox"
-            aria-expanded={focus}
-            aria-controls="search-suggest"
-            aria-autocomplete="list"
-            aria-label="Search by size, type and location, e.g. 5 marla house for sale in Lahore"
-            className="h-[44px] w-full bg-transparent text-[15px] text-ink outline-none lg:text-[16px]"
-          />
-          {!q && (
-            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-[15px] text-muted lg:text-[16px]">
-              {listening ? "Listening… say e.g. “10 marla house in Bahria”" : <>Try “{placeholder}<span className="type-caret" />”</>}
-            </span>
-          )}
-        </div>
-        {q && (
-          <button onClick={() => setQ("")} aria-label="Clear search" className="grid size-[32px] place-items-center rounded-full text-muted hover:bg-page">
-            <X className="size-[16px]" />
+    <div ref={box} className="relative rounded-[18px] border border-line bg-white p-[12px] shadow-[0_24px_60px_-28px_rgb(15_42_82/0.35)] lg:p-[16px]">
+      <div role="tablist" aria-label="What are you looking for?" className="flex gap-[4px]">
+        {TABS.map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => (setTab(t), setHi(-1), setBudget(""))} className={`h-[36px] flex-1 rounded-[9px] px-[6px] text-[14px] font-semibold transition-colors sm:flex-none sm:px-[20px] ${tab === t ? "bg-brand-600 text-white" : "text-ink/75 hover:bg-page hover:text-ink"}`}>
+            {t}
           </button>
-        )}
-        <button onClick={voice} aria-label={listening ? "Stop voice search" : "Search by voice"} aria-pressed={listening} title="Search by voice" className={`mic-btn relative grid size-[42px] shrink-0 place-items-center rounded-full transition ${listening ? "bg-[#ef4444] text-white" : "bg-page text-ink hover:bg-brand-50 hover:text-brand-600"}`}>
-          {listening ? <Square className="size-[14px] fill-white" /> : <Mic className="size-[19px]" strokeWidth={2} />}
-          {listening && <span className="mic-ring" aria-hidden="true" />}
-        </button>
-        <button onClick={() => go()} className="btn-primary flex h-[44px] shrink-0 items-center gap-[8px] rounded-[11px] px-[14px] text-[15px] font-semibold lg:h-[48px] lg:px-[26px]">
-          <Search className="size-[18px]" strokeWidth={2.4} />
-          <span className="hidden sm:inline">Search</span>
-        </button>
+        ))}
       </div>
 
-      {/* suggestions (anchored under the bar) */}
-      {focus && !filters && (
-        <div id="search-suggest" role="listbox" className="pop-in absolute inset-x-0 top-[calc(100%+6px)] z-30 rounded-[16px] border border-line bg-white p-[8px] shadow-float">
-          <div className="px-[10px] pt-[4px] pb-[6px] text-[11.5px] font-semibold tracking-wide text-muted uppercase">{q ? "Suggestions" : "Popular searches"}</div>
-          {list.map((s, i) => (
-            <button
-              key={s}
-              role="option"
-              aria-selected={hi === i}
-              onMouseEnter={() => setHi(i)}
-              onClick={() => (setQ(s), go(s))}
-              className={`flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[14px] text-ink ${hi === i ? "bg-brand-50" : ""}`}
-            >
-              {q ? <Search className="size-[15px] text-muted" /> : <TrendingUp className="size-[15px] text-brand-600" />}
-              <span className="flex-1"><Highlight text={s} q={q.trim()} /></span>
-              <ArrowUpRight className="size-[15px] text-muted" />
-            </button>
-          ))}
-          <div className="mt-[6px] flex flex-wrap items-center gap-[6px] border-t border-line px-[10px] pt-[10px] pb-[4px]">
-            <span className="mr-[2px] flex items-center gap-[5px] text-[12px] font-semibold text-muted">
-              <Clock3 className="size-[13px]" /> Quick sizes:
-            </span>
-            {sizeChips.map((c) => {
-              const s = `${c} ${p.type?.label ?? "house"} ${p.rent ? "for rent" : "for sale"} in ${p.place?.name ?? "Lahore"}`;
-              return (
-                <button key={c} onClick={() => (setQ(s), go(s))} className="h-[28px] rounded-full border border-line bg-page px-[11px] text-[12.5px] font-semibold text-ink hover:border-brand-300 hover:text-brand-600">
-                  {c}
-                </button>
-              );
-            })}
+      <form
+        className="relative mt-[10px]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const words = hi >= 0 ? list[hi] : text;
+          setText(words);
+          go(words);
+        }}
+      >
+        <div className={`search-bar flex h-[54px] items-center gap-[6px] rounded-[12px] border bg-white pr-[5px] pl-[14px] transition ${focus ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#d6e0ec]"} ${listening ? "is-listening" : ""}`}>
+          <Search className="size-[19px] shrink-0 text-ink/55" strokeWidth={2} />
+          <div className="relative min-w-0 flex-1">
+            <input
+              value={text}
+              onChange={(e) => (setText(e.target.value), setHi(-1), setFocus(true))}
+              onFocus={() => setFocus(true)}
+              onKeyDown={onKey}
+              role="combobox"
+              aria-expanded={focus && list.length > 0}
+              aria-controls="search-suggest"
+              aria-autocomplete="list"
+              aria-label="Search by area, size or type"
+              className="h-[44px] w-full bg-transparent text-[15px] text-ink outline-none lg:text-[16px]"
+            />
+            {!text && (
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex w-full items-center text-[15px] text-muted lg:text-[16px]">
+                <span className="truncate">{listening ? "Listening…" : <>{placeholder}<span className="type-caret" /></>}</span>
+              </span>
+            )}
           </div>
+          {text && (
+            <button type="button" onClick={() => setText("")} aria-label="Clear search" className="grid size-[32px] place-items-center rounded-full text-muted hover:bg-page">
+              <X className={icon} />
+            </button>
+          )}
+          <button type="button" onClick={voice} aria-label={listening ? "Stop voice search" : "Search by voice"} aria-pressed={listening} title="Search by voice" className={`relative grid size-[40px] shrink-0 place-items-center rounded-full transition ${listening ? "bg-[#ef4444] text-white" : "text-ink/70 hover:bg-page hover:text-brand-600"}`}>
+            {listening ? <Square className="size-[13px] fill-white" /> : <Mic className="size-[18px]" strokeWidth={1.9} />}
+            {listening && <span className="mic-ring" aria-hidden />}
+          </button>
+          <button type="submit" className="btn-primary flex h-[44px] shrink-0 items-center gap-[8px] rounded-[9px] px-[16px] text-[15px] font-semibold lg:px-[32px]">
+            <Search className="size-[17px] sm:hidden" strokeWidth={2.4} />
+            <span className="max-sm:sr-only">Search</span>
+          </button>
+        </div>
+
+        {focus && list.length > 0 && (
+          <ul id="search-suggest" role="listbox" className="pop-in absolute inset-x-0 top-[calc(100%+6px)] z-50 rounded-[14px] border border-line bg-white p-[6px] shadow-float">
+            {list.map((s, i) => (
+              <li key={s}>
+                <button type="button" role="option" aria-selected={hi === i} onMouseEnter={() => setHi(i)} onClick={() => (setText(s), go(s))} className={`flex w-full items-center gap-[10px] rounded-[9px] px-[10px] py-[9px] text-left text-[14px] text-ink ${hi === i ? "bg-brand-50" : ""}`}>
+                  <MapPin className="size-[15px] shrink-0 text-muted" /> {s}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </form>
+
+      {homes && (
+        <div className="mt-[10px] grid grid-cols-2 gap-[8px] sm:grid-cols-3 lg:grid-cols-5">
+          <Dropdown label="City" value={city} onChange={pickCity} icon={<MapPin className={icon} />} options={[{ value: "", label: "All cities" }, ...SEARCH_CITIES.map((c) => ({ value: c.slug, label: c.name }))]} />
+          <Dropdown label="Society" value={area ? `${city}/${area}` : ""} onChange={pickArea} options={[{ value: "", label: "Any society" }, ...areas.map((a) => ({ value: `${a.city}/${a.value}`, label: a.label, hint: city ? undefined : a.cityName }))]} />
+          <Dropdown label="Type" value={type} onChange={setType} icon={<Building2 className={icon} />} options={[{ value: "", label: "Any type" }, ...TYPES.map((t) => ({ value: t.value as string, label: t.plural as string }))]} />
+          <Dropdown label="Budget" value={budget} onChange={setBudget} icon={<Wallet className={icon} />} options={[{ value: "", label: tab === "Rent" ? "Any rent" : "Any budget" }, ...BUDGETS[purpose]]} />
+          <Dropdown label="Size" value={size} onChange={setSize} icon={<Maximize2 className="size-[15px]" />} options={[{ value: "", label: "Any size" }, ...SIZES]} className="max-sm:col-span-2" />
         </div>
       )}
 
-      </div>
-
-      {/* folded filters */}
-      <div className={`grid transition-[grid-template-rows] duration-300 ${filters ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-        <div className="min-h-0 overflow-hidden">
-          <div className="grid grid-cols-2 gap-[10px] pt-[12px] lg:grid-cols-4">
-            <Dropdown value={city} onChange={setCity} icon={<MapPin className="size-[16px]" />} options={CITIES.slice(0, 8).map((c) => ({ value: c.slug, label: c.name }))} />
-            <Dropdown value={type} onChange={setType} icon={<Building2 className="size-[16px]" />} options={[{ value: "house", label: "Houses" }, { value: "plot", label: "Plots" }, { value: "flat", label: "Flats" }, { value: "shop", label: "Shops" }, { value: "office", label: "Offices" }, { value: "farmhouse", label: "Farmhouses" }]} />
-            <Dropdown value={budget} onChange={setBudget} icon={<Layers className="size-[16px]" />} options={[{ value: "any", label: "Any budget" }, { value: "1", label: "Under 1 Crore" }, { value: "2", label: "1 – 2 Crore" }, { value: "5", label: "2 – 5 Crore" }, { value: "9", label: "5 Crore +" }]} />
-            <Dropdown value={area} onChange={setArea} icon={<Maximize2 className="size-[15px]" />} options={[{ value: "any", label: "Any size" }, { value: "5", label: "5 Marla" }, { value: "7", label: "7 Marla" }, { value: "10", label: "10 Marla" }, { value: "20", label: "1 Kanal" }]} />
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-[10px] flex flex-wrap items-center gap-[8px] text-[13px]">
-        {["DHA Lahore", "Bahria Town Phase 8", "Gulberg Islamabad", "Clifton Karachi"].map((c) => (
-          <button key={c} onClick={() => go(`house ${tab === "Rent" ? "for rent" : "for sale"} in ${c}`)} className="h-[30px] shrink-0 rounded-full border border-[#dbe3ee] bg-[#f6f8fb] px-[12px] text-[13px] font-medium text-ink/85 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600">
-            {c}
+      <div className="swipe-row mt-[10px] flex items-center gap-[8px] overflow-x-auto text-[13px]">
+        <span className="shrink-0 font-semibold text-ink">Popular:</span>
+        {POPULAR.map(([l, c, a]) => (
+          <button key={l} type="button" onClick={() => router.push(searchHref(purpose, { city: c, area: a }))} className="shrink-0 text-ink/75 underline-offset-4 transition hover:text-brand-600 hover:underline">
+            {l}
           </button>
         ))}
-        <span className="ml-auto hidden text-[13px] text-muted xl:inline">12,400+ verified listings · 850 agencies · avg. reply 18 min</span>
       </div>
 
-      {voiceNote && (
-        <p role="status" className="pop-in absolute inset-x-[12px] -bottom-[46px] rounded-[12px] bg-ink px-[14px] py-[9px] text-[13px] text-white shadow-float lg:inset-x-[18px]">
-          {voiceNote}
+      {note && (
+        <p role="status" className="pop-in absolute inset-x-[12px] -bottom-[46px] z-50 rounded-[12px] bg-ink px-[14px] py-[9px] text-[13px] text-white shadow-float">
+          {note}
         </p>
       )}
     </div>
-  );
-}
-
-function Highlight({ text, q }: { text: string; q: string }) {
-  const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
-  if (i < 0) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, i)}
-      <b>{text.slice(i, i + q.length)}</b>
-      {text.slice(i + q.length)}
-    </>
   );
 }

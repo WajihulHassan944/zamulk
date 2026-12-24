@@ -17,12 +17,11 @@ export type Category = keyof typeof CATEGORY_TYPES;
 export const FEEDS = { recent: "Recently added", hot: "Hot", featured: "Featured" } as const;
 export type Feed = keyof typeof FEEDS;
 
-/** Search dropdown value for an old-site type ("Any property" when there is no close match). */
+/** Type filter (lib/search.ts) for an old-site category and type; "" when there is no close match. */
 export function searchTypeFor(cat?: Category, type?: string) {
-  if (!cat) return "any";
-  if (cat === "commercial") return "Commercial";
-  if (cat === "agricultural") return "any";
-  return type === "house" ? "House" : type === "flat" ? "Apartment" : type === "plot" ? "Plot" : "any";
+  if (cat === "agricultural") return type === "farmhouse" ? "farmhouse" : "";
+  if (cat === "commercial") return "shop";
+  return type === "house" || type === "flat" || type === "plot" ? type : "";
 }
 
 const LABEL: Record<string, string> = { house: "Houses", flat: "Flats", plot: "Plots", building: "Buildings", office: "Offices", shop: "Shops", warehouse: "Warehouses", land: "Agricultural land", farmhouse: "Farmhouses" };

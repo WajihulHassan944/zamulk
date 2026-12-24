@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Visitor shortlists kept in the browser: the compare "cart" (up to 3 homes), recently viewed homes,
+ * Visitor shortlists kept in the browser: saved homes, the compare "cart" (up to 3 homes), recently viewed homes,
  * and the contact details a visitor shared once to reach agents (so we can track every enquiry as a lead).
  */
 import { useSyncExternalStore } from "react";
 
-type State = { compare: string[]; recent: string[]; lead: { name: string; phone: string } | null; leads: { id: string; via: string; at: number }[] };
+type State = { saved: string[]; compare: string[]; recent: string[]; lead: { name: string; phone: string } | null; leads: { id: string; via: string; at: number }[] };
 const KEY = "zamulk-shortlist-v1";
-const EMPTY: State = { compare: [], recent: [], lead: null, leads: [] };
+const EMPTY: State = { saved: [], compare: [], recent: [], lead: null, leads: [] };
 
 let state: State = EMPTY;
 let loaded = false;
@@ -55,6 +55,10 @@ export function useShortlist() {
 export const MAX_COMPARE = 3;
 
 export const shortlist = {
+  toggleSaved(id: string) {
+    load();
+    set({ saved: state.saved.includes(id) ? state.saved.filter((x) => x !== id) : [id, ...state.saved] });
+  },
   toggleCompare(id: string) {
     load();
     const c = state.compare;

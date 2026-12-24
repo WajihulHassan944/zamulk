@@ -9,6 +9,7 @@ import { PROJECT_NOTES, pkr, planOf, projects, type Project } from "@/lib/projec
 import { MotionRoot } from "../Motion";
 import { PaymentPlan } from "./PaymentPlan";
 import { Approved, ProjectCard } from "./ProjectCard";
+import { ProjectChecks } from "./ProjectChecks";
 import { Walkthrough3D, hasWalkthrough } from "./Walkthrough3D";
 
 /** One project: what it is, what it costs, how to pay, and what it looks like inside. */
@@ -69,6 +70,13 @@ export function ProjectDetail({ p }: { p: Project }) {
               </button>
             </div>
           </div>
+        </div>
+      </Wrap>
+
+      <Wrap className="sec-gap">
+        <SectionHead title="What we checked" />
+        <div className="mt-[16px]">
+          <ProjectChecks p={p} />
         </div>
       </Wrap>
 

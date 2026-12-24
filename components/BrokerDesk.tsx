@@ -266,7 +266,7 @@ export function BrokerDesk() {
           </div>
 
           <Link
-            href="/broker-desk#tour"
+            href="/broker-desk"
             data-reveal="soft"
             style={delay(420)}
             className="btn-primary mt-[24px] inline-flex h-[50px] items-center gap-3 rounded-[13px] px-[24px] text-[15px] font-semibold lg:mt-[28px] lg:h-[58px] lg:rounded-[14px] lg:px-[28px] lg:text-[16px]"

@@ -1,17 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Clock3, Flame, Home, Play, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, BarChart3, Clock3, Flame, Play, Wallet } from "lucide-react";
 import { HelpBand, PageHero, SectionHead, Wrap } from "./kit";
 import { MotionRoot } from "../Motion";
 import { delay } from "../motion-utils";
+import { CITY_RATES, pkr } from "@/lib/rates";
 import { ARTICLES, KIND_META, type Article, type ArticleKind, articlePath } from "@/lib/content";
 
-const PULSE = [
-  [Wallet, "Price per Marla, Islamabad", "PKR 14.2 Lac", "+9% a year", true],
-  [Home, "10 Marla rent, Lahore", "PKR 95k / mo", "+12% a year", true],
-  [Clock3, "Days on market, Rawalpindi", "41 days", "6 days faster", true],
-  [TrendingDown, "Plots, Karachi outskirts", "PKR 6.8 Lac", "−3% a quarter", false],
-] as const;
+const PULSE = CITY_RATES.slice(0, 4).map((c) => [`Homes in ${c.name}, per marla`, `PKR ${pkr(c.homes.v).replace("PKR ", "")}`, `Middle price of ${c.homes.n} listings`] as const);
 
 /** Splits "Property guides" into title "Property" + blue accent "guides". */
 function splitTitle(t: string) {
@@ -142,17 +138,15 @@ export function ArticleHub({ kind }: { kind?: ArticleKind }) {
               }
             />
             <div className="mt-[14px] grid grid-cols-1 gap-[12px] sm:grid-cols-2 xl:grid-cols-4">
-              {PULSE.map(([I, l, v, ch, up], i) => (
+              {PULSE.map(([l, v, ch], i) => (
                 <div key={l} className="card flex items-center gap-[12px] p-[16px]" data-reveal style={delay(i * 50)}>
                   <span className="grid size-[44px] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
-                    <I className="size-[20px]" strokeWidth={1.8} />
+                    <Wallet className="size-[20px]" strokeWidth={1.8} />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[12.5px] text-muted">{l}</span>
                     <span className="font-display block text-[19px] font-extrabold text-ink tabular-nums">{v}</span>
-                    <span className={`flex items-center gap-[4px] text-[12px] font-semibold ${up ? "text-verified" : "text-[#d4542d]"}`}>
-                      {up ? <TrendingUp className="size-[13px]" /> : <TrendingDown className="size-[13px]" />} {ch}
-                    </span>
+                    <span className="block truncate text-[12px] text-muted">{ch}</span>
                   </span>
                 </div>
               ))}

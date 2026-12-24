@@ -31,7 +31,7 @@ export function ResultCard({
   onHover: (id: string | null) => void;
 }) {
   const compared = useShortlist().compare.includes(l.id);
-  const badge = [l.featured && "Featured", l.tour && "360° tour"].filter(Boolean).join(" · ");
+  const badge = l.featured && "Featured";
   const specs = [l.beds > 0 && `${l.beds} ${l.beds === 1 ? "bed" : "beds"}`, l.baths > 0 && `${l.baths} ${l.baths === 1 ? "bath" : "baths"}`, l.area].filter(Boolean).join(" · ");
   const icon = "grid size-[34px] place-items-center rounded-full transition";
 
@@ -67,7 +67,7 @@ export function ResultCard({
           </Link>
         </h3>
         <p className="mt-[5px] truncate text-[13.5px] text-muted">
-          {l.block}, {l.society}
+          {l.block}, {l.society}, {l.city}
         </p>
         <p className="mt-[5px] text-[13.5px] text-ink/80">{specs}</p>
 

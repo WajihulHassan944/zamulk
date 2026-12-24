@@ -5,28 +5,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight, Menu, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { NAV_GROUPS } from "@/lib/nav";
+import { homeOf, useAccount } from "@/lib/account";
 
 const nav = [
-  { label: "Buy", href: "/properties/buy", hint: "Verified homes & plots" },
-  { label: "Rent", href: "/properties/rent", hint: "Houses, flats & shops" },
-  {
-    label: "Projects",
-    href: "/projects",
-    hint: "New launches & payment plans",
-  },
-  { label: "Agents", href: "/agents", hint: "Find a verified broker" },
-  { label: "Wanted", href: "/wanted", hint: "Post what you’re looking for" },
-  { label: "Broker Desk", href: "/broker-desk", hint: "Software for agencies" },
-  {
-    label: "Overseas",
-    href: "/overseas",
-    hint: "Inspections for Pakistanis abroad",
-  },
+  { label: "Buy", href: "/properties/buy" },
+  { label: "Rent", href: "/properties/rent" },
+  { label: "Projects", href: "/projects" },
+  { label: "Agents", href: "/agents" },
+  { label: "Wanted", href: "/wanted" },
+];
+/** The few extra pages people ask for; everything else is in the footer and the site map. */
+const MORE = [
+  { label: "Price check", href: "/property-assessment" },
+  { label: "Area converter", href: "/calculate-area" },
+  { label: "Societies", href: "/societies" },
+  { label: "Overseas help", href: "/overseas" },
+  { label: "Broker Desk", href: "/broker-desk" },
+  { label: "Contact us", href: "/contact-us" },
+  { label: "All pages", href: "/site-map" },
 ];
 
 export function Header() {
   const pathname = usePathname();
+  const { user } = useAccount();
+  const me = user ? { href: homeOf(user.role), label: "Dashboard" } : { href: "/sign-in", label: "Sign in" };
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
   const moreTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -34,7 +36,7 @@ export function Header() {
     clearTimeout(moreTimer.current);
     moreTimer.current = setTimeout(() => setMore(on), on ? 60 : 180);
   };
-  // close the Explore panel whenever the route changes
+  // close the More menu whenever the route changes
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
@@ -94,8 +96,21 @@ export function Header() {
                 aria-controls="explore-menu"
                 className={`nav-link flex items-center gap-[4px] text-[14.5px] font-semibold transition-colors hover:text-brand-600 ${more ? "text-brand-600" : "text-ink"}`}
               >
-                Explore <ChevronDown className={`size-[15px] transition-transform duration-300 ${more ? "rotate-180" : ""}`} />
+                More <ChevronDown className={`size-[15px] transition-transform duration-300 ${more ? "rotate-180" : ""}`} />
               </button>
+              {more && (
+                <div id="explore-menu" className="pop-in absolute top-full left-[-16px] pt-[14px]">
+                  <ul className="w-[200px] rounded-[14px] border border-line bg-white p-[6px] shadow-float">
+                    {MORE.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} onClick={() => setMore(false)} className={`block rounded-[9px] px-[12px] py-[9px] text-[14px] transition hover:bg-page ${isActive(l.href) ? "font-medium text-brand-600" : "text-ink"}`}>
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </nav>
 
@@ -109,11 +124,10 @@ export function Header() {
             </div>
             <span className="mx-6 hidden h-8 w-px bg-line xl:block" />
             <Link
-              href="/sign-in"
-              aria-current={pathname === "/sign-in" ? "page" : undefined}
-              className={`nav-link hidden text-[14.5px] font-semibold transition-colors hover:text-brand-600 sm:inline ${pathname === "/sign-in" ? "is-active text-brand-600" : "text-ink"}`}
+              href={me.href}
+              className={`nav-link hidden text-[14.5px] font-semibold transition-colors hover:text-brand-600 sm:inline text-ink`}
             >
-              Sign in
+              {me.label}
             </Link>
             <Link
               href="/add-property"
@@ -138,31 +152,6 @@ export function Header() {
             </button>
           </div>
         </div>
-        {more && (
-          <div
-            id="explore-menu"
-            onMouseEnter={() => hoverMore(true)}
-            onMouseLeave={() => hoverMore(false)}
-            className="explore-panel absolute inset-x-0 top-full hidden border-b border-line bg-white/97 shadow-[0_24px_50px_-28px_rgb(15_42_82/0.45)] backdrop-blur-md xl:block"
-          >
-            <div className="mx-auto grid max-w-[1440px] grid-cols-6 gap-[28px] px-[44px] pt-[26px] pb-[30px]">
-              {NAV_GROUPS.map((g, i) => (
-                <div key={g.title} className="menu-item" style={{ animationDelay: `${i * 30}ms` }}>
-                  <div className="text-[11.5px] font-bold tracking-[0.14em] text-muted uppercase">{g.title}</div>
-                  <ul className="mt-[10px] space-y-[7px]">
-                    {g.links.map(([l, h]) => (
-                      <li key={h}>
-                        <Link href={h} onClick={() => setMore(false)} className={`text-[13.5px] transition-colors hover:text-brand-600 ${isActive(h) ? "font-semibold text-brand-600" : "text-ink"}`}>
-                          {l}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </header>
 
       {open && (
@@ -171,44 +160,16 @@ export function Header() {
           className="mobile-menu fixed inset-x-0 top-[62px] bottom-0 z-[49] overflow-y-auto border-t border-line bg-white px-[16px] pt-[10px] pb-[calc(24px+env(safe-area-inset-bottom))] sm:px-[24px] lg:top-[76px] xl:hidden"
         >
           <nav aria-label="Main" className="mx-auto max-w-[640px]">
-            {nav.map((item, i) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className="menu-item flex items-center gap-[12px] border-b border-line/70 py-[14px]"
-                  style={{ animationDelay: `${40 + i * 35}ms` }}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className={`block text-[17px] font-semibold ${active ? "text-brand-600" : "text-ink"}`}
-                    >
-                      {item.label}
-                    </span>
-                    <span className="block text-[13px] text-muted">
-                      {item.hint}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    className={`size-[18px] ${active ? "text-brand-600" : "text-ink/30"}`}
-                  />
+            {nav.map((item, i) => (
+              <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={`menu-item flex items-center justify-between border-b border-line/70 py-[14px] text-[17px] font-semibold ${isActive(item.href) ? "text-brand-600" : "text-ink"}`} style={{ animationDelay: `${40 + i * 30}ms` }}>
+                {item.label} <ChevronRight className="size-[18px] text-ink/30" />
+              </Link>
+            ))}
+            <div className="menu-item grid grid-cols-2 gap-x-[16px] pt-[10px]" style={{ animationDelay: "200ms" }}>
+              {MORE.map((l) => (
+                <Link key={l.href} href={l.href} className={`py-[10px] text-[15px] ${isActive(l.href) ? "text-brand-600" : "text-ink/80"}`}>
+                  {l.label}
                 </Link>
-              );
-            })}
-            <div className="menu-item mt-[18px] space-y-[16px]" style={{ animationDelay: "280ms" }}>
-              {NAV_GROUPS.map((g) => (
-                <div key={g.title}>
-                  <div className="text-[11.5px] font-bold tracking-[0.14em] text-muted uppercase">{g.title}</div>
-                  <div className="mt-[8px] flex flex-wrap gap-[6px]">
-                    {g.links.map(([l, h]) => (
-                      <Link key={h} href={h} onClick={() => setOpen(false)} className={`rounded-full border px-[11px] py-[6px] text-[13px] font-semibold ${isActive(h) ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line text-ink"}`}>
-                        {l}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
               ))}
             </div>
             <div
@@ -216,10 +177,10 @@ export function Header() {
               style={{ animationDelay: "300ms" }}
             >
               <Link
-                href="/sign-in"
+                href={me.href}
                 className="grid h-[46px] place-items-center rounded-[12px] border border-line text-[15px] font-semibold text-ink"
               >
-                Sign in
+                {me.label}
               </Link>
               <Link
                 href="/add-property"

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, Home, Landmark, MapPinned, TrendingUp } from "lucide-react";
+import { Building2, Home, Landmark, MapPinned } from "lucide-react";
 import { Crumbs, SectionHead, Wrap, type Crumb } from "./kit";
 import { CITIES, PROPERTY_TYPES, pkrShort, societiesIn, type City, type PropType, type Purpose, societyPath } from "@/lib/places";
 
@@ -27,12 +27,11 @@ export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?:
         <p className="hero-rise mt-[10px] max-w-[560px] text-[14.5px] text-white/88 lg:text-[16px]" style={{ animationDelay: "0.2s" }}>
           {sub ?? c.blurb}
         </p>
-        <div className="hero-rise mt-[22px] grid max-w-[940px] grid-cols-2 gap-[10px] md:grid-cols-4" style={{ animationDelay: "0.3s" }}>
+        <div className="hero-rise mt-[22px] grid max-w-[940px] grid-cols-2 gap-[10px] md:grid-cols-3" style={{ animationDelay: "0.3s" }}>
           {[
             [Building2, c.listings.toLocaleString("en-PK"), "Verified listings"],
             [MapPinned, String(c.societies), "Housing societies"],
             [Landmark, `PKR ${pkrShort(c.avgMarla)}`, "Avg per marla"],
-            [TrendingUp, `+${c.trend}%`, "Price, 12 months"],
           ].map(([I, n, l]) => {
             const Ico = I as typeof Building2;
             return (

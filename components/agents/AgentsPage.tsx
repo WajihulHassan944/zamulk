@@ -4,20 +4,13 @@ import { Wrap } from "@/components/site/kit";
 import { MotionRoot } from "../Motion";
 import { AgentsClosing } from "./AgentsClosing";
 import { Directory } from "./Directory";
-import { LineUp } from "./LineUp";
 
 export function AgentsPage() {
   return (
     <main className="pb-[44px] lg:pb-[64px]">
-      <Wrap className="pt-[34px] lg:pt-[52px]">
-        <h1 className="font-display text-center text-[32px] leading-[1.1] font-extrabold text-ink sm:text-[40px] xl:text-[46px]">
-          <span className="mask-line">
-            <span>Agents who actually reply</span>
-          </span>
-        </h1>
-        <LineUp />
-      </Wrap>
-      <Wrap className="sec-gap">
+      <Wrap className="pt-[24px] lg:pt-[40px]">
+        <h1 className="font-display text-[28px] leading-tight font-bold text-ink lg:text-[40px]">Find an agent</h1>
+        <p className="mt-[8px] text-[15px] text-muted">Every agent here is checked. Pick one who knows your area.</p>
         <Directory />
       </Wrap>
       <Wrap className="sec-gap">

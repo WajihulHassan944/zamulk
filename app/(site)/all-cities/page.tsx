@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, TrendingUp } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import { HelpBand, PageHero, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
@@ -64,9 +64,6 @@ function CityTile({ c, big, small, i = 0 }: { c: (typeof CITIES)[number]; big?: 
             <Building2 className="size-[13px]" /> {c.listings.toLocaleString("en-PK")} listings
           </span>
           <span className="rounded-full bg-white/18 px-[9px] py-[4px] backdrop-blur">PKR {pkrShort(c.avgMarla)}/marla</span>
-          <span className="flex items-center gap-[4px] rounded-full bg-[#22c55e]/85 px-[9px] py-[4px]">
-            <TrendingUp className="size-[13px]" /> {c.trend}%
-          </span>
         </span>
       </span>
     </Link>

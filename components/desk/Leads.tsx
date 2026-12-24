@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEven
 import { STAGES, TEAM, fmtShort, member, type Lead, type Stage } from "@/lib/desk";
 import { FacebookIcon, WhatsAppIcon } from "../icons";
 import { Dropdown } from "../ui/Dropdown";
-import { SMALL_BTN } from "./Dashboard";
+import { SMALL_BTN } from "./store";
 import { useDesk } from "./store";
 
 type Source = Lead["source"];
@@ -42,8 +42,8 @@ const STAGE_TONE: Record<Stage, { dot: string; top: string; tint: string }> = {
 /** "1.7 – 2.0 Cr" → midpoint in PKR. Rentals are left out of pipeline value. */
 function budgetValue(b: string) {
   if (/month/.test(b)) return 0;
-  const parts = [...b.matchAll(/(\d+(?:\.\d+)?)\s*(Cr|Lac|K)?/g)];
-  const unit = (u?: string) => (u === "Cr" ? 1e7 : u === "Lac" ? 1e5 : u === "K" ? 1e3 : 0);
+  const parts = [...b.matchAll(/(\d+(?:\.\d+)?)\s*(Cr|Lakh|K)?/g)];
+  const unit = (u?: string) => (u === "Cr" ? 1e7 : u === "Lakh" ? 1e5 : u === "K" ? 1e3 : 0);
   const last = parts.findLast((p) => p[2])?.[2];
   const vals = parts.map((p) => +p[1] * unit(p[2] ?? last));
   return vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : 0;

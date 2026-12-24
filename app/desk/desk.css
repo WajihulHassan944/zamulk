@@ -1,34 +1,8 @@
 /* ───────── Broker Desk CRM ───────── */
-.desk-side {
-  background: radial-gradient(120% 60% at 0% 0%, #12305a 0%, transparent 60%), linear-gradient(180deg, #0b1f3a 0%, #0a1a31 100%);
-}
-.desk-nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 11px;
-  font-size: 14.5px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.82);
-  transition: background-color 0.2s, color 0.2s;
-}
-.desk-nav:hover {
-  background: rgb(255 255 255 / 0.07);
-  color: #fff;
-}
-.desk-nav.is-on {
-  background: linear-gradient(90deg, #1875e5, #2f8df0);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 10px 22px -12px rgb(24 117 229 / 0.9);
-}
 .desk-card {
-  border-radius: 16px;
+  border-radius: 20px;
   background: #fff;
   border: 1px solid #e4eaf3;
-  box-shadow: 0 1px 2px rgb(15 42 82 / 0.04), 0 8px 24px -16px rgb(15 42 82 / 0.18);
 }
 .desk-page > * {
   animation: desk-in 0.55s var(--ease-premium) backwards;
