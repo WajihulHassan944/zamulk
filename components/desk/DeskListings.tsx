@@ -4,7 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Camera, Check, Eye, FileText, Heart, ImageIcon, MessageCircle, RefreshCw, Rocket, Sparkles, Star, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Card, Status } from "../dash/kit";
+import { useAccount } from "@/lib/account";
 import { fmtShort, type RegItem } from "@/lib/desk";
+import { formatPKR } from "@/lib/listings";
 import { useTween } from "../ui/useTween";
 import { useDesk } from "./store";
 
@@ -19,6 +22,7 @@ function stats(r: RegItem) {
 
 export function DeskListings() {
   const { register, togglePublish, toast } = useDesk();
+  const added = useAccount().listings;
   const live = register.filter((r) => r.published);
   const [featured, setFeatured] = useState<string[]>(["P-1043", "P-1046"]);
   const [sel, setSel] = useState(live[0]?.id ?? "");
@@ -64,6 +68,24 @@ export function DeskListings() {
           </span>
         </div>
       </div>
+      {added.length > 0 && (
+        <Card title="Added by you" className="mt-[16px]">
+          <ul>
+            {added.map((l) => (
+              <li key={l.id} className="flex items-center gap-[14px] border-t border-line py-[12px] first:border-0 first:pt-0 last:pb-0">
+                <span className="relative h-[52px] w-[72px] shrink-0 overflow-hidden rounded-[10px] bg-page">
+                  <Image src={l.img} alt="" fill sizes="72px" unoptimized={l.img.startsWith("data:")} className="object-cover" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14.5px] font-semibold text-ink">{l.title}, {formatPKR(l.price)}</span>
+                  <span className="block truncate text-[13px] text-muted">{l.place}</span>
+                </span>
+                <Status>{l.status}</Status>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <div className="mt-[14px] grid grid-cols-1 items-start gap-[14px] sm:mt-[16px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2 xl:grid-cols-3">

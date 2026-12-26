@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, ImagePlus, Minus, Plus, X } from "lucide-react";
 import { Dropdown } from "../ui/Dropdown";
 import { account, useAccount } from "@/lib/account";
+import { shrink } from "@/lib/photo";
 import { pkr, rateFor, RATES_NOTE } from "@/lib/rates";
 import { SEARCH_CITIES, TYPES, areasIn } from "@/lib/search";
 
@@ -17,17 +18,6 @@ const MAX_PHOTOS = 8;
 const OTHER = "other";
 
 const field = "h-[46px] w-full rounded-[11px] border border-[#d6e0ec] px-[13px] text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-brand-400 focus:ring-4 focus:ring-brand-400/15";
-
-/** Shrinks a photo in the browser, so it can be kept until there is a server to send it to. */
-async function shrink(file: File) {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 640 / bmp.width);
-  const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * k);
-  c.height = Math.round(bmp.height * k);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.75);
-}
 
 /** List a property in three short steps. */
 export function AddPropertyPage() {
@@ -66,7 +56,7 @@ export function AddPropertyPage() {
   const addPhotos = async (files: FileList | null) => {
     setPhotoError("");
     try {
-      const next = await Promise.all([...(files ?? [])].slice(0, MAX_PHOTOS - photos.length).map(shrink));
+      const next = await Promise.all([...(files ?? [])].slice(0, MAX_PHOTOS - photos.length).map((f) => shrink(f)));
       setPhotos((p) => [...p, ...next]);
     } catch {
       setPhotoError("One of those files isn’t a photo we can read. Please use JPG or PNG.");

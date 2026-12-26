@@ -207,7 +207,7 @@ export function AuctionRoom({ lots }: { lots: Lot[] }) {
           }} />
         ) : (
           <>
-            <Wallet me={me} onOut={() => save(null)} onMore={() => setToast({ msg: "Credit packs are coming soon. For now, ask us on WhatsApp.", tone: "ok" })} />
+            <Wallet me={me} onOut={() => save(null)} onMore={() => setToast({ msg: "To add credits, message us on WhatsApp.", tone: "ok" })} />
 
             <div className="mt-[16px] flex items-center gap-[8px] max-sm:-mx-[18px] max-sm:overflow-x-auto max-sm:px-[18px] max-sm:pb-[4px] max-sm:[scrollbar-width:none] sm:flex-wrap [&>*]:shrink-0">
               {[["All areas", live.length] as const, ...areas].map(([a, n]) => (

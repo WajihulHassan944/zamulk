@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { account, useAccount, type MyListing } from "@/lib/account";
+import { account, useAccount, type MyListing, type User } from "@/lib/account";
 import { brokers } from "@/lib/agents";
 
 /** Example queue. Anything published from Add property in this browser joins it. */
@@ -17,18 +17,25 @@ const subs = new Set<() => void>();
 const sub = (f: () => void) => (subs.add(f), () => void subs.delete(f));
 const tell = () => subs.forEach((f) => f());
 
+const nameOf = (u?: User) => u?.agency?.name ?? u?.name ?? "Private seller";
 export function useQueue() {
-  const { listings, user } = useAccount();
+  const { accounts, listings } = useAccount().everyone;
   const rest = useSyncExternalStore(sub, () => queue, () => queue);
-  return [...listings.map((l) => ({ ...l, by: user?.name ?? "Private seller" })), ...rest];
+  return [...listings.map((l) => ({ ...l, by: nameOf(accounts.find((u) => u.phone === l.owner)) })), ...rest];
 }
 export function decide(id: string, status: MyListing["status"]) {
   account.setStatus(id, status);
   queue = queue.map((l) => (l.id === id ? { ...l, status } : l));
   tell();
 }
-export const useAgents = () => useSyncExternalStore(sub, () => agents, () => agents);
+/** Agencies that signed up in this browser come first, then the examples. */
+export function useAgents() {
+  const { accounts } = useAccount().everyone;
+  const rest = useSyncExternalStore(sub, () => agents, () => agents);
+  return [...accounts.flatMap((u) => (u.agency ? [{ id: u.phone, name: u.name, agency: u.agency.name, photo: u.agency.photo ?? "", deals: 0, verified: u.agency.verified }] : [])), ...rest];
+}
 export function verify(id: string, verified: boolean) {
+  account.verifyAgency(id, verified);
   agents = agents.map((a) => (a.id === id ? { ...a, verified } : a));
   tell();
 }

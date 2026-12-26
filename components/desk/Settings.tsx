@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { BadgeCheck, Bell, Building2, Check, CreditCard, Download, MapPin, MessageCircle, Phone, Star } from "lucide-react";
 import { useState } from "react";
 import { WhatsAppIcon } from "../icons";
+import { account, showPhone, useAccount } from "@/lib/account";
 import { useDesk } from "./store";
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 export function Settings() {
+  const me = useAccount().user?.phone;
   const params = useSearchParams();
   const initial = TABS.find((t) => t.id === params.get("tab"))?.id ?? "profile";
   const [tab, setTab] = useState<Tab>(initial);
@@ -34,7 +36,7 @@ export function Settings() {
           ))}
         </nav>
         <div key={tab} className="tick-in">
-          {tab === "profile" && <Profile />}
+          {tab === "profile" && <Profile key={me} />}
           {tab === "whatsapp" && <WhatsApp />}
           {tab === "notifications" && <Notifications />}
           {tab === "billing" && <Billing />}
@@ -48,7 +50,9 @@ const input = "mt-[4px] h-[42px] w-full rounded-[10px] border border-[#d5deea] p
 
 function Profile() {
   const { toast, register } = useDesk();
-  const [f, setF] = useState({ name: "Enclave Properties", tagline: "Bahria Town & DHA specialists since 2011", office: "Office 14, Business District, Bahria Town Phase 8", phone: "+92 51 •••• 4410", areas: ["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2"] });
+  const { user } = useAccount();
+  const own = user?.role === "agent" ? user : null;
+  const [f, setF] = useState(own ? { name: own.agency?.name ?? "", tagline: own.agency?.areas.length ? `Homes in ${own.agency.areas.slice(0, 2).join(" and ")}`.slice(0, 60) : "", office: own.agency?.office ?? "", phone: showPhone(own.phone), areas: own.agency?.areas ?? [] } : { name: "Enclave Properties", tagline: "Bahria Town & DHA specialists since 2011", office: "Office 14, Business District, Bahria Town Phase 8", phone: "+92 51 •••• 4410", areas: ["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2"] });
   const [dirty, setDirty] = useState(false);
   const set = (k: keyof typeof f, v: string) => {
     setF({ ...f, [k]: v });
@@ -81,7 +85,7 @@ function Profile() {
           <div className="sm:col-span-2">
             Areas you cover
             <div className="mt-[6px] flex flex-wrap gap-[6px]">
-              {["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2", "Park View City", "Gulberg Greens"].map((a) => {
+              {[...new Set([...(own?.agency?.areas ?? []), "Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2", "Park View City", "Gulberg Greens"])].map((a) => {
                 const on = f.areas.includes(a);
                 return (
                   <button
@@ -104,6 +108,7 @@ function Profile() {
           disabled={!dirty}
           onClick={() => {
             setDirty(false);
+            if (own) account.update({ agency: { city: "", team: "Just me", verified: false, ...own.agency, name: f.name.trim(), office: f.office.trim(), areas: f.areas } });
             toast("Profile saved · live on Zamulk now");
           }}
           className="btn-primary mt-[18px] h-[42px] rounded-[11px] px-[20px] text-[14px] font-semibold disabled:opacity-45"
@@ -129,7 +134,7 @@ function Profile() {
                 .toUpperCase()}
             </span>
             <div className="mt-[6px] flex items-center gap-[5px] text-[16px] font-bold text-ink">
-              {f.name || "Your agency"} <BadgeCheck className="size-[17px] text-verified" />
+              {f.name || "Your agency"} {(!own || own.agency?.verified) && <BadgeCheck className="size-[17px] text-verified" />}
             </div>
             <div className="text-[12.5px] text-ink/70">{f.tagline}</div>
             <div className="mt-[8px] flex items-center gap-[5px] text-[12px] text-muted">
@@ -142,20 +147,24 @@ function Profile() {
                 </span>
               ))}
             </div>
-            <div className="mt-[10px] grid grid-cols-3 border-t border-line pt-[10px] text-center text-[11.5px] text-muted">
-              <span>
-                <b className="block text-[15px] text-ink">{live}</b>live
-              </span>
-              <span>
-                <b className="flex items-center justify-center gap-[2px] text-[15px] text-ink">
-                  4.8 <Star className="size-[12px] fill-[#f59e0b] text-[#f59e0b]" />
-                </b>
-                rating
-              </span>
-              <span>
-                <b className="block text-[15px] text-ink">12 min</b>reply
-              </span>
-            </div>
+            {own ? (
+              <p className="mt-[10px] border-t border-line pt-[10px] text-[12.5px] text-muted">{own.agency?.verified ? "Your rating appears after your first deals." : "The green tick appears once we’ve visited your office."}</p>
+            ) : (
+              <div className="mt-[10px] grid grid-cols-3 border-t border-line pt-[10px] text-center text-[11.5px] text-muted">
+                <span>
+                  <b className="block text-[15px] text-ink">{live}</b>live
+                </span>
+                <span>
+                  <b className="flex items-center justify-center gap-[2px] text-[15px] text-ink">
+                    4.8 <Star className="size-[12px] fill-[#f59e0b] text-[#f59e0b]" />
+                  </b>
+                  rating
+                </span>
+                <span>
+                  <b className="block text-[15px] text-ink">12 min</b>reply
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </aside>

@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Lexend, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Bricolage_Grotesque, Manrope, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 import "./pages.css";
 import { ScrollFlag } from "@/components/Motion";
 import { BASE_OPEN_GRAPH, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-// Lexend throughout (the client liked it on emlakjet): headings 600, UI 400–500.
-// Kept on the --font-source variable so every page picks it up unchanged.
-const sourceSans = Lexend({
-  variable: "--font-source",
+// The pair from the dashboard design the client picked: Bricolage Grotesque for headings and figures, Manrope for the rest.
+const heading = Bricolage_Grotesque({
+  variable: "--font-heading",
+  subsets: ["latin"],
+  axes: ["opsz"],
+});
+const text = Manrope({
+  variable: "--font-text",
   subsets: ["latin"],
 });
 
@@ -65,7 +69,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sourceSans.variable} ${urdu.variable} antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${heading.variable} ${text.variable} ${urdu.variable} antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Enables scroll-reveal styles only when JS runs; falls back to fully visible content if motion never boots */}
         <script

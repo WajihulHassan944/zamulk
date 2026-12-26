@@ -7,7 +7,7 @@ import { BellRing, Check, ChevronDown, Coins, Layers, MonitorUp, Users, UsersRou
 import { MotionRoot } from "../Motion";
 import { SectionHead, Wrap } from "../site/kit";
 
-const START = "/sign-in?next=/desk";
+const START = "/sign-up?type=agent";
 
 const FEATURES = [
   [Layers, "Property register", "Every property by society, phase and block."],

@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 /** Old zamulk.com URLs, kept alive so existing links and search rankings carry over. */
 const LEGACY: [string, string][] = [
   ["/login", "/sign-in"],
-  ["/registration", "/sign-in"],
+  ["/registration", "/sign-up"],
   ["/dashboard", "/desk"],
   ["/properties/add", "/add-property"],
   ["/properties/add/:path*", "/add-property"],
@@ -47,7 +47,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [...LEGACY, ...SHORT].map(([source, destination]) => ({ source, destination, permanent: true }));
   },
-  /* config options here */
+  // 90 keeps the thin lines of the homepage sketch sharp
+  images: { qualities: [75, 90] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

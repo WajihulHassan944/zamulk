@@ -19,19 +19,34 @@
   --color-verified-dark: #0f7a3a;
   --color-whatsapp: #25d366;
 
-  --font-sans: var(--font-source), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-source), ui-sans-serif, system-ui, sans-serif;
-  /* Lexend is wider and darker than Source Sans: every weight steps down one notch
-     (labels 500, titles 600, display 600–700), matching emlakjet's 400/600 rhythm. */
-  --font-weight-medium: 450;
-  --font-weight-semibold: 500;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 600;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  /* Kept a touch lighter than the usual scale so the site stays delicate. */
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 650;
+  --font-weight-extrabold: 650;
   --font-weight-black: 700;
 
   --shadow-card: 0 1px 2px rgb(15 42 82 / 0.04), 0 8px 24px -6px rgb(15 42 82 / 0.10);
   --shadow-soft: 0 1px 2px rgb(15 42 82 / 0.04), 0 4px 14px -4px rgb(15 42 82 / 0.08);
   --shadow-float: 0 2px 6px rgb(15 42 82 / 0.06), 0 24px 60px -18px rgb(15 42 82 / 0.28);
+}
+
+/* Dashboard sidebar with its labels showing: a wide screen, and not folded by the user. */
+@custom-variant wide {
+  @media (min-width: 1400px) {
+    &:is([data-rail="false"], [data-rail="false"] *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
 }
 
 html {

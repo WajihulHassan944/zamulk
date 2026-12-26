@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Building2, MapPin, Maximize2, Mic, Search, Square, Wallet, X } from "lucide-react";
+import { MapPin, Mic, Search, SlidersHorizontal, Square, X } from "lucide-react";
 import { Dropdown } from "./ui/Dropdown";
 import { useTypewriter } from "./ui/Typewriter";
 import { BUDGETS, SEARCH_CITIES, SIZES, TYPES, areasIn, searchHref, type Query } from "@/lib/search";
 
 /**
- * The homepage search: say it in words or pick from the lists. Whatever is typed ("5 marla house in DHA
+ * The homepage search: one bar to say it in words, with the lists behind "More filters". Whatever is typed ("5 marla house in DHA
  * Phase 6") fills the same filters as the lists, and both open the results page with those filters on.
  */
 const TABS = ["Buy", "Rent", "Projects", "Wanted"] as const;
@@ -27,12 +28,6 @@ const EXAMPLES: Record<Tab, string[]> = {
   Projects: ["Apartments on instalments in Islamabad"],
   Wanted: ["Need a 5 marla house in Bahria, under 2 crore"],
 };
-const POPULAR = [
-  ["DHA Lahore", "lahore", "dha-phase-6"],
-  ["Bahria Town Phase 8", "rawalpindi", "bahria-town-phase-8"],
-  ["E-11 Islamabad", "islamabad", "e-11"],
-  ["Clifton Karachi", "karachi", "clifton"],
-] as const;
 
 const plain = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
 const PLACES = SEARCH_CITIES.flatMap((c) => areasIn(c.slug).map((a) => ({ ...a, city: c.slug, cityName: c.name })));
@@ -87,6 +82,7 @@ export function SmartSearch() {
   const [type, setType] = useState("");
   const [budget, setBudget] = useState("");
   const [size, setSize] = useState("");
+  const [filters, setFilters] = useState(false);
   const [listening, setListening] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const rec = useRef<SR | null>(null);
@@ -160,20 +156,22 @@ export function SmartSearch() {
     setArea(a);
   };
   const areas = PLACES.filter((p) => !city || p.city === city);
+  const picked = [city, area, type, budget, size].filter(Boolean).length;
   const icon = "size-[16px]";
+  const extra = "flex items-center gap-[8px] text-[14px] font-medium text-brand-600 transition-colors hover:text-brand-700 lg:text-[15px]";
 
   return (
-    <div ref={box} className="relative rounded-[18px] border border-line bg-white p-[12px] shadow-[0_24px_60px_-28px_rgb(15_42_82/0.35)] lg:p-[16px]">
-      <div role="tablist" aria-label="What are you looking for?" className="flex gap-[4px]">
+    <div ref={box} className="relative">
+      <div role="tablist" aria-label="What are you looking for?" className="mx-auto grid max-w-[360px] grid-cols-4 sm:flex sm:max-w-none sm:justify-center sm:gap-[14px]">
         {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => (setTab(t), setHi(-1), setBudget(""))} className={`h-[36px] flex-1 rounded-[9px] px-[6px] text-[14px] font-semibold transition-colors sm:flex-none sm:px-[20px] ${tab === t ? "bg-brand-600 text-white" : "text-ink/75 hover:bg-page hover:text-ink"}`}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => (setTab(t), setHi(-1), setBudget(""))} className={`relative h-[44px] text-[15px] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:rounded-full after:bg-brand-600 after:transition-transform after:duration-300 sm:px-[20px] lg:text-[16.5px] ${tab === t ? "font-semibold text-brand-600 after:scale-x-100" : "text-navy-900 after:scale-x-0 hover:text-brand-600"}`}>
             {t}
           </button>
         ))}
       </div>
 
       <form
-        className="relative mt-[10px]"
+        className="relative z-10 mt-[18px] text-left lg:mt-[22px]"
         onSubmit={(e) => {
           e.preventDefault();
           const words = hi >= 0 ? list[hi] : text;
@@ -181,8 +179,8 @@ export function SmartSearch() {
           go(words);
         }}
       >
-        <div className={`search-bar flex h-[54px] items-center gap-[6px] rounded-[12px] border bg-white pr-[5px] pl-[14px] transition ${focus ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#d6e0ec]"} ${listening ? "is-listening" : ""}`}>
-          <Search className="size-[19px] shrink-0 text-ink/55" strokeWidth={2} />
+        <div className={`search-bar flex h-[56px] items-center gap-[8px] rounded-[13px] border bg-white pr-[6px] pl-[16px] max-sm:gap-[4px] lg:h-[64px] lg:pr-[8px] lg:pl-[22px] transition ${focus ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#9db8dc]"} ${listening ? "is-listening" : ""}`}>
+          <Search className="size-[20px] shrink-0 text-navy-900 max-sm:hidden lg:size-[23px]" strokeWidth={2} />
           <div className="relative min-w-0 flex-1">
             <input
               value={text}
@@ -194,7 +192,7 @@ export function SmartSearch() {
               aria-controls="search-suggest"
               aria-autocomplete="list"
               aria-label="Search by area, size or type"
-              className="h-[44px] w-full bg-transparent text-[15px] text-ink outline-none lg:text-[16px]"
+              className="h-[44px] w-full bg-transparent text-[16px] text-ink outline-none sm:text-[15px] lg:text-[16px]"
             />
             {!text && (
               <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex w-full items-center text-[15px] text-muted lg:text-[16px]">
@@ -211,9 +209,8 @@ export function SmartSearch() {
             {listening ? <Square className="size-[13px] fill-white" /> : <Mic className="size-[18px]" strokeWidth={1.9} />}
             {listening && <span className="mic-ring" aria-hidden />}
           </button>
-          <button type="submit" className="btn-primary flex h-[44px] shrink-0 items-center gap-[8px] rounded-[9px] px-[16px] text-[15px] font-semibold lg:px-[32px]">
-            <Search className="size-[17px] sm:hidden" strokeWidth={2.4} />
-            <span className="max-sm:sr-only">Search</span>
+          <button type="submit" className="btn-primary flex h-[44px] shrink-0 items-center gap-[8px] rounded-[9px] px-[16px] text-[15px] font-semibold lg:h-[48px] lg:px-[34px] lg:text-[16px]">
+            Search
           </button>
         </div>
 
@@ -230,27 +227,33 @@ export function SmartSearch() {
         )}
       </form>
 
-      {homes && (
-        <div className="mt-[10px] grid grid-cols-2 gap-[8px] sm:grid-cols-3 lg:grid-cols-5">
-          <Dropdown label="City" value={city} onChange={pickCity} icon={<MapPin className={icon} />} options={[{ value: "", label: "All cities" }, ...SEARCH_CITIES.map((c) => ({ value: c.slug, label: c.name }))]} />
+      <div className="mt-[16px] flex items-center justify-center gap-[20px] lg:mt-[18px] lg:gap-[28px]">
+        <Link href="/search-on-maps" className={extra}>
+          <MapPin className="size-[18px]" strokeWidth={1.8} /> Map search
+        </Link>
+        {homes && (
+          <>
+            <span aria-hidden className="h-[20px] w-px bg-brand-200" />
+            <button type="button" aria-expanded={filters} aria-controls="search-filters" onClick={() => setFilters((f) => !f)} className={extra}>
+              <SlidersHorizontal className="size-[18px]" strokeWidth={1.8} /> {filters ? "Fewer filters" : "More filters"}
+              {picked > 0 && <span className="grid size-[19px] place-items-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{picked}</span>}
+            </button>
+          </>
+        )}
+      </div>
+
+      {homes && filters && (
+        <div id="search-filters" className="pop-in relative z-[5] mt-[14px] grid grid-cols-2 gap-[8px] rounded-[14px] border border-line bg-white p-[10px] text-left shadow-float sm:grid-cols-3 lg:grid-cols-5">
+          <Dropdown label="City" value={city} onChange={pickCity} options={[{ value: "", label: "All cities" }, ...SEARCH_CITIES.map((c) => ({ value: c.slug, label: c.name }))]} />
           <Dropdown label="Society" value={area ? `${city}/${area}` : ""} onChange={pickArea} options={[{ value: "", label: "Any society" }, ...areas.map((a) => ({ value: `${a.city}/${a.value}`, label: a.label, hint: city ? undefined : a.cityName }))]} />
-          <Dropdown label="Type" value={type} onChange={setType} icon={<Building2 className={icon} />} options={[{ value: "", label: "Any type" }, ...TYPES.map((t) => ({ value: t.value as string, label: t.plural as string }))]} />
-          <Dropdown label="Budget" value={budget} onChange={setBudget} icon={<Wallet className={icon} />} options={[{ value: "", label: tab === "Rent" ? "Any rent" : "Any budget" }, ...BUDGETS[purpose]]} />
-          <Dropdown label="Size" value={size} onChange={setSize} icon={<Maximize2 className="size-[15px]" />} options={[{ value: "", label: "Any size" }, ...SIZES]} className="max-sm:col-span-2" />
+          <Dropdown label="Type" value={type} onChange={setType} options={[{ value: "", label: "Any type" }, ...TYPES.map((t) => ({ value: t.value as string, label: t.plural as string }))]} />
+          <Dropdown label="Budget" value={budget} onChange={setBudget} options={[{ value: "", label: tab === "Rent" ? "Any rent" : "Any budget" }, ...BUDGETS[purpose]]} />
+          <Dropdown label="Size" value={size} onChange={setSize} options={[{ value: "", label: "Any size" }, ...SIZES]} className="max-sm:col-span-2" />
         </div>
       )}
 
-      <div className="swipe-row mt-[10px] flex items-center gap-[8px] overflow-x-auto text-[13px]">
-        <span className="shrink-0 font-semibold text-ink">Popular:</span>
-        {POPULAR.map(([l, c, a]) => (
-          <button key={l} type="button" onClick={() => router.push(searchHref(purpose, { city: c, area: a }))} className="shrink-0 text-ink/75 underline-offset-4 transition hover:text-brand-600 hover:underline">
-            {l}
-          </button>
-        ))}
-      </div>
-
       {note && (
-        <p role="status" className="pop-in absolute inset-x-[12px] -bottom-[46px] z-50 rounded-[12px] bg-ink px-[14px] py-[9px] text-[13px] text-white shadow-float">
+        <p role="status" className="pop-in absolute inset-x-[12px] top-[calc(100%+8px)] z-50 rounded-[12px] bg-ink px-[14px] py-[9px] text-[13px] text-white shadow-float">
           {note}
         </p>
       )}

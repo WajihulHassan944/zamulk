@@ -6,7 +6,7 @@ import { BarChart3, CheckCircle2, Coins, CornerDownLeft, Handshake, House, Image
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DashShell, type DashLink } from "../dash/DashShell";
 import { DeskProvider, useDesk } from "./store";
-import { useAccount } from "@/lib/account";
+import { showPhone, useAccount } from "@/lib/account";
 import { fmtShort } from "@/lib/desk";
 
 const MAIN: DashLink[] = [
@@ -24,6 +24,7 @@ const MORE: DashLink[] = [
   { href: "/desk/settings", label: "Settings", icon: Settings },
 ];
 const NAV = [...MAIN, ...MORE];
+const openPalette = () => window.dispatchEvent(new Event("desk-search"));
 const NOTICES = [
   { text: "Usman Baig messaged about the 10 Marla in Overseas A", ago: "4 min ago" },
   { text: "A new wanted request matches 3 of your listings", ago: "22 min ago" },
@@ -40,14 +41,49 @@ export function DeskShell({ children }: { children: ReactNode }) {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const { user } = useAccount();
+  const { user, ready } = useAccount();
   const { leads } = useDesk();
   const mine = user?.role === "agent";
   const nav = MAIN.map((l) => (l.href === "/desk/leads" ? { ...l, count: leads.filter((x) => x.stage === "New").length } : l));
   return (
-    <DashShell home="/desk" nav={nav} more={MORE} notices={NOTICES} user={{ name: mine ? user.name : "Ali Raza", sub: mine ? user.phone : "Owner, Enclave Properties", photo: mine ? undefined : "/img/broker-4.jpg" }} tools={<Tools />}>
+    <DashShell home="/desk" groups={[{ title: "Work", links: nav }, { title: "Agency", links: MORE }]} bar={nav.slice(0, 4)} search={<SearchField />} notices={NOTICES} user={{ name: mine ? user.name : "Ali Raza", sub: mine ? (user.agency?.name ?? showPhone(user.phone)) : "Owner, Enclave Properties", photo: mine ? user.agency?.photo : "/img/broker-4.jpg" }} tools={<Tools />}>
+      {ready && !(mine && user.agency?.verified) && (
+        <div className="mb-[14px] flex flex-wrap items-center gap-x-[16px] gap-y-[10px] rounded-[16px] bg-brand-50 px-[18px] py-[12px] text-[14px] text-ink">
+          <p className="min-w-[220px] flex-1 leading-snug">
+            {!mine ? (
+              "You’re looking at a sample agency. Add yours to start with your own listings and leads."
+            ) : user.agency ? (
+              <>
+                <b className="font-semibold">We’re checking {user.agency.name}.</b> You can set everything up now. The green tick appears once we’ve visited your office. Figures here are examples for now.
+              </>
+            ) : (
+              "Add your agency’s details so we can verify you."
+            )}
+          </p>
+          {!mine && !user && (
+            <Link href="/sign-in?next=/desk" className="font-semibold text-brand-700 hover:underline">
+              Sign in
+            </Link>
+          )}
+          {!(mine && user.agency) && (
+            <Link href="/sign-up?type=agent" className="btn-primary grid h-[38px] place-items-center rounded-full px-[18px] text-[13.5px] font-semibold">
+              {mine ? "Add details" : "Create agency account"}
+            </Link>
+          )}
+        </div>
+      )}
       {children}
     </DashShell>
+  );
+}
+
+/** Looks like a field and opens the search window. */
+function SearchField() {
+  return (
+    <button onClick={openPalette} className="hidden h-[44px] w-full max-w-[380px] items-center gap-[10px] rounded-full bg-white px-[16px] text-left text-[14px] text-muted ring-1 ring-line transition hover:ring-brand-400 sm:flex">
+      <Search className="size-[17px]" strokeWidth={2} /> <span className="flex-1 truncate">Search properties, leads, owners…</span>
+      <kbd className="rounded-[6px] bg-page font-sans px-[7px] py-[2px] text-[11.5px] font-medium text-muted ring-1 ring-line max-lg:hidden">Ctrl K</kbd>
+    </button>
   );
 }
 
@@ -65,16 +101,19 @@ function Tools() {
       if (e.key === "Escape") setAdding(false);
     };
     const down = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setAdding(false);
+    const show = () => setPalette(true);
+    window.addEventListener("desk-search", show);
     window.addEventListener("keydown", key);
     document.addEventListener("pointerdown", down);
     return () => {
+      window.removeEventListener("desk-search", show);
       window.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", down);
     };
   }, []);
   return (
     <>
-      <button onClick={() => setPalette(true)} aria-label="Search (Ctrl K)" title="Search (Ctrl K)" className="grid size-[42px] place-items-center rounded-full bg-white text-ink ring-1 ring-line transition hover:ring-brand-400">
+      <button onClick={() => setPalette(true)} aria-label="Search (Ctrl K)" title="Search (Ctrl K)" className="grid sm:hidden size-[42px] place-items-center rounded-full bg-white text-ink ring-1 ring-line transition hover:ring-brand-400">
         <Search className="size-[18px]" strokeWidth={1.9} />
       </button>
       <div ref={ref} className="relative">

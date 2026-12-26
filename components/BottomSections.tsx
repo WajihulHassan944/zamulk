@@ -52,7 +52,7 @@ const footerCols: { title: string; links: [string, string][] }[] = [
   },
   {
     title: "For Professionals",
-    links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-in"], ["Pricing", "/broker-desk#pricing"]],
+    links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-up?type=agent"], ["Pricing", "/broker-desk#pricing"]],
   },
   { title: "Resources", links: [["Area Guides", "/all-cities"], ["Societies", "/societies"], ["Market Insights", "/real-estate-reports"], ["News & Updates", "/news"], ["Area Calculator", "/calculate-area"], ["Price Assessment", "/property-assessment"]] },
   {
@@ -120,13 +120,13 @@ export function Footer() {
                 <span className="text-[14px] font-semibold">Google Play</span>
               </span>
             </a>
-            <a href="#" className="flex h-[46px] w-[150px] items-center gap-[8px] rounded-[8px] border border-white/40 bg-black px-[10px] transition duration-200 hover:border-white/80 xl:w-auto">
+            <span className="flex h-[46px] w-[150px] items-center gap-[8px] rounded-[8px] border border-white/25 px-[10px] text-white/75 xl:w-auto">
               <AppleIcon className="size-[22px]" />
               <span className="leading-none">
-                <span className="block text-[8px]">Download on the</span>
+                <span className="block text-[8px]">Coming soon to the</span>
                 <span className="text-[14.5px] font-semibold">App Store</span>
               </span>
-            </a>
+            </span>
           </div>
         </div>
       </div>

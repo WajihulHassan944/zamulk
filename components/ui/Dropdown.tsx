@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Check } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 
 /** Small select-style popover used across filter bars. */
 export function Dropdown<T extends string>({
@@ -45,8 +45,18 @@ export function Dropdown<T extends string>({
     };
   }, [open]);
 
+  /** Up and down move through the list, opening it first if needed. */
+  const onArrow = (e: ReactKeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    if (!open) return setOpen(true);
+    const rows = [...(ref.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
+    const from = rows.includes(document.activeElement as HTMLElement) ? rows.indexOf(document.activeElement as HTMLElement) : options.findIndex((o) => o.value === value);
+    rows[Math.min(rows.length - 1, Math.max(0, from + (e.key === "ArrowDown" ? 1 : -1)))]?.focus();
+  };
+
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} onKeyDown={onArrow} className={`relative ${className}`}>
       <button
         type="button"
         aria-haspopup="listbox"
@@ -81,6 +91,7 @@ export function Dropdown<T extends string>({
                 onClick={() => {
                   onChange(o.value);
                   setOpen(false);
+                  ref.current?.querySelector("button")?.focus();
                 }}
                 className={`flex w-full items-center gap-[10px] rounded-[8px] px-[11px] py-[8px] text-left text-[13.5px] whitespace-nowrap transition-colors ${o.value === value ? "bg-brand-50 font-semibold text-brand-700" : "text-ink hover:bg-page"}`}
               >
