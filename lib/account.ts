@@ -5,6 +5,7 @@
  * browser, and no code is really sent. Swap the bodies of these functions for API calls later.
  */
 import { useSyncExternalStore } from "react";
+import { SAMPLE_HOMES, shortlist } from "./shortlist";
 
 export type Role = "member" | "agent";
 export type Agency = { name: string; city: string; office: string; areas: string[]; team: string; photo?: string; verified: boolean };
@@ -35,6 +36,8 @@ export const EXAMPLES: MyListing[] = [
   { id: "ZM-2041", title: "10 Marla house", place: "Bahria Town Phase 8, Rawalpindi", price: 32_500_000, purpose: "Sell", img: "/img/px/house-1.webp", status: "Live", views: 486, enquiries: 14, added: "12 Dec" },
   { id: "ZM-2038", title: "2 bed flat", place: "E-11, Islamabad", price: 115_000, purpose: "Rent", img: "/img/px/flat-4.webp", status: "Live", views: 312, enquiries: 9, added: "9 Dec" },
 ];
+/** Who you look around as from the sign-in page. */
+const SAMPLE: User = { name: "Sana Malik", phone: "+923000000000", role: "member", city: "rawalpindi", wants: ["Buy a home", "Sell or rent out"] };
 export const ALERTS: Alerts = { homes: true, replies: true, prices: false };
 const EMPTY: State = { accounts: [], me: null, listings: [], visits: [] };
 
@@ -90,6 +93,7 @@ function subscribe(f: () => void) {
 /** Signed out: go home on a fresh page. Nothing re-renders first, or the page would send them to sign in. */
 function leave(next: Partial<State>) {
   load();
+  if (state.me === SAMPLE.phone) shortlist.sample(false);
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...state, ...next }));
   } catch {
@@ -121,6 +125,21 @@ export const account = {
   find: (phone: string) => (load(), state.accounts.find((u) => u.phone === phone) ?? null),
   signIn: (phone: string) => set({ me: phone }),
   signUp: (user: User) => (load(), set({ accounts: [...state.accounts.filter((u) => u.phone !== user.phone), user], me: user.phone })),
+  /** Signs in as the sample person, with a few homes saved and two visits coming up. */
+  trySample: () => {
+    load();
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+    shortlist.sample(true);
+    set({
+      accounts: [...state.accounts.filter((u) => u.phone !== SAMPLE.phone), SAMPLE],
+      me: SAMPLE.phone,
+      visits: [
+        { id: SAMPLE_HOMES[0], day: day(1), time: "12:00 PM", owner: SAMPLE.phone },
+        { id: SAMPLE_HOMES[1], day: day(3), time: "5:00 PM", owner: SAMPLE.phone },
+        ...state.visits.filter((v) => v.owner !== SAMPLE.phone),
+      ],
+    });
+  },
   signOut: () => leave({ me: null }),
   update: (patch: Partial<Omit<User, "phone">>) => (load(), set({ accounts: state.accounts.map((u) => (u.phone === state.me ? { ...u, ...patch } : u)) })),
   /** Moves the account, its listings and its visits to the new number. */

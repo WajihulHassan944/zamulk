@@ -53,6 +53,7 @@ export function useShortlist() {
 }
 
 export const MAX_COMPARE = 3;
+export const SAMPLE_HOMES = ["bt8-1k-sector-f", "bt8-10m-overseas-a", "bt8-8m-usman"];
 
 export const shortlist = {
   toggleSaved(id: string) {
@@ -63,6 +64,14 @@ export const shortlist = {
     load();
     const c = state.compare;
     set({ compare: c.includes(id) ? c.filter((x) => x !== id) : [...c, id].slice(-MAX_COMPARE) });
+  },
+  /** Fills an empty shortlist for the sample account, and takes the same homes out again when it signs out. */
+  sample(on: boolean) {
+    load();
+    if (!on) return set({ saved: state.saved.filter((x) => !SAMPLE_HOMES.includes(x)), leads: state.leads.filter((l) => !SAMPLE_HOMES.includes(l.id)) });
+    if (state.saved.length || state.leads.length) return;
+    const hour = 3_600_000;
+    set({ saved: SAMPLE_HOMES, leads: SAMPLE_HOMES.slice(0, 2).map((id, i) => ({ id, via: i ? "call" : "whatsapp", at: Date.now() - (i * 20 + 3) * hour })) });
   },
   clearCompare: () => set({ compare: [] }),
   viewed(id: string) {
