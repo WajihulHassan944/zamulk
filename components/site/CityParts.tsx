@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, Home, Landmark, MapPinned } from "lucide-react";
+import { Building2, Home, KeyRound, Landmark, MapPinned } from "lucide-react";
 import { Crumbs, SectionHead, Wrap, type Crumb } from "./kit";
+import { cityStats } from "@/lib/cityStats";
 import { CITIES, PROPERTY_TYPES, pkrShort, societiesIn, type City, type PropType, type Purpose, societyPath } from "@/lib/places";
 
 export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?: string; accent?: string; sub?: string; crumbs?: Crumb[] }) {
+  const n = cityStats(c.slug);
+  const count = (v: number) => v.toLocaleString("en-PK");
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0">
@@ -27,18 +30,18 @@ export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?:
         <p className="hero-rise mt-[10px] max-w-[560px] text-[14.5px] text-white/88 lg:text-[16px]" style={{ animationDelay: "0.2s" }}>
           {sub ?? c.blurb}
         </p>
-        <div className="hero-rise mt-[22px] grid max-w-[940px] grid-cols-2 gap-[10px] md:grid-cols-3" style={{ animationDelay: "0.3s" }}>
+        <div className="hero-rise mt-[22px] grid max-w-[940px] grid-cols-2 gap-[10px] md:grid-cols-4" style={{ animationDelay: "0.3s" }}>
           {[
-            [Building2, c.listings.toLocaleString("en-PK"), "Listings"],
-            [MapPinned, String(c.societies), "Housing societies"],
+            ...(n.total ? [[Home, count(n.buy), "For sale"], [KeyRound, count(n.rent), "For rent"]] : []),
+            ...(n.societies ? [[MapPinned, count(n.societies), n.societies === 1 ? "Society" : "Societies & areas"]] : []),
             [Landmark, `PKR ${pkrShort(c.avgMarla)}`, "Avg per marla"],
-          ].map(([I, n, l]) => {
+          ].map(([I, v, l]) => {
             const Ico = I as typeof Building2;
             return (
               <div key={l as string} className="flex items-center gap-[12px] rounded-[14px] border border-white/18 bg-white/10 px-[14px] py-[12px] backdrop-blur-md">
-                <Ico className="size-[24px] shrink-0 text-white/90" strokeWidth={1.5} />
+                <Ico className="size-[24px] shrink-0 text-white/90 max-sm:hidden" strokeWidth={1.5} />
                 <div className="min-w-0">
-                  <div className="truncate text-[17px] leading-tight font-extrabold">{n as string}</div>
+                  <div className="truncate text-[17px] leading-tight font-extrabold">{v as string}</div>
                   <div className="truncate text-[12px] text-white/72">{l as string}</div>
                 </div>
               </div>

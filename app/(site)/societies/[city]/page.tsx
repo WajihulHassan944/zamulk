@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!c) return {};
   return {
     title: `Housing societies in ${c.name}`,
-    description: `${c.societies} housing societies in ${c.name}: approvals, phases, plot sizes, prices and maps.`,
+    description: `Housing societies in ${c.name}: approvals, phases, plot sizes, prices and maps.`,
     alternates: { canonical: `/societies/${c.slug}` },
   };
 }
@@ -39,7 +39,7 @@ async function Content({ params }: P) {
   const others = SOCIETIES.filter((s) => s.city !== c.slug).slice(0, 3);
   return (
     <main className="pb-[30px]">
-      <CityBanner c={c} title="Housing societies in" sub={`Approvals, phases, plot sizes and prices for ${c.societies} societies in ${c.name}.`} crumbs={[["Societies", "/societies"], [c.name]]} />
+      <CityBanner c={c} title="Housing societies in" sub={`Approvals, phases, plot sizes and prices for societies in ${c.name}.`} crumbs={[["Societies", "/societies"], [c.name]]} />
       <Wrap className="mt-[36px]">
         {socs.length > 0 ? (
           <>

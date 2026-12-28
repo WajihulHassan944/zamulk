@@ -9,28 +9,26 @@ export type City = {
   name: string;
   province: string;
   img: string;
-  listings: number;
-  societies: number;
-  avgMarla: number; // median asking price per marla for houses, PKR (the five largest cities come from lib/rates.json)
+  avgMarla: number; // median asking price per marla for houses, PKR (the five largest cities come from lib/rates.json; Multan, Peshawar and Gujranwala match ELSEWHERE in lib/listings.ts)
   trend: number; // % change, 12 months
   blurb: string;
 };
 
 export const CITIES: City[] = [
-  { slug: "islamabad", name: "Islamabad", province: "Capital Territory", img: "/img/px/city-islamabad.webp", listings: 4820, societies: 64, avgMarla: 4_900_000, trend: 9.4, blurb: "Planned sectors, DHA and Bahria enclaves, and the country’s steadiest prices." },
-  { slug: "rawalpindi", name: "Rawalpindi", province: "Punjab", img: "/img/px/city-rawalpindi.webp", listings: 5310, societies: 58, avgMarla: 2_000_000, trend: 11.2, blurb: "Bahria Town phases, Gulraiz and the Ring Road corridor pulling new demand." },
-  { slug: "lahore", name: "Lahore", province: "Punjab", img: "/img/px/city-lahore.webp", listings: 9640, societies: 112, avgMarla: 3_750_000, trend: 8.1, blurb: "DHA, Bahria and Gulberg anchor Pakistan’s deepest property market." },
-  { slug: "karachi", name: "Karachi", province: "Sindh", img: "/img/px/city-karachi.webp", listings: 8120, societies: 77, avgMarla: 5_250_000, trend: 6.7, blurb: "Seaside DHA, Clifton apartments and the fast-growing Super Highway belt." },
-  { slug: "faisalabad", name: "Faisalabad", province: "Punjab", img: "/img/px/city-faisalabad.webp", listings: 2140, societies: 41, avgMarla: 2_940_000, trend: 7.9, blurb: "Industrial money, Citi Housing and Canal Road schemes on the rise." },
-  { slug: "multan", name: "Multan", province: "Punjab", img: "/img/px/city-multan.webp", listings: 1480, societies: 33, avgMarla: 610_000, trend: 8.6, blurb: "DHA Multan and Royal Orchard leading South Punjab’s growth." },
-  { slug: "peshawar", name: "Peshawar", province: "Khyber Pakhtunkhwa", img: "/img/px/city-peshawar.webp", listings: 1210, societies: 26, avgMarla: 680_000, trend: 5.8, blurb: "Hayatabad and Regi Model Town, with DHA Peshawar maturing fast." },
-  { slug: "gujranwala", name: "Gujranwala", province: "Punjab", img: "/img/listing-3.jpg", listings: 890, societies: 22, avgMarla: 540_000, trend: 6.2, blurb: "Citi Housing and DC Colony serving a busy trading city." },
-  { slug: "sialkot", name: "Sialkot", province: "Punjab", img: "/img/listing-4.jpg", listings: 760, societies: 19, avgMarla: 590_000, trend: 7.1, blurb: "Export-led incomes and Cantt-side schemes keep demand steady." },
-  { slug: "gwadar", name: "Gwadar", province: "Balochistan", img: "/img/insp-aerial.jpg", listings: 640, societies: 28, avgMarla: 120_000, trend: 3.4, blurb: "Long-horizon plots around the port and coastal highway." },
-  { slug: "murree", name: "Murree", province: "Punjab", img: "/img/insp-street.jpg", listings: 310, societies: 9, avgMarla: 980_000, trend: 4.9, blurb: "Hill apartments and cottages for holiday and rental income." },
-  { slug: "quetta", name: "Quetta", province: "Balochistan", img: "/img/listing-2.jpg", listings: 420, societies: 12, avgMarla: 460_000, trend: 4.1, blurb: "Jinnah Town and Samungli Road leading a quieter market." },
-  { slug: "jhelum", name: "Jhelum", province: "Punjab", img: "/img/project-tower.jpg", listings: 280, societies: 8, avgMarla: 430_000, trend: 5.2, blurb: "Cantonment-led growth along the GT Road." },
-  { slug: "okara", name: "Okara", province: "Punjab", img: "/img/insp-arrival.jpg", listings: 190, societies: 6, avgMarla: 330_000, trend: 4.4, blurb: "Affordable plots and family homes near the city centre." },
+  { slug: "islamabad", name: "Islamabad", province: "Capital Territory", img: "/img/px/city-islamabad.webp", avgMarla: 4_900_000, trend: 9.4, blurb: "Planned sectors, DHA and Bahria enclaves, and the country’s steadiest prices." },
+  { slug: "rawalpindi", name: "Rawalpindi", province: "Punjab", img: "/img/px/city-rawalpindi.webp", avgMarla: 2_000_000, trend: 11.2, blurb: "Bahria Town phases, Gulraiz and the Ring Road corridor pulling new demand." },
+  { slug: "lahore", name: "Lahore", province: "Punjab", img: "/img/px/city-lahore.webp", avgMarla: 3_750_000, trend: 8.1, blurb: "DHA, Bahria and Gulberg anchor Pakistan’s deepest property market." },
+  { slug: "karachi", name: "Karachi", province: "Sindh", img: "/img/px/city-karachi.webp", avgMarla: 5_250_000, trend: 6.7, blurb: "Seaside DHA, Clifton apartments and the fast-growing Super Highway belt." },
+  { slug: "faisalabad", name: "Faisalabad", province: "Punjab", img: "/img/px/city-faisalabad.webp", avgMarla: 2_940_000, trend: 7.9, blurb: "Industrial money, Citi Housing and Canal Road schemes on the rise." },
+  { slug: "multan", name: "Multan", province: "Punjab", img: "/img/px/city-multan.webp", avgMarla: 1_600_000, trend: 8.6, blurb: "DHA Multan and Royal Orchard leading South Punjab’s growth." },
+  { slug: "peshawar", name: "Peshawar", province: "Khyber Pakhtunkhwa", img: "/img/px/city-peshawar.webp", avgMarla: 2_200_000, trend: 5.8, blurb: "Hayatabad and Regi Model Town, with DHA Peshawar maturing fast." },
+  { slug: "gujranwala", name: "Gujranwala", province: "Punjab", img: "/img/listing-3.jpg", avgMarla: 1_700_000, trend: 6.2, blurb: "Citi Housing and DC Colony serving a busy trading city." },
+  { slug: "sialkot", name: "Sialkot", province: "Punjab", img: "/img/listing-4.jpg", avgMarla: 590_000, trend: 7.1, blurb: "Export-led incomes and Cantt-side schemes keep demand steady." },
+  { slug: "gwadar", name: "Gwadar", province: "Balochistan", img: "/img/insp-aerial.jpg", avgMarla: 120_000, trend: 3.4, blurb: "Long-horizon plots around the port and coastal highway." },
+  { slug: "murree", name: "Murree", province: "Punjab", img: "/img/insp-street.jpg", avgMarla: 980_000, trend: 4.9, blurb: "Hill apartments and cottages for holiday and rental income." },
+  { slug: "quetta", name: "Quetta", province: "Balochistan", img: "/img/listing-2.jpg", avgMarla: 460_000, trend: 4.1, blurb: "Jinnah Town and Samungli Road leading a quieter market." },
+  { slug: "jhelum", name: "Jhelum", province: "Punjab", img: "/img/project-tower.jpg", avgMarla: 430_000, trend: 5.2, blurb: "Cantonment-led growth along the GT Road." },
+  { slug: "okara", name: "Okara", province: "Punjab", img: "/img/insp-arrival.jpg", avgMarla: 330_000, trend: 4.4, blurb: "Affordable plots and family homes near the city centre." },
 ];
 
 export const getCity = (slug: string) => CITIES.find((c) => c.slug === slug);
@@ -61,14 +59,6 @@ export function parseListingSlug(slug: string): { type: PropType; purpose: Purpo
   if (!m) return;
   const type = PROPERTY_TYPES.find((t) => t.slug === m[1]);
   return type ? { type, purpose: m[2] as Purpose } : undefined;
-}
-
-/** Deterministic, believable counts so every landing page feels populated. */
-export function countFor(city: City, type: PropType, purpose: Purpose) {
-  const weight: Record<string, number> = { house: 0.31, flat: 0.14, plot: 0.24, room: 0.03, seasonal: 0.01, office: 0.05, shop: 0.07, building: 0.02, warehouse: 0.02, land: 0.08, farmhouse: 0.03 };
-  const rentShare: Record<string, number> = { house: 0.42, flat: 0.55, plot: 0.04, room: 0.9, seasonal: 0.95, office: 0.6, shop: 0.5, building: 0.3, warehouse: 0.55, land: 0.12, farmhouse: 0.35 };
-  const base = city.listings * (weight[type.slug] ?? 0.02);
-  return Math.max(3, Math.round(base * (purpose === "rent" ? rentShare[type.slug] : 1 - rentShare[type.slug])));
 }
 
 export type Society = {

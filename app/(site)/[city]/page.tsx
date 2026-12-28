@@ -8,6 +8,7 @@ import { CityBanner, PopularSearches } from "@/components/site/CityParts";
 import { ListingCard, listingsFor } from "@/components/site/ListingCard";
 import { SocietyCard } from "@/components/site/SocietyCard";
 import { MotionRoot } from "@/components/Motion";
+import { cityStats } from "@/lib/cityStats";
 import { CITIES, PROPERTY_TYPES, getCity, pkrShort, societiesIn } from "@/lib/places";
 
 export function generateStaticParams() {
@@ -17,9 +18,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const c = getCity((await params).city);
   if (!c) return {};
+  const n = cityStats(c.slug);
   return {
     title: `Property for sale and rent in ${c.name}`,
-    description: `${c.listings.toLocaleString("en-PK")} houses, flats, plots and commercial properties in ${c.name}. ${c.societies} housing societies, average PKR ${pkrShort(c.avgMarla)} per marla.`,
+    description: `${n.total ? `${n.total.toLocaleString("en-PK")} houses` : "Houses"}, flats, plots and commercial properties in ${c.name}.${n.societies > 1 ? ` ${n.societies} societies and areas,` : ""} ${n.societies > 1 ? "average" : "Average"} PKR ${pkrShort(c.avgMarla)} per marla.`,
     alternates: { canonical: `/${c.slug}` },
   };
 }
@@ -65,7 +67,7 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
             title={`Popular societies in ${c.name}`}
             action={
               <Link href={`/societies/${c.slug}`} className="flex items-center gap-[6px] text-[14px] font-semibold text-brand-600 hover:underline">
-                All {c.societies} societies <ArrowRight className="size-[15px]" />
+                Societies in {c.name} <ArrowRight className="size-[15px]" />
               </Link>
             }
           />

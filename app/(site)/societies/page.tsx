@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { HelpBand, PageHero, SectionHead, Wrap } from "@/components/site/kit";
 import { SocietyCard } from "@/components/site/SocietyCard";
 import { MotionRoot } from "@/components/Motion";
+import { cityStats } from "@/lib/cityStats";
 import { CITIES, SOCIETIES } from "@/lib/places";
 
 export const metadata: Metadata = {
@@ -18,9 +19,9 @@ export default function SocietiesIndex() {
       <PageHero compact crumbs={[["Societies"]]} eyebrow="Society directory" title="Every society," accent="checked and mapped" sub="Approvals, phases, plot sizes and prices for Pakistan’s housing societies, with maps you can search by drawing an area." />
       <Wrap className="mt-[30px]">
         <div className="swipe-row flex gap-[8px] overflow-x-auto pb-[4px]">
-          {CITIES.map((c) => (
+          {CITIES.map((c) => ({ ...c, n: cityStats(c.slug).societies })).map((c) => (
             <Link key={c.slug} href={`/societies/${c.slug}`} className="flex h-[40px] shrink-0 items-center gap-[8px] rounded-full border border-line bg-white px-[14px] text-[13.5px] font-semibold text-ink transition hover:border-brand-300 hover:text-brand-600">
-              {c.name} <span className="rounded-full bg-page px-[7px] text-[11.5px] text-muted">{c.societies}</span>
+              {c.name} {c.n > 0 && <span className="rounded-full bg-page px-[7px] text-[11.5px] text-muted">{c.n}</span>}
             </Link>
           ))}
         </div>

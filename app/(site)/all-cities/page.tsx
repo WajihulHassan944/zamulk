@@ -5,6 +5,7 @@ import { ArrowRight, Building2 } from "lucide-react";
 import { HelpBand, PageHero, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
+import { cityStats } from "@/lib/cityStats";
 import { CITIES, pkrShort } from "@/lib/places";
 
 export const metadata: Metadata = {
@@ -14,17 +15,18 @@ export const metadata: Metadata = {
 };
 
 export default function AllCitiesPage() {
-  const total = CITIES.reduce((a, c) => a + c.listings, 0);
+  const live = CITIES.map((c) => cityStats(c.slug).total).filter(Boolean);
+  const total = live.reduce((a, n) => a + n, 0);
   const [feature, ...rest] = CITIES.slice(0, 4);
   return (
     <main className="pb-[30px]">
       <PageHero
         compact
         crumbs={[["All cities"]]}
-        eyebrow={`${CITIES.length} cities · ${total.toLocaleString("en-PK")} listings`}
+        eyebrow={`${total.toLocaleString("en-PK")} listings in ${live.length} cities`}
         title="Find property"
         accent="in every major city"
-        sub="Pick a city to see verified listings, housing societies, average prices and how the market has moved over the last year."
+        sub="Pick a city to see its listings, housing societies and average prices."
       />
 
       <Wrap className="mt-[30px]">
@@ -49,6 +51,7 @@ export default function AllCitiesPage() {
 }
 
 function CityTile({ c, big, small, i = 0 }: { c: (typeof CITIES)[number]; big?: boolean; small?: boolean; i?: number }) {
+  const { total } = cityStats(c.slug);
   return (
     <Link href={`/${c.slug}`} className={`group relative block overflow-hidden rounded-[20px] ${big ? "h-[300px] lg:h-full lg:min-h-[420px]" : small ? "h-[210px]" : "h-[200px]"}`} data-reveal style={delay(i * 60)}>
       <Image src={c.img} alt={`Property in ${c.name}`} fill sizes={big ? "(min-width:1024px) 55vw, 100vw" : "(min-width:1280px) 25vw, (min-width:640px) 50vw, 100vw"} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
@@ -61,7 +64,7 @@ function CityTile({ c, big, small, i = 0 }: { c: (typeof CITIES)[number]; big?: 
         {big && <span className="mt-[4px] block max-w-[440px] text-[14px] text-white/85">{c.blurb}</span>}
         <span className="mt-[8px] flex flex-wrap gap-[8px] text-[12px] font-semibold">
           <span className="flex items-center gap-[5px] rounded-full bg-white/18 px-[9px] py-[4px] backdrop-blur">
-            <Building2 className="size-[13px]" /> {c.listings.toLocaleString("en-PK")} listings
+            <Building2 className="size-[13px]" /> {total ? `${total.toLocaleString("en-PK")} listings` : "No listings yet"}
           </span>
           <span className="rounded-full bg-white/18 px-[9px] py-[4px] backdrop-blur">PKR {pkrShort(c.avgMarla)}/marla</span>
         </span>
