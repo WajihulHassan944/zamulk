@@ -1049,6 +1049,10 @@ body {
 html.menu-open {
   overflow: hidden;
 }
+/* The Recently viewed bar would sit on top of the open menu. */
+html.menu-open .listing-dock {
+  display: none;
+}
 .mobile-menu {
   animation: menu-in 0.32s var(--ease-premium) both;
 }

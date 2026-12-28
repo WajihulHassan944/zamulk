@@ -29,7 +29,7 @@ export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?:
         </p>
         <div className="hero-rise mt-[22px] grid max-w-[940px] grid-cols-2 gap-[10px] md:grid-cols-3" style={{ animationDelay: "0.3s" }}>
           {[
-            [Building2, c.listings.toLocaleString("en-PK"), "Verified listings"],
+            [Building2, c.listings.toLocaleString("en-PK"), "Listings"],
             [MapPinned, String(c.societies), "Housing societies"],
             [Landmark, `PKR ${pkrShort(c.avgMarla)}`, "Avg per marla"],
           ].map(([I, n, l]) => {
