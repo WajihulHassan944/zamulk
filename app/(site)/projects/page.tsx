@@ -3,7 +3,7 @@ import { ProjectsPage } from "@/components/projects/ProjectsPage";
 
 export const metadata: Metadata = {
   title: "New projects by developers",
-  description: "Approved new developments with verified NOCs, live construction progress and transparent payment plans.",
+  description: "New housing projects by city, type, price and monthly instalment. See which are approved, how much is built and when you get the keys.",
 };
 
 export default function Page() {

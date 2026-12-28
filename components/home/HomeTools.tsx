@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HomeHead, SEC } from "./Discover";
-import { IconAssessment, IconCalculator, IconConverter, IconMaps } from "./ToolIcons";
+import { IconAssessment, IconCalculator, IconConverter, IconCost, IconMaps, IconPlot, IconRent, IconReports } from "./ToolIcons";
 import { TONE } from "./tones";
 import { CITIES, SOCIETIES, societyPath } from "@/lib/places";
 
@@ -9,6 +9,10 @@ const TOOLS = [
   { title: "Area converter", sub: "Marla, kanal, sq ft, sq yd", href: "/calculate-area", icon: IconConverter, tone: TONE.mint },
   { title: "Home finance", sub: "Monthly payment on a loan", href: "/home-finance", icon: IconCalculator, tone: TONE.sand },
   { title: "Search on map", sub: "Homes street by street", href: "/search-on-maps", icon: IconMaps, tone: TONE.lilac },
+  { title: "Measure a plot", sub: "Tap its corners on the map", href: "/calculate-area-on-maps", icon: IconPlot, tone: TONE.teal },
+  { title: "Construction cost", sub: "What building will take", href: "/construction-cost", icon: IconCost, tone: TONE.sand },
+  { title: "Rental yield", sub: "What a property earns", href: "/rental-yield", icon: IconRent, tone: TONE.sky },
+  { title: "True cost of buying", sub: "Taxes and fees included", href: "/true-cost-of-buying", icon: IconReports, tone: TONE.mint },
 ];
 
 export function HomeTools() {

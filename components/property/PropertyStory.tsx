@@ -90,7 +90,7 @@ function StoryViewer({ l, rooms, start, onClose }: { l: Listing; rooms: Room[]; 
         </div>
         <div className="absolute inset-x-[12px] top-[22px] flex items-center gap-[9px] text-white">
           <span className="grid size-[34px] place-items-center rounded-full bg-white p-[2px]">
-            <Image src={l.agencyLogo} alt="" width={22} height={22} className="h-[20px] w-auto object-contain" />
+            {l.agencyLogo ? <Image src={l.agencyLogo} alt="" width={22} height={22} className="h-[20px] w-auto object-contain" /> : <span aria-hidden className="text-[13px] font-semibold text-ink">{l.agency[0]}</span>}
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-[13.5px] font-semibold">{l.agency}</span>

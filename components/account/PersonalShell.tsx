@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { CalendarDays, Heart, House, LayoutGrid, Map, MessageCircle, Plus, Search, Settings, Tag, Wallet } from "lucide-react";
 import { DashShell, TopSearch } from "../dash/DashShell";
-import { parse } from "../SmartSearch";
 import { showPhone, useAccount } from "@/lib/account";
 import { BUY } from "@/lib/routes";
-import { searchHref } from "@/lib/search";
+import { parse, searchHref } from "@/lib/search";
 import { useShortlist } from "@/lib/shortlist";
 
 /** The personal dashboard's frame: one account for people who buy and sell. */

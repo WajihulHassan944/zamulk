@@ -3,7 +3,11 @@ export type Need = "buy" | "rent" | "sell" | "overseas";
 export type Broker = {
   id: string;
   name: string;
+  /** empty until an agent who has not been checked yet adds one */
   photo: string;
+  /** Zamulk has seen their CNIC, licence and office */
+  verified: boolean;
+  city: string;
   agency: string;
   rating: number;
   reviews: number;
@@ -17,20 +21,43 @@ export type Broker = {
 };
 
 export const brokers: Broker[] = [
-  { id: "ali", name: "Ali Raza", photo: "/img/broker-4.jpg", agency: "Enclave Properties", rating: 4.9, reviews: 248, deals: 14, replyMins: 8, langs: ["Urdu", "English"], areas: ["bt8", "gulberg"], needs: ["buy", "sell"], budget: [1, 4], highlight: "Sold 14 homes in Phase 8 this year" },
-  { id: "sara", name: "Sara Khan", photo: "/img/broker-2.jpg", agency: "Sapphire Estate", rating: 4.8, reviews: 190, deals: 11, replyMins: 10, langs: ["Urdu", "English", "Punjabi"], areas: ["bt8", "dha"], needs: ["buy", "rent", "overseas"], budget: [0.8, 3], highlight: "Knows 10 and 20 Marla homes well" },
-  { id: "imran", name: "Imran Malik", photo: "/img/broker-3.jpg", agency: "Grand Associates", rating: 4.9, reviews: 311, deals: 22, replyMins: 12, langs: ["Urdu", "English"], areas: ["bt8", "parkview", "dha"], needs: ["buy", "sell", "overseas"], budget: [2, 10], highlight: "12 years in Bahria Town" },
-  { id: "hamza", name: "Hamza Saeed", photo: "/img/broker-1.jpg", agency: "Enclave Properties", rating: 4.8, reviews: 176, deals: 9, replyMins: 7, langs: ["Urdu", "English", "Pashto"], areas: ["gulberg", "parkview"], needs: ["rent", "buy"], budget: [0.5, 2.5], highlight: "Fastest replies in Gulberg" },
-  { id: "ayesha", name: "Ayesha Tariq", photo: "/img/broker-5.jpg", agency: "Zenith Links", rating: 4.7, reviews: 142, deals: 8, replyMins: 9, langs: ["Urdu", "English"], areas: ["dha", "gulberg"], needs: ["rent", "overseas"], budget: [0.3, 2], highlight: "Helps over 40 buyers abroad" },
-  { id: "hassan", name: "Hassan Ahmed", photo: "/img/broker-6.jpg", agency: "Capital Realtors", rating: 4.9, reviews: 176, deals: 16, replyMins: 11, langs: ["Urdu", "Punjabi"], areas: ["parkview", "bt8"], needs: ["sell", "buy"], budget: [1.5, 6], highlight: "Top seller in Park View" },
+  { id: "ali", name: "Ali Raza", photo: "/img/broker-4.jpg", verified: true, city: "rawalpindi", agency: "Enclave Properties", rating: 4.9, reviews: 248, deals: 14, replyMins: 8, langs: ["Urdu", "English"], areas: ["bt8", "gulberg"], needs: ["buy", "sell"], budget: [1, 4], highlight: "Sold 14 homes in Phase 8 this year" },
+  { id: "sara", name: "Sara Khan", photo: "/img/broker-2.jpg", verified: true, city: "rawalpindi", agency: "Sapphire Estate", rating: 4.8, reviews: 190, deals: 11, replyMins: 10, langs: ["Urdu", "English", "Punjabi"], areas: ["bt8", "dha"], needs: ["buy", "rent", "overseas"], budget: [0.8, 3], highlight: "Knows 10 and 20 Marla homes well" },
+  { id: "imran", name: "Imran Malik", photo: "/img/broker-3.jpg", verified: true, city: "rawalpindi", agency: "Grand Associates", rating: 4.9, reviews: 311, deals: 22, replyMins: 12, langs: ["Urdu", "English"], areas: ["bt8", "parkview", "dha"], needs: ["buy", "sell", "overseas"], budget: [2, 10], highlight: "12 years in Bahria Town" },
+  { id: "hamza", name: "Hamza Saeed", photo: "/img/broker-1.jpg", verified: true, city: "islamabad", agency: "Enclave Properties", rating: 4.8, reviews: 176, deals: 9, replyMins: 7, langs: ["Urdu", "English", "Pashto"], areas: ["gulberg", "parkview"], needs: ["rent", "buy"], budget: [0.5, 2.5], highlight: "Fastest replies in Gulberg" },
+  { id: "ayesha", name: "Ayesha Tariq", photo: "/img/broker-5.jpg", verified: true, city: "islamabad", agency: "Zenith Links", rating: 4.7, reviews: 142, deals: 8, replyMins: 9, langs: ["Urdu", "English"], areas: ["dha", "gulberg"], needs: ["rent", "overseas"], budget: [0.3, 2], highlight: "Helps over 40 buyers abroad" },
+  { id: "hassan", name: "Hassan Ahmed", photo: "/img/broker-6.jpg", verified: true, city: "islamabad", agency: "Capital Realtors", rating: 4.9, reviews: 176, deals: 16, replyMins: 11, langs: ["Urdu", "Punjabi"], areas: ["parkview", "bt8"], needs: ["sell", "buy"], budget: [1.5, 6], highlight: "Top seller in Park View" },
+  { id: "usman", name: "Usman Ghani", photo: "/img/avatar-1.jpg", verified: true, city: "lahore", agency: "Grand Associates", rating: 4.8, reviews: 164, deals: 13, replyMins: 9, langs: ["Urdu", "English", "Punjabi"], areas: ["lhr-dha", "lhr-gulberg"], needs: ["buy", "sell", "overseas"], budget: [2, 12], highlight: "Sold 13 homes in DHA this year" },
+  { id: "nida", name: "Nida Farooq", photo: "/img/avatar-2.jpg", verified: true, city: "lahore", agency: "Zenith Links", rating: 4.7, reviews: 121, deals: 10, replyMins: 8, langs: ["Urdu", "English"], areas: ["lhr-bahria", "lhr-johar"], needs: ["buy", "rent"], budget: [0.8, 4], highlight: "Family homes in Bahria Town" },
+  { id: "farhan", name: "Farhan Qureshi", photo: "/img/review-agent.jpg", verified: true, city: "karachi", agency: "Sapphire Estate", rating: 4.8, reviews: 203, deals: 17, replyMins: 10, langs: ["Urdu", "English", "Sindhi"], areas: ["khi-dha", "khi-clifton"], needs: ["buy", "sell", "overseas"], budget: [3, 15], highlight: "Knows every phase of DHA" },
+  { id: "danish", name: "Danish Rauf", photo: "/img/review-overseas.jpg", verified: true, city: "karachi", agency: "Enclave Properties", rating: 4.7, reviews: 97, deals: 7, replyMins: 13, langs: ["Urdu", "English"], areas: ["khi-gulshan", "khi-clifton"], needs: ["rent", "buy"], budget: [0.6, 5], highlight: "Flats in Clifton and Gulshan" },
+  { id: "rukhsana", name: "Rukhsana Baig", photo: "/img/review-agency.jpg", verified: true, city: "faisalabad", agency: "Al-Hafiz Properties", rating: 4.6, reviews: 88, deals: 8, replyMins: 14, langs: ["Urdu", "Punjabi"], areas: ["fsd-citi"], needs: ["buy", "sell"], budget: [0.3, 3], highlight: "Citi Housing since it opened" },
+
+  { id: "kashif", name: "Kashif Mehmood", photo: "", verified: false, city: "rawalpindi", agency: "Metro Property Point", rating: 0, reviews: 0, deals: 0, replyMins: 25, langs: ["Urdu", "Punjabi"], areas: ["bt8", "bt7"], needs: ["buy", "rent"], budget: [0.5, 3], highlight: "New on Zamulk" },
+  { id: "waqas", name: "Waqas Butt", photo: "", verified: false, city: "islamabad", agency: "City Star Estate", rating: 0, reviews: 0, deals: 0, replyMins: 30, langs: ["Urdu"], areas: ["b17", "e11"], needs: ["buy", "sell"], budget: [0.5, 4], highlight: "New on Zamulk" },
+  { id: "saad", name: "Saad Iqbal", photo: "", verified: false, city: "lahore", agency: "City Star Estate", rating: 0, reviews: 0, deals: 0, replyMins: 22, langs: ["Urdu", "English"], areas: ["lhr-johar", "lhr-bahria"], needs: ["rent", "buy"], budget: [0.4, 3], highlight: "New on Zamulk" },
+  { id: "mahnoor", name: "Mahnoor Ali", photo: "", verified: false, city: "karachi", agency: "New Homes Marketing", rating: 0, reviews: 0, deals: 0, replyMins: 28, langs: ["Urdu", "Sindhi"], areas: ["khi-gulshan"], needs: ["rent", "sell"], budget: [0.4, 4], highlight: "New on Zamulk" },
+  { id: "adnan", name: "Adnan Shah", photo: "", verified: false, city: "faisalabad", agency: "Metro Property Point", rating: 0, reviews: 0, deals: 0, replyMins: 35, langs: ["Urdu", "Punjabi"], areas: ["fsd-citi"], needs: ["buy"], budget: [0.2, 2], highlight: "New on Zamulk" },
 ];
 
-export const AREAS = [
-  { id: "bt8", label: "Bahria Town Ph 8" },
-  { id: "dha", label: "DHA Islamabad" },
-  { id: "gulberg", label: "Gulberg" },
-  { id: "parkview", label: "Park View" },
-] as const;
+export const AREAS: { id: string; label: string; city: string }[] = [
+  { id: "bt8", label: "Bahria Town Phase 8", city: "rawalpindi" },
+  { id: "bt7", label: "Bahria Town Phase 7", city: "rawalpindi" },
+  { id: "dha", label: "DHA Islamabad", city: "islamabad" },
+  { id: "gulberg", label: "Gulberg Greens", city: "islamabad" },
+  { id: "parkview", label: "Park View City", city: "islamabad" },
+  { id: "e11", label: "E-11", city: "islamabad" },
+  { id: "b17", label: "B-17", city: "islamabad" },
+  { id: "blue", label: "Blue Area", city: "islamabad" },
+  { id: "lhr-dha", label: "DHA Lahore", city: "lahore" },
+  { id: "lhr-bahria", label: "Bahria Town Lahore", city: "lahore" },
+  { id: "lhr-gulberg", label: "Gulberg Lahore", city: "lahore" },
+  { id: "lhr-johar", label: "Johar Town", city: "lahore" },
+  { id: "khi-dha", label: "DHA Karachi", city: "karachi" },
+  { id: "khi-clifton", label: "Clifton", city: "karachi" },
+  { id: "khi-gulshan", label: "Gulshan-e-Iqbal", city: "karachi" },
+  { id: "fsd-citi", label: "Citi Housing", city: "faisalabad" },
+];
 
 export const NEEDS: { id: Need; label: string }[] = [
   { id: "buy", label: "Buy a home" },
@@ -67,10 +94,13 @@ export const croreText = (cr: number) => (cr < 1 ? `${Math.round(cr * 100)} Lakh
 
 export type Agency = {
   name: string;
+  /** empty for agencies that have not been checked yet */
   logo: string;
+  verified: boolean;
   office: string;
   rating: number;
   reviews: number;
+  /** ids from AREAS */
   areas: string[];
   replyMins: number;
   listings: number;
@@ -79,12 +109,15 @@ export type Agency = {
 };
 
 export const agencies: Agency[] = [
-  { name: "Enclave Properties", logo: "/img/agencies/premium-estate.png", office: "/img/office-1.jpg", rating: 4.9, reviews: 312, areas: ["Bahria Town", "DHA", "Gulberg"], replyMins: 8, listings: 120, confirmed: 98, team: 12 },
-  { name: "Sapphire Estate", logo: "/img/agencies/apex-properties.png", office: "/img/office-2.jpg", rating: 4.8, reviews: 276, areas: ["DHA Islamabad", "Bahria Town", "Park View"], replyMins: 11, listings: 98, confirmed: 97, team: 8 },
-  { name: "Grand Associates", logo: "/img/agencies/capital-realtors.png", office: "/img/office-3.jpg", rating: 4.9, reviews: 421, areas: ["Gulberg", "Bahria Town", "F-6 / F-7"], replyMins: 9, listings: 204, confirmed: 99, team: 18 },
-  { name: "Zenith Links", logo: "/img/agencies/zenith-links.png", office: "/img/office-2.jpg", rating: 4.8, reviews: 190, areas: ["DHA Lahore", "Gulberg"], replyMins: 14, listings: 86, confirmed: 95, team: 6 },
-  { name: "Bahria Associates", logo: "/img/agencies/bahria-associates.png", office: "/img/office-3.jpg", rating: 4.7, reviews: 176, areas: ["Bahria Town", "Phase 7–8"], replyMins: 16, listings: 120, confirmed: 94, team: 9 },
-  { name: "Capital Realtors", logo: "/img/agencies/capital-homes.svg", office: "/img/office-1.jpg", rating: 4.9, reviews: 301, areas: ["Blue Area", "E-11", "B-17"], replyMins: 10, listings: 140, confirmed: 96, team: 11 },
+  { name: "Enclave Properties", logo: "/img/agencies/premium-estate.png", verified: true, office: "/img/office-1.jpg", rating: 4.9, reviews: 312, areas: ["bt8", "dha", "gulberg", "khi-clifton", "khi-gulshan"], replyMins: 8, listings: 120, confirmed: 98, team: 12 },
+  { name: "Sapphire Estate", logo: "/img/agencies/apex-properties.png", verified: true, office: "/img/office-2.jpg", rating: 4.8, reviews: 276, areas: ["dha", "bt8", "parkview", "khi-dha", "khi-clifton"], replyMins: 11, listings: 98, confirmed: 97, team: 8 },
+  { name: "Grand Associates", logo: "/img/agencies/capital-realtors.png", verified: true, office: "/img/office-3.jpg", rating: 4.9, reviews: 421, areas: ["bt8", "gulberg", "dha", "lhr-dha", "lhr-gulberg"], replyMins: 9, listings: 204, confirmed: 99, team: 18 },
+  { name: "Zenith Links", logo: "/img/agencies/zenith-links.png", verified: true, office: "/img/office-2.jpg", rating: 4.8, reviews: 190, areas: ["lhr-bahria", "lhr-johar", "gulberg"], replyMins: 14, listings: 86, confirmed: 95, team: 6 },
+  { name: "Al-Hafiz Properties", logo: "/img/agencies/bahria-associates.png", verified: true, office: "/img/office-3.jpg", rating: 4.7, reviews: 176, areas: ["fsd-citi", "bt8", "bt7"], replyMins: 16, listings: 120, confirmed: 94, team: 9 },
+  { name: "Capital Realtors", logo: "/img/agencies/capital-homes.svg", verified: true, office: "/img/office-1.jpg", rating: 4.9, reviews: 301, areas: ["blue", "e11", "b17", "parkview"], replyMins: 10, listings: 140, confirmed: 96, team: 11 },
+  { name: "Metro Property Point", logo: "", verified: false, office: "", rating: 0, reviews: 0, areas: ["bt8", "bt7", "fsd-citi"], replyMins: 30, listings: 14, confirmed: 0, team: 2 },
+  { name: "City Star Estate", logo: "", verified: false, office: "", rating: 0, reviews: 0, areas: ["b17", "e11", "lhr-johar"], replyMins: 26, listings: 11, confirmed: 0, team: 2 },
+  { name: "New Homes Marketing", logo: "", verified: false, office: "", rating: 0, reviews: 0, areas: ["khi-gulshan"], replyMins: 28, listings: 9, confirmed: 0, team: 1 },
 ];
 
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -96,10 +129,17 @@ export const getAgent = (key: string) => brokers.find((b) => slug(b.name) === ke
 export const getAgency = (key: string) => agencies.find((a) => slug(a.name) === key);
 export const agencyOf = (b: Broker) => agencies.find((a) => a.name === b.agency)!;
 export const teamOf = (a: Agency) => brokers.filter((b) => b.agency === a.name);
-const COVERS: Record<string, RegExp> = { bt8: /Bahria/, dha: /DHA/, gulberg: /Gulberg/, parkview: /Park View/ };
-export const agencyCovers = (a: Agency, area: string) => a.areas.some((x) => COVERS[area].test(x)) || teamOf(a).some((b) => b.areas.includes(area));
-/** An agency's areas, with the chosen one first so a filtered card always shows why it is there. */
-export const areasFor = (a: Agency, area?: string) => (area && COVERS[area] ? [areaLabel(area), ...a.areas.filter((x) => !COVERS[area].test(x))] : a.areas);
+export const agencyCovers = (a: Agency, area: string) => a.areas.includes(area) || teamOf(a).some((b) => b.areas.includes(area));
+/** An agency's areas, with the chosen one (or the chosen city's) first so a filtered card always shows why it is there. */
+export const areasFor = (a: Agency, area = "", city = "") => {
+  const score = (id: string) => (id === area ? 2 : AREAS.find((x) => x.id === id)?.city === city ? 1 : 0);
+  return [...a.areas].sort((x, y) => score(y) - score(x)).map(areaLabel);
+};
+/** The person to talk to about a listing: someone from its agency, in its city when there is one. */
+export const agentFor = (l: { agency: string; city: string }) => {
+  const team = brokers.filter((b) => b.agency === l.agency);
+  return team.find((b) => b.city === l.city.toLowerCase()) ?? team[0] ?? brokers[0];
+};
 export const profileSlugs = [...brokers, ...agencies].map((x) => slug(x.name));
 
 export type Sold = { title: string; place: string; price: number; month: string; days: number; img: string };
@@ -119,6 +159,14 @@ const STREETS: Record<string, string[]> = {
   dha: ["DHA Phase 2", "DHA Phase 5", "DHA Valley"],
   gulberg: ["Block A, Gulberg", "Block D, Gulberg", "Gulberg Greens"],
   parkview: ["Executive Block", "Overseas Block", "Park View, Block H"],
+  "lhr-dha": ["DHA Phase 6", "DHA Phase 5", "DHA Phase 8"],
+  "lhr-gulberg": ["Gulberg III", "Gulberg II"],
+  "lhr-bahria": ["Jasmine Block", "Overseas B", "Talha Block"],
+  "lhr-johar": ["Johar Town, Block H", "Johar Town, Block F2"],
+  "khi-dha": ["DHA Phase 8", "DHA Phase 6", "DHA Phase 5"],
+  "khi-clifton": ["Clifton Block 5", "Clifton Block 2"],
+  "khi-gulshan": ["Gulshan Block 13-D", "Gulshan Block 5"],
+  "fsd-citi": ["Executive Block", "Citi Housing, Block A"],
 };
 const MONTHS = ["Jan", "Mar", "Apr", "May", "Jul", "Aug", "Oct", "Nov"];
 

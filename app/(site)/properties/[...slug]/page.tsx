@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const where = "Lahore, Islamabad, Rawalpindi, Karachi and across Pakistan";
   return {
     title: s.page > 1 ? `${s.title} (page ${s.page})` : s.title,
-    description: `${s.title.replace(" in Pakistan", "")} in ${where}. Verified listings, re-confirmed by agencies, with prices in PKR, marla and kanal sizes and direct WhatsApp contact.`,
+    description: `${s.title.replace(" in Pakistan", "")} in ${where}. See which are verified by Zamulk. Filter by society, price, size, beds and baths, and contact the agent on WhatsApp.`,
     alternates: { canonical: s.feed ? `/properties/${s.feed}` : searchPath({ ...s, page: s.page }) },
   };
 }

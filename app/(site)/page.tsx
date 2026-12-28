@@ -1,6 +1,7 @@
 import { Hero } from "@/components/Hero";
 import { MotionRoot } from "@/components/Motion";
 import { UnderOneRoof } from "@/components/UnderOneRoof";
+import { AuctionBand } from "@/components/home/AuctionBand";
 import { Browse } from "@/components/home/Browse";
 import { BudgetExplorer } from "@/components/home/BudgetExplorer";
 import { HomeListings } from "@/components/home/HomeListings";
@@ -53,6 +54,7 @@ export default function Home() {
       <HomeListings />
       <RouteCards />
       <Browse />
+      <AuctionBand />
       <MarketMap />
       <BudgetExplorer />
       <FeaturedAgents />

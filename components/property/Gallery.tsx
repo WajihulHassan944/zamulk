@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { FreshBadge } from "../search/ResultCard";
+import { VerifiedMark } from "../VerifiedMark";
 
 /** Bento gallery with a keyboard-friendly lightbox. */
-export function Gallery({ photos, title, hours }: { photos: string[]; title: string; hours: number }) {
+export function Gallery({ photos, title, verified }: { photos: string[]; title: string; verified: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const n = photos.length;
   const go = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + n) % n)), [n]);
@@ -42,7 +42,7 @@ export function Gallery({ photos, title, hours }: { photos: string[]; title: str
         ))}
       </div>
       <div className="hero-rise pointer-events-none absolute inset-0">
-        <FreshBadge hours={hours} className="absolute top-[16px] left-[16px] !h-[30px] !px-[13px] !text-[13px]" />
+        <VerifiedMark verified={verified} className="absolute top-[14px] left-[14px] !h-[31px] !text-[13px]" />
         <div className="pointer-events-auto absolute bottom-[12px] left-[12px] flex gap-[8px] lg:bottom-[16px] lg:left-[16px] lg:gap-[10px]">
           <button onClick={() => setOpen(0)} className="gallery-pill">
             <Images className="size-[16px]" /> {n} photos

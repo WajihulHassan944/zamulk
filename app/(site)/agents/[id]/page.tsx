@@ -16,14 +16,14 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (b)
     return {
       title: `${b.name}, property agent in ${areaLabel(b.areas[0])}`,
-      description: `${b.name} of ${b.agency} covers ${b.areas.map(areaLabel).join(", ")}. Replies in about ${b.replyMins} minutes. See homes sold this year and client reviews.`,
+      description: `${b.name} of ${b.agency} covers ${b.areas.map(areaLabel).join(", ")}. Replies in about ${b.replyMins} minutes. ${b.verified ? "Verified by Zamulk. See homes sold this year." : "Not verified by Zamulk yet."}`,
       alternates: { canonical: agentPath(b) },
     };
   const a = getAgency(id);
   if (a)
     return {
       title: `${a.name}, property agency`,
-      description: `${a.name} covers ${a.areas.join(", ")} with ${a.listings} listings and ${a.team} agents. Replies in about ${a.replyMins} minutes.`,
+      description: `${a.name} covers ${a.areas.map(areaLabel).join(", ")} with ${a.listings} listings and ${a.team} ${a.team === 1 ? "agent" : "agents"}. Replies in about ${a.replyMins} minutes.`,
       alternates: { canonical: agencyPath(a) },
     };
   return {};

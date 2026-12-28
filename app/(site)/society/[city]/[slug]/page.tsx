@@ -5,13 +5,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowRight, Building, CalendarDays, Car, Landmark, Rotate3d, ShieldCheck, Trees, Waypoints } from "lucide-react";
 import { Crumbs, HelpBand, SectionHead, Wrap } from "@/components/site/kit";
-import { ListingCard, listingsFor } from "@/components/site/ListingCard";
-import { MapDraw } from "@/components/site/MapDraw";
+import { ListingCard } from "@/components/site/ListingCard";
+import { SocietyMap } from "@/components/map/SocietyMap";
 import { PhaseTabs } from "@/components/site/PhaseTabs";
 import { SizePrices, SocietyRowCard } from "@/components/site/SocietyParts";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
+import { areaOf } from "@/lib/areas";
 import { formatPKR } from "@/lib/listings";
+import { EMPTY, search, searchHref, slugify } from "@/lib/search";
 import { SOCIETIES, getCity, getSociety, pkrShort, societyPath } from "@/lib/places";
 
 type P = { params: Promise<{ city: string; slug: string }> };
@@ -48,10 +50,9 @@ async function Content({ params }: P) {
   const s = getSociety(slug, c);
   if (!s) notFound();
   const city = getCity(s.city)!;
-  const homes = listingsFor({ society: s.name });
-  const pins = homes
-    .filter((l, i, a) => a.findIndex((x) => x.pin.x === l.pin.x && x.pin.y === l.pin.y) === i)
-    .map((l) => ({ id: l.id, x: l.pin.x, y: l.pin.y, title: l.title, sub: `${l.block} · ${s.name}`, price: formatPKR(l.price, { short: true }) + (l.purpose === "rent" ? "/mo" : ""), img: l.img, href: `${l.path}` }));
+  const area = areaOf(s.city, slugify(s.name));
+  const place = { city: s.city, area: slugify(s.name) };
+  const homes = area ? search("buy", { ...EMPTY, ...place, status: "verified" }) : [];
   const nearby = SOCIETIES.filter((x) => x.slug !== s.slug && x.city === s.city)
     .concat(SOCIETIES.filter((x) => x.city !== s.city))
     .slice(0, 3);
@@ -62,12 +63,13 @@ async function Content({ params }: P) {
     const v = perMarla * marlaOf(z) * (marlaOf(z) >= 20 ? 0.95 : 1);
     return { label: z, lo: v, hi: v * 1.32 };
   });
-  const phases = s.phases.map((name, i) => ({
-    name,
-    listings: Math.round(2784 / (1 + i * 0.55)),
-    from: `PKR ${pkrShort(s.priceFrom * (1 + ((i * 7) % 5) * 0.06))}`,
-    plots: s.sizes.slice(0, 3).join(", "),
-  }));
+  // Blocks with something for sale, counted from the listings themselves.
+  const sale = area ? search("buy", { ...EMPTY, ...place }) : [];
+  const phases = (area?.blocks ?? []).flatMap((name) => {
+    const here = sale.filter((l) => l.block === name);
+    if (!here.length) return [];
+    return [{ name, listings: here.length, from: formatPKR(Math.min(...here.map((l) => l.price))), sizes: [...new Set([...here].sort((x, y) => x.marla - y.marla).map((l) => l.area))].slice(0, 4).join(", "), href: searchHref("buy", { ...place, block: slugify(name) }) }];
+  });
 
   const facts = [
     [ShieldCheck, "Approval", s.status, "bg-[#e7f7ee] text-verified"],
@@ -134,19 +136,23 @@ async function Content({ params }: P) {
         </div>
       </Wrap>
 
-      <Wrap className="mt-[34px]">
-        <SectionHead dash title={pins.length ? "Draw a box to search the map" : "Society map"} />
-        <div className="mt-[14px]" data-reveal>
-          <MapDraw img={s.map} alt={`${s.name} map`} pins={pins} tools aspect={16 / 10} imgAspect={2 / 3} resultsHref="/properties/buy" />
-        </div>
-      </Wrap>
+      {area && (
+        <Wrap className="mt-[34px]">
+          <SectionHead dash title={`${s.name} on the map`} />
+          <div className="mt-[14px]">
+            <SocietyMap area={area} />
+          </div>
+        </Wrap>
+      )}
 
-      <Wrap className="mt-[34px]">
-        <SectionHead dash title="Phases & blocks" />
-        <div className="mt-[14px]">
-          <PhaseTabs phases={phases} href="/properties/buy" />
-        </div>
-      </Wrap>
+      {phases.length > 0 && (
+        <Wrap className="mt-[34px]">
+          <SectionHead dash title="Phases & blocks" />
+          <div className="mt-[14px]">
+            <PhaseTabs phases={phases} />
+          </div>
+        </Wrap>
+      )}
 
       <Wrap className="mt-[34px]">
         <SizePrices rows={sizeRows} />
@@ -158,7 +164,7 @@ async function Content({ params }: P) {
             dash
             title="Verified listings in this society"
             action={
-              <Link href="/properties/buy" className="flex items-center gap-[6px] text-[14px] font-semibold text-brand-600 hover:underline">
+              <Link href={searchHref("buy", { ...place, status: "verified" })} className="flex items-center gap-[6px] text-[14px] font-semibold text-brand-600 hover:underline">
                 See all {homes.length} <ArrowRight className="size-[15px]" />
               </Link>
             }

@@ -48,13 +48,13 @@ export function CtaBand() {
 const footerCols: { title: string; links: [string, string][] }[] = [
   {
     title: "Property",
-    links: [["Buy Property", "/properties/buy"], ["Rent Property", "/properties/rent"], ["New Projects", "/projects"], ["Wanted Requests", "/wanted"]],
+    links: [["Buy Property", "/properties/buy"], ["Rent Property", "/properties/rent"], ["New Projects", "/projects"], ["Wanted Requests", "/wanted"], ["Auction Room", "/auction-room"], ["Search on the Map", "/search-on-maps"], ["Find an Agent", "/agents"]],
   },
   {
     title: "For Professionals",
-    links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-up?type=agent"], ["Pricing", "/broker-desk#pricing"]],
+    links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-up?type=agent"], ["Pricing", "/broker-desk#pricing"], ["360° Tours", "/vision360"], ["Business Directory", "/business-directory"]],
   },
-  { title: "Resources", links: [["Area Guides", "/all-cities"], ["Societies", "/societies"], ["Market Insights", "/real-estate-reports"], ["News & Updates", "/news"], ["Area Calculator", "/calculate-area"], ["Price Assessment", "/property-assessment"]] },
+  { title: "Resources", links: [["Area Guides", "/all-cities"], ["Societies", "/societies"], ["Market Insights", "/real-estate-reports"], ["News & Updates", "/news"], ["Forum", "/forum"], ["Area Calculator", "/calculate-area"], ["Price Assessment", "/property-assessment"]] },
   {
     title: "Company",
     links: [["About Zamulk", "/about-us"], ["Contact Us", "/contact-us"], ["Careers", "/careers"], ["Advertise", "/advertise-with-us"], ["Privacy Policy", "/privacy-policy"], ["Terms & Conditions", "/terms-conditions"], ["Site Map", "/site-map"]],

@@ -1,19 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, CalendarDays, CheckCircle2, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "../icons";
 import { requestContact } from "../LeadGate";
 import { account } from "@/lib/account";
-import { agentPath, brokers } from "@/lib/agents";
+import { agentFor, agentPath } from "@/lib/agents";
+import { Face } from "../agents/Face";
+import { NotChecked } from "../agents/parts";
 
 const TIMES = ["10:00 AM", "12:00 PM", "3:00 PM", "5:00 PM"];
 
 /** Sticky agent card with an inline "Book a visit" picker for the next five days. */
-export function ContactCard({ id, title, agency, replyMins }: { id: string; title: string; agency: string; replyMins: number }) {
-  const b = brokers.find((x) => x.agency === agency) ?? brokers[0];
+export function ContactCard({ id, title, agency, city, replyMins }: { id: string; title: string; agency: string; city: string; replyMins: number }) {
+  const b = agentFor({ agency, city });
   const [days, setDays] = useState<{ wd: string; d: string }[]>([]);
   const [day, setDay] = useState(0);
   const [time, setTime] = useState(1);
@@ -38,14 +39,15 @@ export function ContactCard({ id, title, agency, replyMins }: { id: string; titl
       <div className="card overflow-hidden">
         <Link href={agentPath(b)} className="flex items-center gap-[14px] px-[18px] pt-[18px]">
           <span className="relative size-[60px] shrink-0 overflow-hidden rounded-full">
-            <Image src={b.photo} alt="" fill sizes="60px" className="object-cover" />
+            <Face name={b.name} photo={b.photo} sizes="60px" className="text-[19px]" />
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-[5px] text-[16px] font-semibold text-ink">
-              {b.name} <BadgeCheck className="size-[16px] fill-brand-600 text-white" aria-label="Verified agent" />
+              {b.name} {b.verified && <BadgeCheck className="size-[16px] fill-brand-600 text-white" aria-label="Verified agent" />}
             </span>
             <span className="block truncate text-[13px] text-muted">{agency}</span>
             <span className="mt-[2px] block text-[13px] text-muted">Replies in about {replyMins} min</span>
+            {!b.verified && <span className="mt-[6px] block"><NotChecked /></span>}
           </span>
         </Link>
         <div className="grid grid-cols-[1.4fr_1fr] gap-[10px] px-[18px] pt-[16px] pb-[18px]">

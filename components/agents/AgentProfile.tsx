@@ -7,10 +7,12 @@ import type { ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons";
 import { requestContact } from "@/components/LeadGate";
 import { Crumbs, SectionHead, Wrap } from "@/components/site/kit";
-import { REVIEWS, agencyCovers, agencyOf, agencyPath, areaLabel, brokers, firstName, soldBy, teamOf, type Agency, type Broker } from "@/lib/agents";
+import { REVIEWS, agencyCovers, agentFor, agencyOf, agencyPath, areaLabel, brokers, firstName, soldBy, teamOf, type Agency, type Broker } from "@/lib/agents";
 import { listings } from "@/lib/listings";
 import { MotionRoot } from "../Motion";
-import { AgentCard, HomeCard, Rating, Tick, waBtn } from "./parts";
+import { NotVerifiedNotice } from "../NotVerified";
+import { Face } from "./Face";
+import { AgentCard, HomeCard, Mark, NotChecked, Rating, Tick, waBtn } from "./parts";
 import { SoldStrip } from "./SoldStrip";
 
 const GRID3 = "mt-[18px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-3 lg:gap-[16px]";
@@ -43,10 +45,11 @@ function Contact({ id, name, agency }: { id: string; name: string; agency: strin
 export function AgentProfile({ b }: { b: Broker }) {
   const ag = agencyOf(b);
   const first = firstName(b);
-  const homes = listings.filter((l) => l.agency === b.agency).slice(0, 3);
-  const near = (x: Broker) => x.areas.filter((a) => b.areas.includes(a)).length;
+  const reviews = REVIEWS[b.id];
+  const homes = listings.filter((l) => l.agency === b.agency && agentFor(l).id === b.id).slice(0, 3);
+  const near = (x: Broker) => x.areas.filter((a) => b.areas.includes(a)).length * 2 + Number(x.city === b.city);
   const others = brokers
-    .filter((x) => x.id !== b.id)
+    .filter((x) => x.id !== b.id && x.verified)
     .sort((x, y) => near(y) - near(x))
     .slice(0, 3);
 
@@ -56,12 +59,13 @@ export function AgentProfile({ b }: { b: Broker }) {
         <Crumbs items={[["Agents", "/agents"], [b.name]]} />
         <div className="mt-[18px] flex flex-col gap-[20px] sm:flex-row sm:items-center lg:gap-[34px]">
           <div className="relative aspect-square w-[150px] shrink-0 overflow-hidden rounded-[18px] bg-page sm:w-[190px] lg:w-[220px]">
-            <Image src={b.photo} alt={b.name} fill priority sizes="220px" className="object-cover" />
+            <Face name={b.name} photo={b.photo} sizes="220px" priority className="text-[56px]" />
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="font-display flex items-center gap-[10px] [&>svg]:size-[24px] text-[32px] leading-[1.1] font-extrabold text-ink sm:text-[40px]">
-              {b.name} <Tick />
+              {b.name} {b.verified && <Tick />}
             </h1>
+            {!b.verified && <div className="mt-[10px]"><NotChecked /></div>}
             <ul className="mt-[14px] grid gap-[8px] text-[14px] text-ink">
               <Fact icon={Building2}>
                 <Link href={agencyPath(ag)} className="font-medium hover:text-brand-600 hover:underline">
@@ -72,24 +76,27 @@ export function AgentProfile({ b }: { b: Broker }) {
               <Fact icon={Languages}>{b.langs.join(", ")}</Fact>
               <Fact icon={MessageCircle}>
                 <span className="inline-flex flex-wrap items-center gap-x-[14px]">
-                  Replies in about {b.replyMins} min <Rating value={b.rating} count={b.reviews} />
+                  Replies in about {b.replyMins} min {b.verified && <Rating value={b.rating} count={b.reviews} />}
                 </span>
               </Fact>
             </ul>
           </div>
           <Contact id={`agent-${b.id}`} name={b.name} agency={b.agency} />
         </div>
+        {!b.verified && <NotVerifiedNotice what="agent" id={b.id} />}
       </Wrap>
 
-      <Wrap className="sec-gap">
-        <SectionHead title={`Homes ${first} sold this year`} sub={`The latest 8 of ${b.deals}. Slide along the months to see what sold, where and how fast.`} />
-        <div className="mt-[18px]">
-          <SoldStrip homes={soldBy(b)} />
-        </div>
-      </Wrap>
+      {b.verified && (
+        <Wrap className="sec-gap">
+          <SectionHead title={`Homes ${first} sold this year`} sub={`${b.deals > 8 ? `The latest 8 of ${b.deals}. ` : ""}Slide along the months to see what sold, where and how fast.`} />
+          <div className="mt-[18px]">
+            <SoldStrip homes={soldBy(b).slice(-b.deals)} />
+          </div>
+        </Wrap>
+      )}
 
-      <Wrap className="sec-gap">
-        <div className={`grid grid-cols-1 gap-[34px] ${homes.length ? "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-[48px]" : ""}`}>
+      {(homes.length > 0 || reviews) && <Wrap className="sec-gap">
+        <div className={`grid grid-cols-1 gap-[34px] ${homes.length && reviews ? "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-[48px]" : ""}`}>
           {homes.length > 0 && (
             <div>
               <SectionHead title={`On the market with ${b.agency}`} />
@@ -100,10 +107,10 @@ export function AgentProfile({ b }: { b: Broker }) {
               </div>
             </div>
           )}
-          <div>
+          {reviews && <div>
             <SectionHead title={`What people say about ${first}`} />
             <div className={`mt-[8px] ${homes.length ? "divide-y divide-line" : "grid gap-x-[48px] sm:grid-cols-2"}`}>
-              {REVIEWS[b.id].map((r) => (
+              {reviews.map((r) => (
                 <blockquote key={r.who} className="py-[16px]">
                   <p className="text-[15px] leading-relaxed text-ink">{r.text}</p>
                   <footer className="mt-[8px] text-[13px] text-muted">
@@ -112,9 +119,9 @@ export function AgentProfile({ b }: { b: Broker }) {
                 </blockquote>
               ))}
             </div>
-          </div>
+          </div>}
         </div>
-      </Wrap>
+      </Wrap>}
 
       <Wrap className="sec-gap">
         <SectionHead title={`More agents near ${areaLabel(b.areas[0])}`} />
@@ -139,22 +146,24 @@ export function AgencyProfile({ a }: { a: Agency }) {
       <Wrap className="pt-[22px]">
         <Crumbs items={[["Agents", "/agents"], [a.name]]} />
         <div className="mt-[18px] grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-[44px]">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[18px] bg-page">
-            <Image src={a.office} alt={`The ${a.name} office`} fill priority sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />
+          <div className={`relative aspect-[16/9] overflow-hidden rounded-[18px] bg-page ${a.office ? "" : "grid place-items-center max-lg:hidden"}`}>
+            {!a.office && <Mark a={a} className="!text-[56px]" />}
+            {a.office && <Image src={a.office} alt={`The ${a.name} office`} fill priority sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />}
           </div>
           <div className="flex flex-col justify-center">
-            <Image src={a.logo} alt="" width={64} height={52} className="h-[46px] w-auto self-start object-contain" />
+            {a.logo && <Image src={a.logo} alt="" width={64} height={52} className="h-[46px] w-auto self-start object-contain" />}
             <h1 className="font-display mt-[14px] flex items-center gap-[10px] text-[32px] leading-[1.1] font-extrabold text-ink sm:text-[40px]">
-              {a.name} <Tick />
+              {a.name} {a.verified && <Tick />}
             </h1>
+            {!a.verified && <div className="mt-[10px]"><NotChecked /></div>}
             <ul className="mt-[14px] grid gap-[8px] text-[14px] text-ink">
-              <Fact icon={MapPin}>{a.areas.join(", ")}</Fact>
+              <Fact icon={MapPin}>{a.areas.map(areaLabel).join(", ")}</Fact>
               <Fact icon={Building2}>
-                {a.listings} listings, {a.team} agents
+                {a.listings} listings, {a.team} {a.team === 1 ? "agent" : "agents"}
               </Fact>
               <Fact icon={MessageCircle}>
                 <span className="inline-flex flex-wrap items-center gap-x-[14px]">
-                  Replies in about {a.replyMins} min <Rating value={a.rating} count={a.reviews} />
+                  Replies in about {a.replyMins} min {a.verified && <Rating value={a.rating} count={a.reviews} />}
                 </span>
               </Fact>
             </ul>
@@ -163,6 +172,7 @@ export function AgencyProfile({ a }: { a: Agency }) {
             </div>
           </div>
         </div>
+        {!a.verified && <NotVerifiedNotice what="agency" id={agencyPath(a).split("/").pop()!} />}
       </Wrap>
 
       <Wrap className="sec-gap">

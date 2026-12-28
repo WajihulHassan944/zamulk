@@ -18,6 +18,7 @@ type Fit = { p: Project; unit: string; price: number; down: number; monthly: num
 /** The cheapest-to-reach unit in each project, those you can afford first. */
 function rank(cash: number, monthlyMax: number, city: string, type: string): Fit[] {
   return projects
+    .filter((p) => p.approved)
     .filter((p) => !city || p.city === city)
     .flatMap((p) => {
       const units = p.plans

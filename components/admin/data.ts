@@ -12,7 +12,7 @@ let queue: (MyListing & { by: string })[] = [
   { id: "ZM-2041", title: "10 Marla house", place: "Bahria Town Phase 8, Rawalpindi", price: 32_500_000, purpose: "Sell", img: "/img/px/house-1.webp", status: "Live", views: 486, enquiries: 14, added: "12 Dec", by: "Enclave Properties" },
   { id: "ZM-2038", title: "2 bed flat", place: "E-11, Islamabad", price: 115_000, purpose: "Rent", img: "/img/px/flat-4.webp", status: "Live", views: 312, enquiries: 9, added: "9 Dec", by: "Sapphire Estate" },
 ];
-let agents = brokers.map((b, i) => ({ id: b.id, name: b.name, agency: b.agency, photo: b.photo, deals: b.deals, verified: i < 4 }));
+let agents = brokers.map((b) => ({ id: b.id, name: b.name, agency: b.agency, photo: b.photo, deals: b.deals, verified: b.verified }));
 const subs = new Set<() => void>();
 const sub = (f: () => void) => (subs.add(f), () => void subs.delete(f));
 const tell = () => subs.forEach((f) => f());

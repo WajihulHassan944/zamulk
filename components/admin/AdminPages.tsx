@@ -90,7 +90,7 @@ export function AdminDashboard() {
       </Greeting>
       <div className="grid grid-cols-2 gap-[12px] lg:grid-cols-4 lg:gap-[20px]">
         <Kpi icon={Clock3} label="To check" value={String(waiting.length)} sub="Listings waiting" />
-        <Kpi icon={House} label="Live listings" value={String(listings.length)} sub="Across 5 cities" trend={[30, 31, 33, 34, 36, 37, 39, 41]} />
+        <Kpi icon={House} label="Live listings" value={String(listings.length)} sub={`Across ${cities.length} cities`} trend={[30, 31, 33, 34, 36, 37, 39, 41]} />
         <Kpi icon={Users} label="Verified agents" value={String(agents.filter((a) => a.verified).length)} sub={`${agents.filter((a) => !a.verified).length} waiting`} />
         <Kpi icon={UsersRound} label="New accounts" value={String(Math.round(total(s.now) * 0.12))} sub={`This ${period.toLowerCase()}`} trend={s.now.slice(0, 8)} />
       </div>

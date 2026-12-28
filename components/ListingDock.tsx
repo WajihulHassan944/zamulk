@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Eye, Scale, Trash2, X } from "lucide-react";
-import { formatPKR, freshness, getListing, type Listing } from "@/lib/listings";
+import { formatPKR, getListing, whenOf, type Listing } from "@/lib/listings";
 import { MAX_COMPARE, shortlist, useShortlist } from "@/lib/shortlist";
 
 /**
@@ -103,7 +103,8 @@ function CompareTable({ items, onClose }: { items: Listing[]; onClose: () => voi
     ["Bedrooms", (l) => (l.beds ? String(l.beds) : "—"), (l) => l.beds, false],
     ["Bathrooms", (l) => (l.baths ? String(l.baths) : "—")],
     ["Location", (l) => `${l.block}, ${l.society}`],
-    ["Last confirmed", (l) => freshness(l.confirmedHours).replace("Confirmed ", ""), (l) => l.confirmedHours, true],
+    ["Verified by Zamulk", (l) => (l.verified ? "Verified" : "Not verified")],
+    ["Last update", whenOf, (l) => l.confirmedHours, true],
     ["Agency", (l) => l.agency],
     ["Usual reply", (l) => `~${l.replyMins} min`, (l) => l.replyMins, true],
   ];

@@ -384,3 +384,32 @@ export function IconBank({ dark, light }: P) {
     </svg>
   );
 }
+
+export function IconGavel({ dark, light }: P) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="m16.5 17.5 9-9 9 9-9 9z" fill={light} />
+      <g stroke={dark} {...S}>
+        <path d="m16.5 17.5 9-9 9 9-9 9z" />
+        <path d="m13.5 14.5 6 6M28.5 5.500l9 9M22.5 23.500l6 6" />
+        <path d="M21 22 7.5 35.500a2.8 2.8 0 0 0 4 4L25 26" />
+        <path d="M27 42h14M29.5 42v-3.500h9V42" />
+      </g>
+    </svg>
+  );
+}
+
+export function IconTour({ dark, light }: P) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M15 21.5 24 14l9 7.500V32H15z" fill={light} />
+      <g stroke={dark} {...S}>
+        <path d="M13 22.5 24 13.500l11 9" />
+        <path d="M16 20.500V31h16V20.5" />
+        <path d="M22 31v-6h4v6" />
+        <path d="M13 29.500C8.5 31 6 33 6 35c0 3.9 8 7 18 7s18-3.1 18-7c0-2-2.5-4-7-5.5" />
+        <path d="m20.5 38.5 3.5 3.5-3.5 3.5" />
+      </g>
+    </svg>
+  );
+}

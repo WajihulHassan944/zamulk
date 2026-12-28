@@ -13,16 +13,43 @@ const nav = [
   { label: "Projects", href: "/projects" },
   { label: "Agents", href: "/agents" },
   { label: "Wanted", href: "/wanted" },
+  { label: "Auction", href: "/auction-room" },
 ];
-/** The few extra pages people ask for; everything else is in the footer and the site map. */
-const MORE = [
-  { label: "Price check", href: "/property-assessment" },
-  { label: "Area converter", href: "/calculate-area" },
-  { label: "Societies", href: "/societies" },
-  { label: "Overseas help", href: "/overseas" },
-  { label: "Broker Desk", href: "/broker-desk" },
-  { label: "Contact us", href: "/contact-us" },
-  { label: "All pages", href: "/site-map" },
+/** Everything else worth finding, in three short lists. The site map has the rest. */
+const MORE: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: "Explore",
+    links: [
+      { label: "Search on the map", href: "/search-on-maps" },
+      { label: "Societies", href: "/societies" },
+      { label: "360° tours", href: "/vision360" },
+      { label: "Plan your investment", href: "/projects/plan-your-investment" },
+      { label: "Overseas help", href: "/overseas" },
+      { label: "Business directory", href: "/business-directory" },
+    ],
+  },
+  {
+    title: "Tools",
+    links: [
+      { label: "Price check", href: "/property-assessment" },
+      { label: "Area converter", href: "/calculate-area" },
+      { label: "Measure a plot", href: "/calculate-area-on-maps" },
+      { label: "Home finance", href: "/home-finance" },
+      { label: "Construction cost", href: "/construction-cost" },
+      { label: "Rental yield", href: "/rental-yield" },
+    ],
+  },
+  {
+    title: "Help and news",
+    links: [
+      { label: "Talk to agents", href: "/communication" },
+      { label: "Forum", href: "/forum" },
+      { label: "News", href: "/news" },
+      { label: "Broker Desk", href: "/broker-desk" },
+      { label: "Contact us", href: "/contact-us" },
+      { label: "All pages", href: "/site-map" },
+    ],
+  },
 ];
 
 export function Header() {
@@ -99,16 +126,23 @@ export function Header() {
                 More <ChevronDown className={`size-[15px] transition-transform duration-300 ${more ? "rotate-180" : ""}`} />
               </button>
               {more && (
-                <div id="explore-menu" className="pop-in absolute top-full left-[-16px] pt-[14px]">
-                  <ul className="w-[200px] rounded-[14px] border border-line bg-white p-[6px] shadow-float">
-                    {MORE.map((l) => (
-                      <li key={l.href}>
-                        <Link href={l.href} onClick={() => setMore(false)} className={`block rounded-[9px] px-[12px] py-[9px] text-[14px] transition hover:bg-page ${isActive(l.href) ? "font-medium text-brand-600" : "text-ink"}`}>
-                          {l.label}
-                        </Link>
-                      </li>
+                <div id="explore-menu" className="pop-in absolute top-full left-1/2 ml-[-300px] pt-[14px]">
+                  <div className="grid w-[600px] grid-cols-3 gap-[6px] rounded-[16px] border border-line bg-white p-[14px] shadow-float">
+                    {MORE.map((g) => (
+                      <div key={g.title}>
+                        <p className="px-[10px] pt-[4px] pb-[6px] text-[12.5px] text-muted">{g.title}</p>
+                        <ul>
+                          {g.links.map((l) => (
+                            <li key={l.href}>
+                              <Link href={l.href} onClick={() => setMore(false)} className={`block rounded-[9px] px-[10px] py-[8px] text-[14px] whitespace-nowrap transition hover:bg-page ${isActive(l.href) ? "font-medium text-brand-600" : "text-ink"}`}>
+                                {l.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               )}
             </div>
@@ -165,13 +199,18 @@ export function Header() {
                 {item.label} <ChevronRight className="size-[18px] text-ink/30" />
               </Link>
             ))}
-            <div className="menu-item grid grid-cols-2 gap-x-[16px] pt-[10px]" style={{ animationDelay: "200ms" }}>
-              {MORE.map((l) => (
-                <Link key={l.href} href={l.href} className={`py-[10px] text-[15px] ${isActive(l.href) ? "text-brand-600" : "text-ink/80"}`}>
-                  {l.label}
-                </Link>
-              ))}
-            </div>
+            {MORE.map((g, i) => (
+              <div key={g.title} className="menu-item pt-[18px]" style={{ animationDelay: `${200 + i * 30}ms` }}>
+                <p className="text-[13px] text-muted">{g.title}</p>
+                <div className="mt-[2px] grid grid-cols-2 gap-x-[16px]">
+                  {g.links.map((l) => (
+                    <Link key={l.href} href={l.href} className={`py-[9px] text-[15px] ${isActive(l.href) ? "text-brand-600" : "text-ink"}`}>
+                      {l.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
             <div
               className="menu-item mt-[18px] grid grid-cols-2 gap-[10px]"
               style={{ animationDelay: "300ms" }}

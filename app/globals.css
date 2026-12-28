@@ -1365,31 +1365,34 @@ html.menu-open {
   box-shadow: 0 0 0 4px rgb(239 68 68 / 0.12);
 }
 
-/* ---------- Pakistan market map (components/home/MarketMap.tsx) ---------- */
-.mm-map .maplibregl-ctrl-group { border-radius: 12px; box-shadow: 0 1px 2px rgb(15 42 82 / 0.06), 0 4px 14px -4px rgb(15 42 82 / 0.12); }
-.mm-map .maplibregl-cooperative-gesture-screen { font-family: var(--font-sans); font-size: 14px; }
-.mm-pill {
-  display: flex; flex-direction: column; align-items: center; gap: 0;
-  padding: 4px 10px 5px; border-radius: 10px; cursor: pointer;
-  background: var(--pill); color: var(--pill-ink);
-  font-family: var(--font-sans); line-height: 1.1; white-space: nowrap;
-  box-shadow: 0 1px 2px rgb(11 31 68 / 0.12), 0 6px 14px -6px rgb(11 31 68 / 0.35);
-  border: 1.5px solid rgb(255 255 255 / 0.9);
-  transition: transform 0.16s var(--ease-micro, ease), box-shadow 0.16s ease;
+/* ---------- Street map (components/map/StreetMap.tsx) ---------- */
+.street-map .maplibregl-ctrl-group { border-radius: 12px; box-shadow: 0 1px 2px rgb(15 42 82 / 0.06), 0 4px 14px -4px rgb(15 42 82 / 0.16); }
+.street-map .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.street-map .maplibregl-ctrl-attrib { font-size: 11px; }
+.street-map .maplibregl-cooperative-gesture-screen { font-family: var(--font-sans); font-size: 14px; }
+.map-mark {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap;
+  background: #fff; color: #0b1f44; border: 1px solid #c9d8ea; box-shadow: 0 1px 2px rgb(11 31 68 / 0.1), 0 6px 14px -7px rgb(11 31 68 / 0.4);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
-.mm-pill .mm-name { font-size: 11px; font-weight: 500; opacity: 0.85; }
-.mm-pill .mm-val { font-size: 13px; font-weight: 600; }
-.mm-pill .mm-more { display: none; font-size: 10.5px; font-weight: 500; opacity: 0.85; margin-top: 1px; }
-.mm-pill:hover, .mm-pill:focus-visible { transform: translateY(-2px); z-index: 3; box-shadow: 0 2px 4px rgb(11 31 68 / 0.14), 0 12px 22px -8px rgb(11 31 68 / 0.45); outline: none; }
-.mm-pill:hover .mm-more, .mm-pill:focus-visible .mm-more, .mm-pill.is-sel .mm-more { display: block; }
-.mm-pill.is-sel { border-color: #0b1f44; box-shadow: 0 0 0 2px #0b1f44, 0 12px 22px -8px rgb(11 31 68 / 0.45); }
-.maplibregl-marker:has(.mm-pill:hover), .maplibregl-marker:has(.mm-pill.is-sel) { z-index: 3; }
-@media (max-width: 639px) {
-  .mm-pill { padding: 3px 7px 4px; border-radius: 8px; }
-  .mm-pill .mm-name { font-size: 10px; }
-  .mm-pill .mm-val { font-size: 11.5px; }
-}
-@media (prefers-reduced-motion: reduce) { .mm-pill { transition: none; } }
+/* a wider target than the label itself, for fingers */
+.map-mark::before { content: ""; position: absolute; inset: -7px -4px; }
+.map-mark b { font-weight: 600; font-size: 12px; color: #1875e5; font-variant-numeric: tabular-nums; }
+.map-mark:hover, .map-mark:focus-visible { border-color: #1875e5; outline: none; }
+.map-mark.is-small { padding: 0 9px; min-width: 28px; justify-content: center; }
+.map-mark.is-small:not(:hover, :focus-visible) span { display: none; }
+.map-mark--verified { height: 26px; padding: 0 9px; background: #1875e5; border-color: #fff; color: #fff; font-size: 12.5px; }
+.map-mark--verified:hover, .map-mark--verified:focus-visible { background: #0f5cbd; border-color: #fff; }
+.map-mark--unverified { height: 26px; padding: 0 9px; background: #fff6ea; border-color: #dfa655; color: #7a4700; font-size: 12.5px; }
+.map-mark--unverified:hover, .map-mark--unverified:focus-visible { border-color: #7a4700; }
+.map-mark--corner { width: 14px; height: 14px; padding: 0; background: #fff; border: 3px solid #1875e5; }
+.map-mark--corner span { display: none; }
+.map-mark.is-on { background: #0b1f44; border-color: #fff; color: #fff; }
+.maplibregl-marker:hover, .maplibregl-marker:focus-visible { z-index: 3; }
+.maplibregl-marker.is-on { z-index: 4; }
+/* the map page fills the screen, like an app */
+body:has(.map-page) footer, body:has(.map-page) .listing-dock { display: none; }
 
 /* painted map: labels, city dots and the landmark that lifts when its city is chosen */
 .rm-art { filter: drop-shadow(0 8px 14px rgb(70 84 60 / 0.2)); }

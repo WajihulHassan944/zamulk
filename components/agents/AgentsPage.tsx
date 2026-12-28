@@ -10,7 +10,7 @@ export function AgentsPage() {
     <main className="pb-[44px] lg:pb-[64px]">
       <Wrap className="pt-[24px] lg:pt-[40px]">
         <h1 className="font-display text-[28px] leading-tight font-bold text-ink lg:text-[40px]">Find an agent</h1>
-        <p className="mt-[8px] text-[15px] text-muted">Every agent here is checked. Pick one who knows your area.</p>
+        <p className="mt-[8px] text-[15px] text-muted">A green tick means we have checked their CNIC, licence and office.</p>
         <Directory />
       </Wrap>
       <Wrap className="sec-gap">

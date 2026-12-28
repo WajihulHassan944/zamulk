@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons";
 import { requestContact } from "@/components/LeadGate";
@@ -21,7 +22,7 @@ export function ProjectDetail({ p }: { p: Project }) {
   const ask = (via: "whatsapp" | "call") => requestContact({ id: p.id, agency: p.developer, title: `${unit}, ${p.name}`, via });
   const near = (x: Project) => Number(x.city === p.city) * 2 + Number(x.developer === p.developer);
   const more = projects
-    .filter((x) => x.id !== p.id)
+    .filter((x) => x.id !== p.id && x.approved)
     .sort((a, b) => near(b) - near(a))
     .slice(0, 4);
 
@@ -38,7 +39,7 @@ export function ProjectDetail({ p }: { p: Project }) {
             <p className="mt-[8px] text-[14px] text-muted">
               {p.location} · by {p.developer}
             </p>
-            <Approved noc={p.noc} className="mt-[12px]" />
+            <Approved p={p} className="mt-[12px]" />
 
             <div className="mt-[22px] text-[25px] leading-none font-semibold text-brand-600 tabular-nums">
               {pkr(plan.monthly)}
@@ -71,6 +72,14 @@ export function ProjectDetail({ p }: { p: Project }) {
             </div>
           </div>
         </div>
+        {!p.approved && (
+          <p className="mt-[18px] flex items-start gap-[12px] rounded-[14px] border border-[#f1d9ae] bg-[#FFF6EA] px-[16px] py-[13px] text-[14px] leading-[1.5] text-[#5e3a04]">
+            <ShieldAlert aria-hidden className="mt-px size-[21px] shrink-0 text-[#b46a00]" strokeWidth={1.9} />
+            <span>
+              <b className="font-semibold">This project is not approved yet.</b> The developer has applied for the NOC. Do not pay a booking amount until it is issued.
+            </span>
+          </p>
+        )}
       </Wrap>
 
       <Wrap className="sec-gap">

@@ -3,6 +3,9 @@ export type ProjectStatus = "Launching" | "Under construction" | "Ready to move"
 /** 0 means ready now. */
 export type KeysYear = 0 | 2027 | 2028 | 2029;
 
+export const PROJECT_TYPES = ["Plots", "Apartments", "Villas", "Shops"] as const;
+export type ProjectType = (typeof PROJECT_TYPES)[number];
+
 export type Project = {
   id: string;
   name: string;
@@ -17,6 +20,11 @@ export type Project = {
   units: string[];
   progress: number; // %
   noc: string;
+  /** false while the authority has not issued the NOC yet */
+  approved: boolean;
+  types: ProjectType[];
+  /** bedrooms on offer; empty for plots and shops */
+  beds: number[];
   downPct: number;
   years: number;
   /** When the developer expects to hand over keys. Illustrative until developers confirm their dates. */
@@ -39,6 +47,9 @@ export const projects: Project[] = [
     units: ["10 Marla plots", "2 bed apartments"],
     progress: 12,
     noc: "CDA approved",
+    approved: true,
+    types: ["Plots", "Apartments"],
+    beds: [2],
     downPct: 20,
     years: 3,
     keys: { year: 2029, label: "Dec 2029" },
@@ -60,6 +71,9 @@ export const projects: Project[] = [
     units: ["2, 3 & 4 bed apartments", "Penthouses"],
     progress: 68,
     noc: "RDA approved",
+    approved: true,
+    types: ["Apartments"],
+    beds: [2, 3, 4],
     downPct: 25,
     years: 3,
     keys: { year: 2027, label: "Dec 2027" },
@@ -82,6 +96,9 @@ export const projects: Project[] = [
     units: ["10 Marla villas", "4–5 bed"],
     progress: 100,
     noc: "LDA approved",
+    approved: true,
+    types: ["Villas"],
+    beds: [4, 5],
     downPct: 30,
     years: 2,
     keys: { year: 0, label: "Ready now" },
@@ -103,6 +120,9 @@ export const projects: Project[] = [
     units: ["1–3 bed apartments", "Sky villas"],
     progress: 6,
     noc: "CDA approved",
+    approved: true,
+    types: ["Apartments"],
+    beds: [1, 2, 3],
     downPct: 20,
     years: 3,
     keys: { year: 2029, label: "Dec 2029" },
@@ -124,6 +144,9 @@ export const projects: Project[] = [
     units: ["1 Kanal villas", "5–6 bed"],
     progress: 41,
     noc: "RDA approved",
+    approved: true,
+    types: ["Villas"],
+    beds: [5, 6],
     downPct: 30,
     years: 2,
     keys: { year: 2028, label: "Dec 2028" },
@@ -142,12 +165,115 @@ export const projects: Project[] = [
     units: ["5 & 10 Marla plots", "Commercial"],
     progress: 100,
     noc: "RDA approved",
+    approved: true,
+    types: ["Plots", "Shops"],
+    beds: [],
     downPct: 25,
     years: 1,
     keys: { year: 0, label: "Ready now" },
     plans: [
       { unit: "5 Marla plot", price: 6_500_000 },
       { unit: "10 Marla plot", price: 11_800_000 },
+    ],
+  },
+  {
+    id: "zaiton-gardens-apartments",
+    name: "Zaiton Gardens Apartments",
+    developer: "Ravi Builders",
+    devMark: "RB",
+    city: "Lahore",
+    location: "Johar Town, Lahore",
+    status: "Under construction",
+    img: "/img/project-2.jpg",
+    from: 9_800_000,
+    units: ["1, 2 & 3 bed apartments", "Shops"],
+    progress: 52,
+    noc: "LDA approved",
+    approved: true,
+    types: ["Apartments", "Shops"],
+    beds: [1, 2, 3],
+    downPct: 20,
+    years: 3,
+    keys: { year: 2028, label: "Jun 2028" },
+    plans: [
+      { unit: "1 bed apartment", price: 9_800_000 },
+      { unit: "2 bed apartment", price: 14_900_000 },
+      { unit: "3 bed apartment", price: 21_000_000 },
+    ],
+  },
+  {
+    id: "sahil-tower",
+    name: "Sahil Tower",
+    developer: "Sahil Developers",
+    devMark: "SD",
+    city: "Karachi",
+    location: "Clifton, Karachi",
+    status: "Under construction",
+    img: "/img/project-tower.jpg",
+    from: 24_000_000,
+    units: ["2, 3 & 4 bed apartments"],
+    progress: 35,
+    noc: "SBCA approved",
+    approved: true,
+    types: ["Apartments"],
+    beds: [2, 3, 4],
+    downPct: 25,
+    years: 3,
+    keys: { year: 2028, label: "Dec 2028" },
+    plans: [
+      { unit: "2 bed apartment", price: 24_000_000 },
+      { unit: "3 bed apartment", price: 36_500_000 },
+      { unit: "4 bed apartment", price: 52_000_000 },
+    ],
+  },
+  {
+    id: "chenab-greens",
+    name: "Chenab Greens",
+    developer: "Ravi Builders",
+    devMark: "RB",
+    city: "Faisalabad",
+    location: "Sargodha Road, Faisalabad",
+    status: "Ready to move",
+    img: "/img/project-1.jpg",
+    from: 3_200_000,
+    units: ["3, 5 & 10 Marla plots"],
+    progress: 100,
+    noc: "FDA approved",
+    approved: true,
+    types: ["Plots"],
+    beds: [],
+    downPct: 30,
+    years: 1,
+    keys: { year: 0, label: "Ready now" },
+    plans: [
+      { unit: "3 Marla plot", price: 3_200_000 },
+      { unit: "5 Marla plot", price: 5_100_000 },
+      { unit: "10 Marla plot", price: 9_600_000 },
+    ],
+  },
+  {
+    id: "kiran-meadows",
+    name: "Kiran Meadows",
+    developer: "Sahil Developers",
+    devMark: "SD",
+    city: "Karachi",
+    location: "Scheme 33, Karachi",
+    status: "Launching",
+    img: "/img/project-3.jpg",
+    from: 5_400_000,
+    units: ["120 & 240 sq yd plots", "Villas"],
+    progress: 3,
+    noc: "SBCA approval pending",
+    approved: false,
+    types: ["Plots", "Villas"],
+    beds: [3, 4],
+    downPct: 20,
+    years: 4,
+    keys: { year: 2029, label: "Dec 2029" },
+    plans: [
+      { unit: "120 sq yd plot", price: 5_400_000 },
+      { unit: "240 sq yd plot", price: 10_200_000 },
+      { unit: "120 sq yd villa", price: 17_800_000 },
     ],
   },
 ];
@@ -180,5 +306,9 @@ export const PROJECT_NOTES: Record<string, string> = {
   "dha-valley-homes": "Already built, so you can rent it out as soon as you have the keys. You pay more upfront for that certainty.",
   "zamulk-heights": "Small launch with a short, clean plan. Good for a first investment if you want monthly payments you won’t feel.",
   "bahria-orchard-villas": "Bigger ticket, but villas here have held value through every slowdown. Plan for the 30% down payment.",
-  "capital-greens": "The lowest entry point on Zamulk right now. Short plan, so monthly payments are higher than they look.",
+  "capital-greens": "A low entry point close to the ring road. Short plan, so monthly payments are higher than they look.",
+  "zaiton-gardens-apartments": "Close to the university and the expo centre, so one bed flats here rent quickly. Ask for a unit on a higher floor.",
+  "sahil-tower": "A costlier address, but flats near the sea are easy to resell. Compare the maintenance charges before you book.",
+  "chenab-greens": "The lowest price on this page and ready to build on. The plan is one year, so keep the full amount within reach.",
+  "kiran-meadows": "The approval is still pending. Wait for the NOC before you book, whatever discount is offered.",
 };

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ARTICLES, THREADS, articlePath } from "@/lib/content";
-import { listings } from "@/lib/listings";
+import { pickedListings } from "@/lib/listings";
 import { NETWORK_CATS, PRODUCT_CATS, SERVICE_CATS, VISION360 } from "@/lib/market";
 import { NAV_GROUPS } from "@/lib/nav";
 import { CITIES, PROPERTY_TYPES, SOCIETIES, societyPath } from "@/lib/places";
@@ -40,6 +40,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SERVICE_CATS.map((c) => url(`/services/${c.slug}`, 0.5, "weekly")),
     ...NETWORK_CATS.map((c) => url(`/networks/${c.slug}`, 0.4, "monthly")),
     ...VISION360.map((v) => url(`/vision360/${v.slug}`, 0.5, "monthly")),
-    ...listings.map((l) => url(`${l.path}`, 0.6, "weekly")),
+    ...pickedListings.map((l) => url(`${l.path}`, 0.6, "weekly")),
   ];
 }

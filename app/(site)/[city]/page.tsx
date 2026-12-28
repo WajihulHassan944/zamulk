@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   if (!c) return {};
   return {
     title: `Property for sale and rent in ${c.name}`,
-    description: `${c.listings.toLocaleString("en-PK")} verified houses, flats, plots and commercial properties in ${c.name}. ${c.societies} housing societies, average PKR ${pkrShort(c.avgMarla)} per marla.`,
+    description: `${c.listings.toLocaleString("en-PK")} houses, flats, plots and commercial properties in ${c.name}. ${c.societies} housing societies, average PKR ${pkrShort(c.avgMarla)} per marla.`,
     alternates: { canonical: `/${c.slug}` },
   };
 }
@@ -36,7 +36,7 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
   const c = getCity((await params).city);
   if (!c) notFound();
   const socs = societiesIn(c.slug);
-  const homes = listingsFor({ city: c.name }).slice(0, 6);
+  const homes = listingsFor({ city: c.name }).filter((l) => l.verified).slice(0, 6);
 
   return (
     <main className="pb-[30px]">
@@ -80,7 +80,7 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
       <Wrap className="mt-[54px]">
         <SectionHead eyebrow="Fresh this week" title={homes.length ? `Verified listings in ${c.name}` : `Verified listings near ${c.name}`} sub={homes.length ? undefined : `New ${c.name} listings are being verified. Meanwhile, here are freshly re-confirmed homes in Rawalpindi.`} />
         <div className="mt-[18px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
-          {(homes.length ? homes : listingsFor({}).slice(0, 3)).map((l) => (
+          {(homes.length ? homes : listingsFor({}).filter((l) => l.verified).slice(0, 3)).map((l) => (
             <ListingCard key={l.id} l={l} />
           ))}
         </div>

@@ -7,18 +7,20 @@ import { ArrowRight, Phone, X } from "lucide-react";
 import { WhatsAppIcon } from "./icons";
 import { CONTACT } from "@/lib/site";
 import { TONE } from "./home/tones";
-import { IconAssessment, IconBroker, IconHome, IconKey, IconOverseas, IconProjects } from "./home/ToolIcons";
+import { IconAssessment, IconBroker, IconGavel, IconHome, IconKey, IconOverseas, IconProjects, IconTour } from "./home/ToolIcons";
 
 type Tone = (typeof TONE)[keyof typeof TONE];
 type Service = { id: string; label: string; title: string; desc: string; cta: string; href: string; icon: (p: { dark: string; light: string }) => React.ReactElement; tone: Tone };
 
 const SERVICES: Service[] = [
   { id: "buy", label: "Buy or rent", title: "Buy or rent", desc: "Verified homes, plots and shops.", cta: "Browse homes", href: "/properties/buy", icon: IconHome, tone: TONE.sky },
-  { id: "sell", label: "Sell", title: "Sell your property", desc: "List it free and hear from buyers.", cta: "Add property", href: "/add-property", icon: IconKey, tone: TONE.sand },
+  { id: "sell", label: "Sell", title: "Sell your property", desc: "List it free and hear from buyers.", cta: "Add property", href: "/add-property", icon: IconKey, tone: TONE.mint },
   { id: "projects", label: "New projects", title: "New projects", desc: "Approved launches with payment plans.", cta: "See projects", href: "/projects", icon: IconProjects, tone: TONE.lilac },
+  { id: "auction", label: "Auction", title: "Auction room", desc: "Bid online on checked properties.", cta: "See the lots", href: "/auction-room", icon: IconGavel, tone: TONE.sand },
   { id: "value", label: "Price check", title: "Price check", desc: "What a property is worth today.", cta: "Check a price", href: "/property-assessment", icon: IconAssessment, tone: TONE.mint },
   { id: "overseas", label: "Overseas", title: "Overseas inspections", desc: "We visit and send you a dated report.", cta: "Book a visit", href: "/overseas", icon: IconOverseas, tone: TONE.teal },
   { id: "agents", label: "Agents", title: "Find an agent", desc: "Verified agents who reply fast.", cta: "See agents", href: "/agents", icon: IconBroker, tone: TONE.rose },
+  { id: "tours", label: "360° tours", title: "360° tours", desc: "Walk through a home from anywhere.", cta: "See how it works", href: "/vision360", icon: IconTour, tone: TONE.lilac },
 ];
 
 const N = SERVICES.length;
@@ -164,7 +166,7 @@ export function UnderOneRoof() {
                   <span className="mt-[10px] inline-flex items-center gap-[6px] rounded-full bg-brand-600 px-[14px] py-[7px] text-[12.5px] font-semibold text-white transition group-hover:bg-brand-700 sm:text-[13.5px]">
                     Tap to see <ArrowRight className="size-[15px] transition-transform group-hover:translate-x-[2px]" />
                   </span>
-                  <span className="mt-[6px] hidden text-[12px] text-muted sm:block">6 services</span>
+                  <span className="mt-[6px] hidden text-[12px] text-muted sm:block">{N} services</span>
                 </span>
               </button>
             ) : (

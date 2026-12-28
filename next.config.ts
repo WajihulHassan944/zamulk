@@ -13,6 +13,7 @@ const LEGACY: [string, string][] = [
   ["/blogs", "/blog"],
   ["/blogs/:path*", "/blog"],
   ["/agent/:path*", "/agents"],
+  ["/agents/bahria-associates", "/agents/al-hafiz-properties"],
   ["/auction-room/:path+", "/auction-room"],
   ["/about-agents", "/agents"],
   ["/about-properties", "/properties/buy"],

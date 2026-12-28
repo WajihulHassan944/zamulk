@@ -7,9 +7,6 @@ import { MotionRoot } from "@/components/Motion";
 import { SearchResults } from "@/components/search/SearchResults";
 import { CITIES, PROPERTY_TYPES, PURPOSES, getCity, parseListingSlug, societiesIn } from "@/lib/places";
 
-/** The search filter closest to each page's property type */
-const SEARCH_TYPE: Record<string, string> = { house: "house", flat: "flat", room: "flat", seasonal: "flat", plot: "plot", land: "plot", shop: "shop", office: "shop", building: "shop", warehouse: "shop", farmhouse: "farmhouse" };
-
 export function generateStaticParams() {
   return CITIES.flatMap((c) => PROPERTY_TYPES.flatMap((t) => (t.rent ? PURPOSES : PURPOSES.slice(0, 1)).map((p) => ({ city: c.slug, slug: `${t.slug}-for-${p}` }))));
 }
@@ -29,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { c, type, purpose } = r;
   return {
     title: `${type.plural} for ${purpose} in ${c.name}`,
-    description: `Verified ${type.plural.toLowerCase()} for ${purpose} in ${c.name}, re-confirmed by their agents. Filter by society, size and budget, and contact the agent on WhatsApp.`,
+    description: `${type.plural} for ${purpose} in ${c.name}. See which are verified by Zamulk, filter by society, size and budget, and contact the agent on WhatsApp.`,
     alternates: { canonical: `/${c.slug}/${type.slug}-for-${purpose}` },
   };
 }
@@ -65,7 +62,7 @@ async function Content({ params }: P) {
           }).replace(/</g, "\\u003c"),
         }}
       />
-      <SearchResults purpose={purpose === "rent" ? "rent" : "buy"} base={{ city: c.slug, type: SEARCH_TYPE[type.slug] ?? "" }} heading={label} />
+      <SearchResults purpose={purpose === "rent" ? "rent" : "buy"} base={{ city: c.slug, type: type.slug === "seasonal" ? "flat" : type.slug }} heading={label} />
 
       {socs.length > 0 && (
         <Wrap className="pb-[40px]">

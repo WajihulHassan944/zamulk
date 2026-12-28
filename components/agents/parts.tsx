@@ -4,18 +4,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BadgeCheck, MapPin, Star } from "lucide-react";
+import { BadgeCheck, MapPin, ShieldAlert, Star } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { requestContact } from "@/components/LeadGate";
 import { agencyPath, agentPath, areaLabel, areasFor, teamOf, type Agency, type Broker } from "@/lib/agents";
 import { formatPKR, type Listing } from "@/lib/listings";
 import { delay } from "../motion-utils";
+import { Face } from "./Face";
 
 export const waBtn = "flex items-center justify-center gap-[7px] rounded-[10px] border border-[#9fdab8] bg-white font-medium text-[#12803e] transition-colors hover:bg-[#eefaf3]";
 export const lineBtn = "flex items-center justify-center rounded-[10px] border border-brand-600 font-medium text-brand-600 transition-colors hover:bg-brand-600 hover:text-white";
 const card = "person-card relative flex flex-col rounded-[16px] border border-line bg-white p-[14px] transition-colors duration-300 hover:border-brand-400";
 
 export const Tick = ({ label = "Checked by Zamulk" }: { label?: string }) => <BadgeCheck aria-label={label} className="size-[17px] shrink-0 fill-verified text-white" strokeWidth={2.2} />;
+
+/** Said in words, because a missing tick is easy to miss. */
+export const NotChecked = () => (
+  <span className="inline-flex items-center gap-[5px] rounded-[6px] bg-[#FFF6EA] py-[2px] pr-[8px] pl-[6px] text-[12px] font-semibold whitespace-nowrap text-[#8A5300]">
+    <ShieldAlert aria-hidden className="size-[14px]" strokeWidth={2} /> Not verified
+  </span>
+);
 
 export function Rating({ value, count }: { value: number; count: number }) {
   return (
@@ -46,27 +54,25 @@ export function AgentCard({ b, i = 0 }: { b: Broker; i?: number }) {
     <article className={card} style={delay(i * 50)}>
       <div className="flex gap-[14px]">
         <Link href={agentPath(b)} tabIndex={-1} aria-hidden className="relative h-[96px] w-[84px] shrink-0 overflow-hidden rounded-[12px] bg-page">
-          <Image src={b.photo} alt="" fill sizes="84px" className="object-cover" />
+          <Face name={b.name} photo={b.photo} sizes="84px" className="text-[24px]" />
         </Link>
         <div className="min-w-0 flex-1 text-[13px] leading-[1.5] text-muted">
           <h3 className="flex items-center gap-[6px] text-[15.5px] leading-snug font-semibold text-ink">
             <Link href={agentPath(b)} className="truncate hover:text-brand-600">
               {b.name}
             </Link>
-            <Tick />
+            {b.verified && <Tick />}
           </h3>
           <div className="truncate">{b.agency}</div>
           <div className="truncate">{b.areas.map(areaLabel).join(", ")}</div>
           <div className="flex items-center gap-[10px]">
-            <Rating value={b.rating} count={b.reviews} />
+            {b.verified ? <Rating value={b.rating} count={b.reviews} /> : <NotChecked />}
             <span className="truncate">{b.langs.join(", ")}</span>
           </div>
         </div>
       </div>
       <Facts>
-        <span>
-          <b>{b.deals}</b> deals this year
-        </span>
+        <span>{b.verified ? <><b>{b.deals}</b> deals this year</> : "New on Zamulk"}</span>
         <span>
           Replies in <b>{b.replyMins} min</b>
         </span>
@@ -80,42 +86,49 @@ const TINT = ["bg-[#EAF4FF]", "bg-[#E9F8F1]", "bg-[#FFF6EA]"];
 
 export function Faces({ a }: { a: Agency }) {
   const team = teamOf(a);
-  const faces = team.length ? team.map((b) => b.photo) : ["/img/avatar-1.jpg", "/img/avatar-2.jpg"];
   return (
     <span className="flex items-center text-[13px] text-muted">
-      {faces.map((src) => (
-        <span key={src} className="relative -mr-[8px] size-[32px] overflow-hidden rounded-full bg-page ring-2 ring-white">
-          <Image src={src} alt="" fill sizes="32px" className="object-cover" />
+      {team.map((b) => (
+        <span key={b.id} className="relative -mr-[8px] size-[32px] overflow-hidden rounded-full bg-page ring-2 ring-white">
+          <Face name={b.name} photo={b.photo} sizes="32px" className="text-[11px]" />
         </span>
       ))}
-      <span className="ml-[18px]">{a.team} agents</span>
+      <span className={team.length ? "ml-[18px]" : ""}>
+        {a.team} {a.team === 1 ? "agent" : "agents"}
+      </span>
     </span>
   );
 }
 
-export function AgencyCard({ a, i = 0, area }: { a: Agency; i?: number; area?: string }) {
+/** An agency's mark, or its initials while it has none. */
+export function Mark({ a, className = "" }: { a: Agency; className?: string }) {
+  if (a.logo) return <Image src={a.logo} alt="" width={40} height={36} className="h-[34px] w-[40px] object-contain mix-blend-multiply" />;
+  return <span aria-hidden className={`text-[17px] font-semibold text-[#5b6b82] ${className}`}>{a.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}</span>;
+}
+
+export function AgencyCard({ a, i = 0, area, city }: { a: Agency; i?: number; area?: string; city?: string }) {
   return (
     <article className={card} style={delay(i * 50)}>
       <div className="flex items-center gap-[14px]">
-        <span className={`grid size-[60px] shrink-0 place-items-center rounded-[12px] ${TINT[i % 3]}`}>
-          <Image src={a.logo} alt="" width={40} height={36} className="h-[34px] w-[40px] object-contain mix-blend-multiply" />
+        <span className={`grid size-[60px] shrink-0 place-items-center rounded-[12px] ${a.verified ? TINT[i % 3] : "bg-page"}`}>
+          <Mark a={a} />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-[6px] text-[15.5px] leading-snug font-semibold text-ink">
             <Link href={agencyPath(a)} className="truncate hover:text-brand-600">
               {a.name}
             </Link>
-            <Tick />
+            {a.verified && <Tick />}
           </h3>
           <div className="mt-[3px] flex items-center gap-[5px] text-[13px] text-muted">
             <MapPin className="size-[14px] shrink-0 text-brand-600" strokeWidth={1.8} />
-            <span className="truncate">{areasFor(a, area).join(", ")}</span>
+            <span className="truncate">{areasFor(a, area, city).join(", ")}</span>
           </div>
         </div>
       </div>
       <div className="mt-[13px] flex items-center justify-between gap-[10px] text-[13px] text-muted">
         <Faces a={a} />
-        <Rating value={a.rating} count={a.reviews} />
+        {a.verified ? <Rating value={a.rating} count={a.reviews} /> : <NotChecked />}
       </div>
       <Facts>
         <span>

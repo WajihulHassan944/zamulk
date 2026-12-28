@@ -51,38 +51,6 @@
   font-weight: 500;
 }
 
-/* Freshness badges: honest colour by age */
-.fresh-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #fff;
-  box-shadow: var(--shadow-soft);
-  white-space: nowrap;
-}
-.fresh-badge--new {
-  background: rgb(15 122 58 / 0.95);
-}
-.fresh-badge--week {
-  background: rgb(22 163 74 / 0.88);
-}
-.fresh-badge--old {
-  background: rgb(71 85 105 / 0.88);
-}
-
-/* ───────── Search results ───────── */
-.results-grid {
-  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  transition: grid-template-columns 0.6s var(--ease-premium);
-}
-.results-grid.is-map-wide {
-  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-}
-
 .result-card {
   transition: box-shadow 0.3s var(--ease-out), border-color 0.25s var(--ease-micro), translate 0.3s var(--ease-out);
 }
@@ -350,7 +318,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .results-grid,
   .collapse-row,
   .seg-thumb,
   .lens-thumb,
@@ -1386,20 +1353,6 @@ textarea.ap-input:focus {
   }
 }
 
-/* ───────── Search results: phones and tablets ───────── */
-@media (max-width: 1023px) {
-  .results-grid,
-  .results-grid.is-map-wide {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* the List / Map switch picks one pane */
-  .results-grid:not(.is-map-wide) .map-col {
-    display: none;
-  }
-  .results-grid.is-map-wide .results-main {
-    display: none;
-  }
-}
 .collapse-row {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1472,15 +1425,6 @@ textarea.ap-input:focus {
   }
 }
 
-/* ───────── Listing page: List view swaps the map for ads + price trends ───────── */
-.results-grid.is-list {
-  grid-template-columns: minmax(0, 1fr) 340px;
-}
-@media (max-width: 1023px) {
-  .results-grid.is-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* Property stories */
 .story-ring {
@@ -1550,6 +1494,42 @@ textarea.ap-input:focus {
     overflow-x: auto;
   }
   .marquee-track {
+    animation: none;
+  }
+}
+
+/* Filter and notice panels: up from the bottom on phones, a soft fade on wider screens */
+.sheet-veil {
+  animation: veil-in 0.2s ease both;
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet {
+  animation: sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@media (min-width: 640px) {
+  .sheet {
+    animation-name: sheet-in;
+    animation-duration: 0.24s;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-veil {
     animation: none;
   }
 }
