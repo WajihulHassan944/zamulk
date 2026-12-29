@@ -138,8 +138,14 @@ export function SmartSearch() {
       >
         <div className={`search-bar flex h-[56px] items-center gap-[8px] rounded-[13px] border bg-white pr-[6px] pl-[14px] max-sm:gap-[4px] lg:h-[64px] lg:pr-[8px] lg:pl-[18px] transition ${focus ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#9db8dc]"} ${listening ? "is-listening" : ""}`}>
           {homes ? (
-            <span className="relative flex h-full shrink-0 items-center max-sm:hidden">
-              <CitySelect value={q.city} onChange={(city) => set({ city, area: "", block: "" })} arrow="right-0 mr-[15px] size-[16px]" className="h-[44px] max-w-[130px] cursor-pointer appearance-none rounded-[8px] bg-transparent pr-[22px] text-[15px] font-medium text-ink outline-none focus-visible:bg-brand-50 lg:text-[15.5px]" />
+            <span onFocus={() => setFocus(false)} className="flex h-full shrink-0 items-center max-sm:hidden">
+              <CitySelect
+                value={q.city}
+                onChange={(city) => set({ city, area: "", block: "" })}
+                className="flex h-full items-center"
+                buttonClass="flex h-[44px] max-w-[170px] cursor-pointer items-center gap-[8px] rounded-[8px] text-left text-[15px] font-medium text-ink lg:text-[15.5px]"
+                menuClass="-ml-[15px] lg:-ml-[19px]"
+              />
               <span aria-hidden className="ml-[14px] h-[24px] w-px bg-line" />
             </span>
           ) : null}
@@ -201,7 +207,7 @@ export function SmartSearch() {
 
         {focus && list.length > 0 && (
           <ul id="search-suggest" role="listbox" aria-label="Places" className="pop-in absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(380px,56dvh)] overflow-y-auto overscroll-contain rounded-[14px] border border-line bg-white p-[6px] shadow-float">
-            {!plain(text).trim() && <li className="px-[11px] pt-[6px] pb-[5px] text-[12px] text-muted">{q.city ? `Societies in ${townName(q.city)}` : "Popular places. Type any city in Pakistan."}</li>}
+            {!plain(text).trim() && <li className="px-[11px] pt-[6px] pb-[5px] text-[12px] text-muted">{!q.city ? "Popular places. Type any city in Pakistan." : list.some((p) => p.city === q.city) ? `Societies in ${townName(q.city)}` : `No societies listed in ${townName(q.city)} yet. Popular places:`}</li>}
             {list.map((p, i) => (
               <li key={placeKey(p)} id={`suggest-${i}`} role="option" aria-selected={hi === i} onPointerMove={() => setHi(i)} onClick={() => pick(p)} className={`flex cursor-pointer items-center gap-[10px] rounded-[9px] px-[11px] py-[10px] text-[14.5px] ${hi === i ? "bg-brand-50" : ""}`}>
                 <PlaceRow p={p} right={counts?.get(placeKey(p)) ? `${counts.get(placeKey(p))} ${purpose === "rent" ? "to rent" : "for sale"}` : "None yet"} />

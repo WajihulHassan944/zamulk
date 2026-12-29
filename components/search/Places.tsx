@@ -1,40 +1,21 @@
 "use client";
 
-import { Building2, ChevronDown, Layers, MapPin } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { Building2, Layers, MapPin } from "lucide-react";
+import { Dropdown } from "../ui/Dropdown";
 import { SEARCH_CITIES, hasHomes, type Place } from "@/lib/search";
-import { TOWNS, townName } from "@/lib/towns";
+import { TOWN_OPTIONS } from "@/lib/towns";
 
-const never = () => () => {};
-const useMounted = () => useSyncExternalStore(never, () => true, () => false);
-const MORE = TOWNS.filter((t) => !hasHomes(t.slug)).sort((a, b) => a.name.localeCompare(b.name));
+const NAMED = new Map(TOWN_OPTIONS.map((t) => [t.value, t]));
+/** The cities with homes first, then the rest A to Z. */
+const CITY_OPTIONS = [
+  { value: "", label: "All cities" },
+  ...SEARCH_CITIES.map((c) => NAMED.get(c.slug) ?? { value: c.slug as string, label: c.name as string }),
+  ...TOWN_OPTIONS.filter((t) => !hasHomes(t.value)).sort((x, y) => x.label.localeCompare(y.label)),
+];
 
-/** Every city of Pakistan in one list: the ones with homes first, then the rest A to Z (added once the page is up, to keep it light). */
-export function CitySelect({ value, onChange, className = "", arrow = "" }: { value: string; onChange: (city: string) => void; className?: string; arrow?: string }) {
-  const all = useMounted();
-  return (
-    <>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="City" className={className}>
-        <option value="">All cities</option>
-        {SEARCH_CITIES.map((c) => (
-          <option key={c.slug} value={c.slug}>
-            {c.name}
-          </option>
-        ))}
-        {!all && value && !hasHomes(value) && <option value={value}>{townName(value)}</option>}
-        {all && (
-          <optgroup label="More cities">
-            {MORE.map((t) => (
-              <option key={t.slug} value={t.slug}>
-                {t.name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </select>
-      <ChevronDown aria-hidden className={`pointer-events-none absolute text-ink/65 ${arrow}`} />
-    </>
-  );
+/** Every city of Pakistan, with a box to type in. Sits at the left of the search boxes. */
+export function CitySelect({ value, onChange, className = "", buttonClass, menuClass = "" }: { value: string; onChange: (city: string) => void; className?: string; buttonClass: string; menuClass?: string }) {
+  return <Dropdown label="City" find="Type a city or town" value={value} onChange={onChange} options={CITY_OPTIONS} className={className} buttonClass={buttonClass} menuClass={`w-[272px] text-left ${menuClass}`} />;
 }
 
 const ICON = { city: Building2, family: Layers, area: MapPin };

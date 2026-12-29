@@ -45,5 +45,5 @@ export const ALSO_CALLED: Record<string, string> = {
 const KM = 111.2;
 export const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot((a.lat - b.lat) * KM, (a.lng - b.lng) * KM * Math.cos((a.lat * Math.PI) / 180));
 
-/** For pick lists: every town, its province beside it. */
-export const TOWN_OPTIONS = TOWNS.map((t) => ({ value: t.slug, label: t.name, hint: t.province }));
+/** For pick lists: every town, its province beside it, found by its short or old name too. */
+export const TOWN_OPTIONS = TOWNS.map((t) => ({ value: t.slug, label: t.name, hint: t.province === t.name ? undefined : t.province, also: ALSO_CALLED[t.slug] }));

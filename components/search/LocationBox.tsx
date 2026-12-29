@@ -64,8 +64,14 @@ export function LocationBox({ q, set, purpose, inSheet, plain, className = "" }:
   return (
     <div ref={ref} className={`relative min-w-0 ${className}`}>
       <div className={`flex h-[44px] items-center rounded-[10px] border bg-white transition lg:h-[42px] ${open ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#d9e1ec] hover:border-brand-400"}`}>
-        <span className="relative flex h-full shrink-0 items-center">
-          <CitySelect value={q.city} onChange={(city) => set({ city, area: "", block: "" })} arrow="right-[9px] size-[15px]" className="h-full max-w-[136px] cursor-pointer appearance-none truncate rounded-l-[10px] bg-transparent pr-[28px] pl-[13px] text-[16px] font-medium text-ink outline-none focus-visible:bg-brand-50 sm:text-[13.5px]" />
+        <span onFocus={() => (setOpen(false), setText(""))} className="flex h-full shrink-0 items-center">
+          <CitySelect
+            value={q.city}
+            onChange={(city) => set({ city, area: "", block: "" })}
+            className="h-full"
+            buttonClass="flex h-full max-w-[150px] cursor-pointer items-center gap-[7px] rounded-l-[10px] pr-[9px] pl-[13px] text-left text-[16px] font-medium text-ink sm:text-[13.5px]"
+            menuClass="-ml-px"
+          />
         </span>
         <span aria-hidden className="h-[20px] w-px shrink-0 bg-line" />
         <div className="flex min-w-0 flex-1 items-center gap-[8px] pl-[11px]" onClick={() => input.current?.focus()}>
