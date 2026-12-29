@@ -378,7 +378,7 @@ const GOOD = "bg-[#e7f7ee] text-verified-dark";
 const WAIT = "bg-[#FFF3DC] text-[#8a5300]";
 const BAD = "bg-[#fdecec] text-[#b42318]";
 const CALM = "bg-brand-50 text-brand-700";
-const STATUS: Record<string, string> = { Live: GOOD, Verified: GOOD, Active: GOOD, Approved: GOOD, Available: GOOD, Paid: GOOD, Open: GOOD, Confirmed: GOOD, Published: GOOD, "In review": WAIT, Waiting: WAIT, New: WAIT, Due: WAIT, Draft: WAIT, Booked: CALM, Contacted: CALM, Visiting: CALM, Rejected: BAD, Blocked: BAD, Cancelled: BAD, Hidden: BAD, Overdue: BAD };
+const STATUS: Record<string, string> = { Replied: GOOD, "Visit planned": CALM, "Offer made": "bg-[#f0ecfc] text-[#5b3fc0]", Live: GOOD, Verified: GOOD, Active: GOOD, Approved: GOOD, Available: GOOD, Paid: GOOD, Open: GOOD, Confirmed: GOOD, Published: GOOD, "In review": WAIT, Waiting: WAIT, New: WAIT, Due: WAIT, Draft: WAIT, Booked: CALM, Contacted: CALM, Visiting: CALM, Rejected: BAD, Blocked: BAD, Cancelled: BAD, Hidden: BAD, Overdue: BAD };
 export const Status = ({ children }: { children: string }) => <span className={`inline-block rounded-full px-[10px] py-[3px] text-[12.5px] whitespace-nowrap ${STATUS[children] ?? "bg-page text-ink/70"}`}>{children}</span>;
 
 /** Steady example numbers for charts until there is a server: the same every time, never random. */

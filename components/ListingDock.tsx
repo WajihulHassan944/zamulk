@@ -93,7 +93,7 @@ function DockBtn({ label, on, count, onClick, children, primary }: { label: stri
   );
 }
 
-function CompareTable({ items, onClose }: { items: Listing[]; onClose: () => void }) {
+export function CompareTable({ items, onClose }: { items: Listing[]; onClose: () => void }) {
   const ppm = (l: Listing) => Math.round(l.price / Math.max(1, l.marla));
   const best = (vals: number[], low = true) => (low ? Math.min(...vals) : Math.max(...vals));
   const rows: [string, (l: Listing) => string, ((l: Listing) => number)?, boolean?][] = [

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Enquiries } from "@/components/account/AccountPages";
+import { Enquiries } from "@/components/account/Enquiries";
 
 export const metadata: Metadata = { title: "Enquiries" };
 

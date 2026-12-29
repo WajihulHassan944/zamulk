@@ -73,7 +73,7 @@ export const developer = {
   addProject: (p: DevProject) => (load(), set({ projects: [p, ...state.projects] })),
   editProject: (id: string, patch: Partial<DevProject>) => (load(), set({ projects: state.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
   addUnits: (units: Unit[]) => (load(), set({ units: [...units, ...state.units] })),
-  setUnit: (id: string, to: UnitState) => (load(), set({ units: state.units.map((u) => (u.id === id ? { ...u, state: to, buyer: to === "Available" ? undefined : u.buyer, paid: to === "Sold" ? Math.max(1, u.paid) : 0 } : u)) })),
+  setUnit: (id: string, to: UnitState, buyer?: string) => (load(), set({ units: state.units.map((u) => (u.id === id ? { ...u, state: to, buyer: to === "Available" ? undefined : (buyer ?? u.buyer), paid: to === "Sold" ? Math.max(1, u.paid) : 0 } : u)) })),
   setLead: (id: string, to: LeadState) => (load(), set({ leads: state.leads.map((l) => (l.id === id ? { ...l, state: to } : l)) })),
 };
 

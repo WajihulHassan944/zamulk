@@ -5,12 +5,11 @@ import { BadgeCheck, CalendarDays, CheckCircle2, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "../icons";
 import { requestContact } from "../LeadGate";
-import { account } from "@/lib/account";
+import { account, VISIT_TIMES as TIMES } from "@/lib/account";
 import { agentFor, agentPath } from "@/lib/agents";
 import { Face } from "../agents/Face";
 import { NotChecked } from "../agents/parts";
 
-const TIMES = ["10:00 AM", "12:00 PM", "3:00 PM", "5:00 PM"];
 
 /** Sticky agent card with an inline "Book a visit" picker for the next five days. */
 export function ContactCard({ id, title, agency, city, replyMins }: { id: string; title: string; agency: string; city: string; replyMins: number }) {

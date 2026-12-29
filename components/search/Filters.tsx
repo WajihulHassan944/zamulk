@@ -21,7 +21,7 @@ export type FilterProps = { purpose: Purpose; q: Query; set: (next: Partial<Quer
 const chip = (on: boolean) => `h-[38px] rounded-[9px] border px-[13px] text-[13.5px] whitespace-nowrap transition ${on ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-[#d9e1ec] text-ink hover:border-brand-400"}`;
 const box = "h-[44px] w-full min-w-0 rounded-[10px] border border-[#d9e1ec] bg-white px-[13px] text-[16px] text-ink outline-none transition placeholder:text-muted focus:border-brand-400 focus:ring-4 focus:ring-brand-400/15 sm:text-[14px]";
 
-function Part({ title, side, children }: { title: string; side?: ReactNode; children: ReactNode }) {
+export function Part({ title, side, children }: { title: string; side?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={title} className="border-t border-line pt-[18px] pb-[20px] first:border-0 first:pt-0 last:pb-0">
       <div className="mb-[11px] flex min-h-[24px] items-center justify-between gap-[12px]">
@@ -70,7 +70,7 @@ export function TypePanel({ purpose, q, set }: FilterProps) {
 }
 
 /** Shows a tidy figure at rest and exactly what is typed while it is being edited. */
-function Figure({ label, value, show, read, onChange, hint }: { label: string; value: number; show: (n: number) => string; read: (t: string) => number; onChange: (n: number) => void; hint: string }) {
+export function Figure({ label, value, show, read, onChange, hint }: { label: string; value: number; show: (n: number) => string; read: (t: string) => number; onChange: (n: number) => void; hint: string }) {
   const [text, setText] = useState<string | null>(null);
   return (
     <label className="block min-w-0">
@@ -177,7 +177,7 @@ export function RoomsPanel({ q, set }: FilterProps) {
   );
 }
 
-function OneOf<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
+export function OneOf<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-[7px]">
       {options.map((o) => (
@@ -241,7 +241,7 @@ const isPlots = (q: Query) => groupOf(q.type) === "plots";
 
 const ADVANCED: (keyof Query)[] = ["rmin", "rmax", "face", "road", "age", "floor", "has", "maker"];
 
-function Several({ label, all, value, onChange }: { label: string; all: readonly string[]; value: string; onChange: (v: string) => void }) {
+export function Several({ label, all, value, onChange }: { label: string; all: readonly string[]; value: string; onChange: (v: string) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-[7px]">
       {all.map((x) => {
@@ -257,7 +257,7 @@ function Several({ label, all, value, onChange }: { label: string; all: readonly
 }
 
 /** A list too long for buttons, with a box to type in. Long names wrap instead of running out of the panel. */
-function Pick({ label, find, value, onChange, options }: { label: string; find: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string; also?: string }[] }) {
+export function Pick({ label, find, value, onChange, options }: { label: string; find: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string; also?: string }[] }) {
   return <Dropdown label={label} find={find} value={value} onChange={onChange} options={options} buttonClass={`${box} flex items-center gap-[8px] text-left hover:border-brand-400`} menuClass="w-full [&_[role=option]]:whitespace-normal" />;
 }
 

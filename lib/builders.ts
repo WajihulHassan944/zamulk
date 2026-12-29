@@ -17,4 +17,3 @@ const fromProjects = (name: string): Builder => {
 };
 export const BUILDERS: Builder[] = [...MAKERS.map(fromMaker).filter((b) => b.societies.length), ...[...new Set(projects.map((p) => p.developer))].map(fromProjects)];
 export const getBuilder = (slug: string) => BUILDERS.find((b) => b.slug === slug);
-export const builderPath = (name: string) => `/developers/${slugify(name)}`;

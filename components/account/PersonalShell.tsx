@@ -21,7 +21,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
 
 function Frame({ children }: { children: ReactNode }) {
   const { user, visits } = useAccount();
-  const { saved } = useShortlist();
+  const { saved, leads } = useShortlist();
   const router = useRouter();
   if (!user) return null;
   const home = { href: "/account", label: "Overview", icon: LayoutGrid };
@@ -32,7 +32,7 @@ function Frame({ children }: { children: ReactNode }) {
     <DashShell
       home="/account"
       groups={[
-        { title: "Buying", links: [home, saves, visit, { href: "/account/enquiries", label: "Enquiries", icon: MessageCircle }, { href: "/account/auction", label: "Auction room", icon: Gavel }] },
+        { title: "Buying", links: [home, saves, visit, { href: "/account/enquiries", label: "Enquiries", icon: MessageCircle, count: new Set(leads.map((l) => l.id)).size }, { href: "/account/auction", label: "Auction room", icon: Gavel }] },
         { title: "Selling", links: [mine, { href: "/account/add", label: "Add property", icon: Plus }] },
         { title: "Useful", links: [{ href: "/account/calculators", label: "Calculators", icon: Calculator }, { href: "/account/settings", label: "Settings", icon: Settings }] },
       ]}

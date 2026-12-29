@@ -280,6 +280,8 @@ export const projects: Project[] = [
 
 export const getProject = (id: string) => projects.find((p) => p.id === id);
 export const projectPath = (p: Pick<Project, "id">) => `/projects/${p.id}`;
+/** The page of whoever is building it: every project they have. */
+export const developerPath = (name: string) => `/developers/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
 /** First year of instalments on every plan shown on the site. */
 export const PLAN_START = 2027;

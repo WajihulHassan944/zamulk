@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
-import { pkr, planOf, projectPath, type Project } from "@/lib/projects";
+import { developerPath, pkr, planOf, projectPath, type Project } from "@/lib/projects";
 import { delay } from "../motion-utils";
 
 /** Approval line used wherever a project is listed. */
@@ -28,6 +28,12 @@ export function ProjectCard({ p, i = 0 }: { p: Project; i?: number }) {
             {p.name}
           </Link>
         </h3>
+        <div className="mt-[2px] truncate text-[13px] text-ink">
+          By{" "}
+          <Link href={developerPath(p.developer)} className="relative z-10 font-medium text-brand-700 hover:underline">
+            {p.developer}
+          </Link>
+        </div>
         <div className="mt-[2px] truncate text-[13px] text-muted">{p.location}</div>
 
         <div className="mt-[12px] text-[19px] leading-none font-semibold text-brand-600 tabular-nums">

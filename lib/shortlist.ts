@@ -5,8 +5,9 @@
  * and the contact details a visitor shared once to reach agents (so we can track every enquiry as a lead).
  */
 import { useSyncExternalStore } from "react";
+import { SAMPLE_ASKED, enquiry, sampleLeads } from "./enquiries";
 
-type State = { saved: string[]; compare: string[]; recent: string[]; lead: { name: string; phone: string } | null; leads: { id: string; via: string; at: number }[] };
+type State = { saved: string[]; compare: string[]; recent: string[]; lead: { name: string; phone: string } | null; leads: { id: string; via: string; at: number; /** the question they sent */ ask?: string }[] };
 const KEY = "zamulk-shortlist-v1";
 const EMPTY: State = { saved: [], compare: [], recent: [], lead: null, leads: [] };
 
@@ -68,10 +69,13 @@ export const shortlist = {
   /** Fills an empty shortlist for the sample account, and takes the same homes out again when it signs out. */
   sample(on: boolean) {
     load();
-    if (!on) return set({ saved: state.saved.filter((x) => !SAMPLE_HOMES.includes(x)), leads: state.leads.filter((l) => !SAMPLE_HOMES.includes(l.id)) });
+    if (!on) {
+      enquiry.sample(false);
+      return set({ saved: state.saved.filter((x) => !SAMPLE_HOMES.includes(x)), leads: state.leads.filter((l) => !SAMPLE_ASKED.includes(l.id)) });
+    }
     if (state.saved.length || state.leads.length) return;
-    const hour = 3_600_000;
-    set({ saved: SAMPLE_HOMES, leads: SAMPLE_HOMES.slice(0, 2).map((id, i) => ({ id, via: i ? "call" : "whatsapp", at: Date.now() - (i * 20 + 3) * hour })) });
+    enquiry.sample(true);
+    set({ saved: SAMPLE_HOMES, leads: sampleLeads() });
   },
   clearCompare: () => set({ compare: [] }),
   viewed(id: string) {
@@ -83,8 +87,8 @@ export const shortlist = {
     load();
     set({ lead });
   },
-  logLead(id: string, via: string) {
+  logLead(id: string, via: string, ask?: string) {
     load();
-    set({ leads: [{ id, via, at: Date.now() }, ...state.leads].slice(0, 50) });
+    set({ leads: [{ id, via, at: Date.now(), ask }, ...state.leads].slice(0, 50) });
   },
 };

@@ -57,7 +57,7 @@ const footerCols: { title: string; links: [string, string][] }[] = [
   { title: "Resources", links: [["Area Guides", "/all-cities"], ["Societies", "/societies"], ["Market Insights", "/real-estate-reports"], ["News & Updates", "/news"], ["Forum", "/forum"], ["Area Calculator", "/calculate-area"], ["Price Assessment", "/property-assessment"]] },
   {
     title: "Company",
-    links: [["About Zamulk", "/about-us"], ["Contact Us", "/contact-us"], ["Careers", "/careers"], ["Advertise", "/advertise-with-us"], ["Privacy Policy", "/privacy-policy"], ["Terms & Conditions", "/terms-conditions"], ["Site Map", "/site-map"]],
+    links: [["About Zamulk", "/about-us"], ["Contact Us", "/contact-us"], ["Careers", "/careers"], ["Advertise", "/advertise-with-us"], ["Privacy Policy", "/privacy-policy"], ["Terms & Conditions", "/terms-conditions"], ["Photo Credits", "/photo-credits"], ["Site Map", "/site-map"]],
   },
 ];
 

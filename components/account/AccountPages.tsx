@@ -6,9 +6,8 @@ import type { ReactNode } from "react";
 import { CalendarDays, Calculator, Camera, CircleCheck, Eye, Gavel, Heart, House, MessageCircle, Tag, Wallet } from "lucide-react";
 import { Card, Greeting, Initials, Kpi, MoreLink, Nothing, PageTitle, SampleNote, Stats, Status, TrendChart, series, total } from "../dash/kit";
 import { HomeCard } from "../home/HomeListings";
-import { WhatsAppIcon } from "../icons";
-import { requestContact } from "../LeadGate";
 import { EXAMPLES, account, useAccount } from "@/lib/account";
+import { PEOPLE } from "@/lib/enquiries";
 import { formatPKR, listings, type Listing } from "@/lib/listings";
 import { BUY } from "@/lib/routes";
 import { useShortlist } from "@/lib/shortlist";
@@ -23,7 +22,8 @@ function useMine() {
     homes: byId(saved),
     seen: byId(recent),
     visits: visits.flatMap((v) => (home(v.id) ? [{ ...v, home: home(v.id)! }] : [])),
-    asked: leads.flatMap((l) => (home(l.id) ? [{ ...l, home: home(l.id)! }] : [])),
+    /** Homes, however many times they were asked about */
+    asked: new Set(leads.filter((l) => home(l.id)).map((l) => l.id)).size,
   };
 }
 
@@ -53,14 +53,6 @@ const TIPS = [
   { icon: Wallet, title: "Keep the price current", sub: "Check it against the area each month" },
   { icon: CircleCheck, title: "Confirm it is still for sale", sub: "Once a week keeps the listing live" },
 ];
-/** Example enquiries, so a seller can see where they will appear. */
-const ASKED = [
-  { name: "Usman Baig", msg: "Can I visit the 10 Marla house on Sunday?", ago: "12 min" },
-  { name: "Hira Tahir", msg: "Is the E-11 flat furnished?", ago: "2 h" },
-  { name: "Fahad Raza", msg: "What is your final price for the house?", ago: "Yesterday" },
-];
-
-
 export function Overview() {
   const { user, listings: listed } = useAccount();
   const { homes, seen, visits, asked } = useMine();
@@ -72,7 +64,7 @@ export function Overview() {
       <div className="grid grid-cols-2 gap-[10px] lg:grid-cols-4 lg:gap-[20px]">
         <Kpi icon={Heart} label="Saved homes" value={String(homes.length)} href="/account/saved" />
         <Kpi icon={CalendarDays} label="Visits" value={String(visits.length)} href="/account/visits" />
-        <Kpi icon={MessageCircle} label="Enquiries" value={String(asked.length)} href="/account/enquiries" />
+        <Kpi icon={MessageCircle} label="Enquiries" value={String(asked)} href="/account/enquiries" />
         <Kpi icon={Tag} label="My properties" value={String(mine.length)} href="/account/listings" />
       </div>
       <div className="grid grid-cols-1 items-start gap-[16px] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-[20px] xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -225,31 +217,6 @@ export function Visits() {
   );
 }
 
-const ago = (at: number) => new Date(at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-export function Enquiries() {
-  const { asked } = useMine();
-  return (
-    <>
-      <PageTitle title="Enquiries" sub={asked.length ? "Agents you have called or messaged." : undefined} />
-      <Card>
-        {asked.length ? (
-          <ul>
-            {asked.map((e) => (
-              <Line key={e.at} l={e.home} when={`${e.via === "whatsapp" ? "WhatsApp" : "Call"} to ${e.home.agency}, ${ago(e.at)}`} tag="Contacted">
-                <button type="button" onClick={() => requestContact({ id: e.home.id, agency: e.home.agency, title: e.home.title, via: "whatsapp" })} className={act}>
-                  <WhatsAppIcon className="size-[16px] text-[#1faa53]" /> Message again
-                </button>
-              </Line>
-            ))}
-          </ul>
-        ) : (
-          <Nothing text="Agents you call or message from a property page show up here." href={BUY} cta="Browse homes" />
-        )}
-      </Card>
-    </>
-  );
-}
-
 /** Also the developer's listings page, with its own Add property link. */
 export function MyProperties({ add = "/account/add" }: { add?: string }) {
   const mine = useAccount().listings;
@@ -297,16 +264,16 @@ export function MyProperties({ add = "/account/add" }: { add?: string }) {
       </Card>
       </div>
       <div className="space-y-[16px] lg:space-y-[20px]">
-        <Card title="People asking">
+        <Card title="People asking" action={add === "/account/add" && <MoreLink href="/account/enquiries?tab=people">See all</MoreLink>}>
           <ul>
-            {ASKED.map((m) => (
-              <li key={m.name} className="flex items-center gap-[12px] border-t border-line py-[11px] first:border-0 first:pt-0 last:pb-0">
+            {PEOPLE.slice(0, 3).map((m) => (
+              <li key={m.id} className="flex items-center gap-[12px] border-t border-line py-[11px] first:border-0 first:pt-0 last:pb-0">
                 <Initials name={m.name} className="size-[40px] text-[13.5px]" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-semibold text-ink">{m.name}</span>
-                  <span className="line-clamp-2 text-[13px] leading-snug text-muted">{m.msg}</span>
+                  <span className="line-clamp-2 text-[13px] leading-snug text-muted">{m.said.findLast((x) => !x.me)?.text}</span>
                 </span>
-                <span className="shrink-0 self-start pt-[2px] text-[12.5px] text-muted">{m.ago}</span>
+                <span className="shrink-0 self-start pt-[2px] text-[12.5px] text-muted">{m.hours < 1 ? `${Math.round(m.hours * 60)} min` : m.hours < 24 ? `${m.hours} h` : "Yesterday"}</span>
               </li>
             ))}
           </ul>

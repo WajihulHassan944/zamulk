@@ -28,6 +28,8 @@ export type MyListing = {
   id: string; title: string; place: string; price: number; purpose: "Sell" | "Rent"; img: string;
   status: "In review" | "Live" | "Rejected" | "Sold"; views: number; enquiries: number; added: string; owner?: string;
 };
+/** When an agent can show a home */
+export const VISIT_TIMES = ["10:00 AM", "12:00 PM", "3:00 PM", "5:00 PM"];
 export type Visit = { id: string; day: string; time: string; owner?: string };
 /** `me` is the phone number of whoever is signed in. */
 type State = { accounts: User[]; me: string | null; listings: MyListing[]; visits: Visit[] };

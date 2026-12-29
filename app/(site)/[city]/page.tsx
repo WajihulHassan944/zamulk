@@ -5,9 +5,9 @@ import { Suspense } from "react";
 import { HelpBand, SectionHead, Wrap } from "@/components/site/kit";
 import { CityBanner, PopularSearches } from "@/components/site/CityParts";
 import { ListingCard, listingsFor } from "@/components/site/ListingCard";
-import { SocietyList } from "@/components/site/SocietyList";
+import { SocietyCards } from "@/components/site/SocietyList";
 import { MotionRoot } from "@/components/Motion";
-import { societyRows } from "@/lib/browse";
+import { dotsOf, societyRows } from "@/lib/browse";
 import { cityStats } from "@/lib/cityStats";
 import { CITIES, PROPERTY_TYPES, getCity } from "@/lib/places";
 import { cityRate, pkr } from "@/lib/rates";
@@ -64,9 +64,14 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
 
       {rows.length > 0 && (
         <Wrap className="mt-[54px]">
-          <SectionHead title={`Societies in ${c.name}`} sub="Tap a society to open its phases." />
+          <SectionHead title={`Societies in ${c.name}`} sub="Where each one is, who made it, and what it costs today." />
           <div className="mt-[18px]">
-            <SocietyList rows={rows} city={c.name} />
+            <SocietyCards rows={rows.slice(0, 6)} dots={dotsOf(c.slug)} city={{ slug: c.slug, name: c.name }} />
+            {rows.length > 6 && (
+              <Link href={`/societies/${c.slug}`} className="mt-[16px] inline-flex h-[42px] items-center rounded-[10px] border border-line px-[18px] text-[14px] font-medium text-ink transition hover:border-brand-400">
+                All {rows.length} societies in {c.name}
+              </Link>
+            )}
           </div>
         </Wrap>
       )}

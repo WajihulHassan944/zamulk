@@ -2,6 +2,7 @@
  * One set of search filters, kept in the URL: /properties/buy?city=lahore&area=dha-phase-6&type=house&max=30000000&beds=4,5
  * The homepage search, the results page, the map and the city pages all read and write it.
  */
+import { SIZES } from "./sizes";
 import { AREAS, areaOf, slugify, type Area } from "./areas";
 import { AGES, FLOORS, NEARBY, ROOMS, SAFETY, SUPPLY, detailsOf } from "./details";
 import { groupOf, kindOf, typeLabel, type Kind } from "./kinds";
@@ -78,13 +79,7 @@ export const TYPES = [
   { value: "farmhouse", label: "Farmhouse", plural: "Farmhouses" },
 ] as const;
 
-export const SIZES = [
-  { value: "5", label: "5 Marla", from: 0, to: 6 },
-  { value: "8", label: "7 – 8 Marla", from: 6.01, to: 8.9 },
-  { value: "10", label: "10 Marla", from: 9, to: 14 },
-  { value: "20", label: "1 Kanal", from: 15, to: 25 },
-  { value: "40", label: "2 Kanal +", from: 26, to: Infinity },
-];
+export { SIZES };
 
 const L = 100_000;
 const CR = 10_000_000;

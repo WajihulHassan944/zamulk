@@ -370,6 +370,14 @@ html[data-scrolled] .site-header {
     scale: 0.96;
   }
 }
+.pop-fade {
+  animation: pop-fade 0.35s ease-out both;
+}
+@keyframes pop-fade {
+  from {
+    opacity: 0;
+  }
+}
 .pop-out {
   opacity: 0;
   scale: 0.96;

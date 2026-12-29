@@ -11,7 +11,7 @@ import { Choice, Field, Labelled } from "../ui/Field";
 import { Sheet } from "../ui/Sheet";
 import { TownSelect } from "../ui/TownSelect";
 import { account, useAccount } from "@/lib/account";
-import { LEAD_STATES, SAMPLE_COMPANY, UNIT_STATES, developer, planFor, useDeveloper, type DevLead, type DevProject, type LeadState, type Unit, type UnitState } from "@/lib/developer";
+import { SAMPLE_COMPANY, UNIT_STATES, developer, planFor, useDeveloper, type DevProject, type Unit, type UnitState } from "@/lib/developer";
 import { pkr } from "@/lib/projects";
 import { townName } from "@/lib/towns";
 
@@ -266,41 +266,6 @@ export function DevUnits() {
           <button type="button" onClick={() => setMost(most + 30)} className={`${small} mt-[14px]`}>
             Show more ({list.length - most})
           </button>
-        )}
-      </Card>
-    </>
-  );
-}
-
-export function DevEnquiries() {
-  const { projects, leads } = useDeveloper();
-  const [tab, setTab] = useState<LeadState | "All">("All");
-  const list = leads.filter((l) => tab === "All" || l.state === tab);
-  const name = (l: DevLead) => projects.find((p) => p.id === l.project)?.name;
-  return (
-    <>
-      <PageTitle title="Enquiries" sub="Move each person along as you speak to them.">
-        <Pills label="Status" value={tab} options={["All", ...LEAD_STATES] as const} onChange={setTab} />
-      </PageTitle>
-      <Card>
-        {list.length ? (
-          <ul>
-            {list.map((l) => (
-              <li key={l.id} className={`flex flex-wrap items-center gap-x-[14px] gap-y-[8px] ${line}`}>
-                <Initials name={l.name} className="size-[42px] text-[14px]" />
-                <span className="min-w-0 flex-1 basis-[190px]">
-                  <span className="block text-[14.5px] font-semibold text-ink">{l.name}</span>
-                  <span className="block text-[13.5px] text-ink">{l.wants}</span>
-                  <span className="block truncate text-[13px] text-muted">
-                    {name(l)} · {l.from} · {l.ago}
-                  </span>
-                </span>
-                <Dropdown<LeadState> label={`Status of ${l.name}`} className="w-[140px]" align="right" value={l.state} onChange={(to) => developer.setLead(l.id, to)} options={LEAD_STATES.map((s) => ({ value: s, label: s }))} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Nothing text="Nobody here right now." />
         )}
       </Card>
     </>

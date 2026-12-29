@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Lock, Phone, ShieldCheck, X } from "lucide-react";
 import { WhatsAppIcon } from "./icons";
+import { showPhone, useAccount } from "@/lib/account";
 import { shortlist, useShortlist } from "@/lib/shortlist";
 import { CONTACT } from "@/lib/site";
 
@@ -11,16 +12,16 @@ import { CONTACT } from "@/lib/site";
  * name and mobile number; after that, contact opens straight away. Every contact is logged as a lead
  * (shown to the agency in Broker Desk) and routed through the Zamulk WhatsApp line so it can be tracked.
  */
-type Req = { id: string; agency: string; title: string; via: "whatsapp" | "call" };
+type Req = { id: string; agency: string; title: string; via: "whatsapp" | "call"; /** one question, instead of the general message */ ask?: string };
 const listeners = new Set<(r: Req) => void>();
 export const requestContact = (r: Req) => listeners.forEach((f) => f(r));
 
 const waNumber = CONTACT.whatsapp.replace(/\D/g, "");
 
 function act(r: Req, lead: { name: string; phone: string }) {
-  shortlist.logLead(r.id, r.via);
+  shortlist.logLead(r.id, r.via, r.ask);
   if (r.via === "whatsapp") {
-    const text = `Assalam o Alaikum, I'm ${lead.name} (${lead.phone}). I'm interested in "${r.title}" listed by ${r.agency} on Zamulk. Ref: ${r.id}`;
+    const text = `Assalam o Alaikum, I'm ${lead.name} (${lead.phone}). ${r.ask ? `About "${r.title}" listed by ${r.agency} on Zamulk: ${r.ask}` : `I'm interested in "${r.title}" listed by ${r.agency} on Zamulk.`} Ref: ${r.id}`;
     window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   } else {
     window.location.href = `tel:${CONTACT.phones[0].replace(/\s/g, "")}`;
@@ -55,7 +56,10 @@ export function ContactButtons({ id, agency, title, size = "md", className = "" 
 
 /** Mounted once in the site layout. */
 export function LeadGate() {
-  const { lead } = useShortlist();
+  const { lead: given } = useShortlist();
+  const { user } = useAccount();
+  // Someone signed in has told us already
+  const lead = user ? { name: user.name, phone: showPhone(user.phone).replace(/\s/g, "") } : given;
   const [req, setReq] = useState<Req | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -64,7 +68,7 @@ export function LeadGate() {
   const leadRef = useRef(lead);
   useEffect(() => {
     leadRef.current = lead;
-  }, [lead]);
+  });
 
   useEffect(() => {
     const f = (r: Req) => {
