@@ -82,6 +82,9 @@ export const BUSINESSES: Business[] = [
   { id: "b9", kind: "marriage-halls", name: "Shalimar Grand Hall", city: "Lahore", area: "Canal Road", from: 2_700, unit: "per head", rating: 4.6, img: "/img/project-2.jpg", perks: ["1,000 guests", "Generator", "Décor packages"] },
 ];
 
+/** Bids sit close together, so they are written out in full: PKR 1.185 Crore. */
+export const bidPrice = (n: number) => (n >= 10_000_000 ? `PKR ${+(n / 10_000_000).toFixed(4)} Crore` : `PKR ${+(n / 100_000).toFixed(2)} Lakh`);
+
 export type Lot = {
   id: string; title: string; place: string; society: string; city: string; img: string; area: string;
   reserve: number; current: number; market: number; bids: number; endsInMin: number; step: number;

@@ -3,7 +3,7 @@
  * the outlines sit in outlines.json, which only the map loads.
  */
 import raw from "./areas.json";
-import { CITIES } from "./places";
+import { townName } from "./towns";
 
 export const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -32,13 +32,13 @@ function blocksOf(city: string, name: string) {
   const own = BLOCKS[`${city}/${name}`];
   if (own) return own;
   if (/^[B-I]-\d+$/.test(name)) return [1, 2, 3, 4].map((n) => `${name}/${n}`);
-  if (/Road$|^Saddar$|^Blue Area$|^Bani Gala$/.test(name)) return ["Main road side", "Inner street"];
+  if (city === "murree" || / Cantt$|^Down Town|^Koh-e/.test(name) || /Road$|^Saddar$|^Blue Area$|^Bani Gala$/.test(name)) return ["Main road side", "Inner street"];
   if (/^DHA/.test(name)) return city === "karachi" ? ["Khayaban-e-Shahbaz", "Khayaban-e-Bukhari", "Khayaban-e-Ittehad"] : (city === "lahore" ? ["Block A", "Block B", "Block D", "Block K"] : ["Sector A", "Sector B", "Sector C", "Sector E"]);
   return ["Block A", "Block B", "Block C", "Block D"];
 }
 
 export const AREAS: Area[] = Object.entries(raw as unknown as Record<string, [string, number, number][]>).flatMap(([city, list]) => {
-  const cityName = CITIES.find((c) => c.slug === city)!.name;
+  const cityName = townName(city)!;
   return list.map(([name, lat, lng]) => ({ slug: slugify(name), name, city, cityName, lat, lng, blocks: blocksOf(city, name) }));
 });
 

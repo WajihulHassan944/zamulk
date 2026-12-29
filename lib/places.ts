@@ -9,7 +9,7 @@ export type City = {
   name: string;
   province: string;
   img: string;
-  avgMarla: number; // median asking price per marla for houses, PKR (the five largest cities come from lib/rates.json; Multan, Peshawar and Gujranwala match ELSEWHERE in lib/listings.ts)
+  avgMarla: number; // asking price per marla for houses, PKR. The five largest cities come from lib/rates.json and are shown; the rest only price sample homes (ELSEWHERE in lib/listings.ts)
   trend: number; // % change, 12 months
   blurb: string;
 };
@@ -23,12 +23,12 @@ export const CITIES: City[] = [
   { slug: "multan", name: "Multan", province: "Punjab", img: "/img/px/city-multan.webp", avgMarla: 1_600_000, trend: 8.6, blurb: "DHA Multan and Royal Orchard leading South Punjab’s growth." },
   { slug: "peshawar", name: "Peshawar", province: "Khyber Pakhtunkhwa", img: "/img/px/city-peshawar.webp", avgMarla: 2_200_000, trend: 5.8, blurb: "Hayatabad and Regi Model Town, with DHA Peshawar maturing fast." },
   { slug: "gujranwala", name: "Gujranwala", province: "Punjab", img: "/img/listing-3.jpg", avgMarla: 1_700_000, trend: 6.2, blurb: "Citi Housing and DC Colony serving a busy trading city." },
-  { slug: "sialkot", name: "Sialkot", province: "Punjab", img: "/img/listing-4.jpg", avgMarla: 590_000, trend: 7.1, blurb: "Export-led incomes and Cantt-side schemes keep demand steady." },
-  { slug: "gwadar", name: "Gwadar", province: "Balochistan", img: "/img/insp-aerial.jpg", avgMarla: 120_000, trend: 3.4, blurb: "Long-horizon plots around the port and coastal highway." },
-  { slug: "murree", name: "Murree", province: "Punjab", img: "/img/insp-street.jpg", avgMarla: 980_000, trend: 4.9, blurb: "Hill apartments and cottages for holiday and rental income." },
-  { slug: "quetta", name: "Quetta", province: "Balochistan", img: "/img/listing-2.jpg", avgMarla: 460_000, trend: 4.1, blurb: "Jinnah Town and Samungli Road leading a quieter market." },
-  { slug: "jhelum", name: "Jhelum", province: "Punjab", img: "/img/project-tower.jpg", avgMarla: 430_000, trend: 5.2, blurb: "Cantonment-led growth along the GT Road." },
-  { slug: "okara", name: "Okara", province: "Punjab", img: "/img/insp-arrival.jpg", avgMarla: 330_000, trend: 4.4, blurb: "Affordable plots and family homes near the city centre." },
+  { slug: "sialkot", name: "Sialkot", province: "Punjab", img: "/img/listing-4.jpg", avgMarla: 1_500_000, trend: 7.1, blurb: "Export-led incomes and Cantt-side schemes keep demand steady." },
+  { slug: "gwadar", name: "Gwadar", province: "Balochistan", img: "/img/insp-aerial.jpg", avgMarla: 900_000, trend: 3.4, blurb: "Long-horizon plots around the port and coastal highway." },
+  { slug: "murree", name: "Murree", province: "Punjab", img: "/img/insp-street.jpg", avgMarla: 2_300_000, trend: 4.9, blurb: "Hill apartments and cottages for holiday and rental income." },
+  { slug: "quetta", name: "Quetta", province: "Balochistan", img: "/img/listing-2.jpg", avgMarla: 1_600_000, trend: 4.1, blurb: "Jinnah Town and Samungli Road leading a quieter market." },
+  { slug: "jhelum", name: "Jhelum", province: "Punjab", img: "/img/project-tower.jpg", avgMarla: 1_100_000, trend: 5.2, blurb: "Cantonment-led growth along the GT Road." },
+  { slug: "okara", name: "Okara", province: "Punjab", img: "/img/insp-arrival.jpg", avgMarla: 1_000_000, trend: 4.4, blurb: "Affordable plots and family homes near the city centre." },
 ];
 
 export const getCity = (slug: string) => CITIES.find((c) => c.slug === slug);

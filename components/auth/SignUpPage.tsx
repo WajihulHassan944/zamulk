@@ -4,24 +4,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Briefcase, Check, ChevronRight, Heart, House, ImagePlus, Search, User as Person } from "lucide-react";
-import { Dropdown } from "../ui/Dropdown";
+import { ArrowLeft, Briefcase, Building2, Check, ChevronRight, Heart, House, ImagePlus, Search, User as Person } from "lucide-react";
+import { TownSelect } from "../ui/TownSelect";
 import { AuthFrame, Chips, CodeStep, Labelled, PhoneField, Problem, Swap, Title, bigBtn, field, phoneOf, type PhoneValue } from "./kit";
 import { ALERTS, account, homeOf, isEmail, safeNext, showPhone, useAccount, type Role } from "@/lib/account";
 import { shrink } from "@/lib/photo";
 import { BUY } from "@/lib/routes";
-import { SEARCH_CITIES, areasIn } from "@/lib/search";
+import { areasIn } from "@/lib/search";
+import { townName } from "@/lib/towns";
 import { shortlist } from "@/lib/shortlist";
 
 const TYPES = [
-  { id: "member", label: "Personal", sub: "Buy, rent, or sell your own property", icon: Person },
+  { id: "member", label: "Customer", sub: "Buy, rent, or sell your own property", icon: Person },
   { id: "agent", label: "Agent or agency", sub: "List for clients and manage leads", icon: Briefcase },
+  { id: "developer", label: "Developer", sub: "Sell societies and projects on instalments", icon: Building2 },
 ] as const;
 const WANTS = ["Buy a home", "Rent a home", "Sell or rent out", "Invest"] as const;
 const TEAM = ["Just me", "2 to 5", "6 to 15", "More than 15"] as const;
 type Step = "type" | "details" | "code" | "about" | "done";
 const ORDER: Step[] = ["type", "details", "code", "about"];
-const cities = (first: string) => [{ value: "", label: first }, ...SEARCH_CITIES.map((c) => ({ value: c.slug as string, label: c.name as string }))];
 const select = "field-btn flex h-[52px] w-full items-center gap-[9px] rounded-[12px] border border-[#d6e0ec] bg-white px-[14px] text-left text-[15px] text-ink transition hover:border-brand-400";
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -31,10 +32,12 @@ export function SignUpPage() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const wantsAgent = params.get("type") === "agent" || !!next?.startsWith("/desk");
+  const wantsDeveloper = params.get("type") === "developer" || !!next?.startsWith("/developer");
+  const first: Role = wantsAgent ? "agent" : wantsDeveloper ? "developer" : "member";
   const { user, ready } = useAccount();
 
-  const [step, setStep] = useState<Step>(wantsAgent ? "details" : "type");
-  const [role, setRole] = useState<Role>(wantsAgent ? "agent" : "member");
+  const [step, setStep] = useState<Step>(first === "member" ? "type" : "details");
+  const [role, setRole] = useState<Role>(first);
   // Set when the sign-in page already confirmed this number
   const [confirmed, setConfirmed] = useState(() => account.getConfirmed());
   const [name, setName] = useState("");
@@ -45,7 +48,7 @@ export function SignUpPage() {
   const full = confirmed ?? phoneOf(phone);
 
   // Someone already signed in either adds their agency here, or has nothing to sign up for.
-  const upgrading = ready && !!user && !user.agency && wantsAgent && step === "details";
+  const upgrading = ready && !!user && step === "details" && ((wantsAgent && !user.agency) || (wantsDeveloper && !user.company));
   useEffect(() => {
     if (ready && user && !upgrading && (step === "type" || step === "details")) router.replace(next ?? homeOf(user.role));
   }, [ready, user, upgrading, step, next, router]);
@@ -74,7 +77,7 @@ export function SignUpPage() {
 
   return (
     <AuthFrame
-      side={role === "agent" || upgrading ? "agent" : "member"}
+      side={role !== "member" || upgrading ? "agent" : "member"}
       aside={
         !user && (
           <Swap ask="Already have an account?" href={`/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`}>
@@ -133,7 +136,7 @@ export function SignUpPage() {
             }
           }}
         >
-          <Title sub={role === "agent" ? "First about you. Your agency comes after." : "We only show your number to agents you contact."}>Your details</Title>
+          <Title sub={role === "agent" ? "First about you. Your agency comes after." : role === "developer" ? "First about you. Your company comes after." : "We only show your number to agents you contact."}>Your details</Title>
           <div className="mt-[22px] space-y-[16px]">
             <Labelled label="Full name" error={tried && !okName && "Enter your name."}>
               <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={(tried && !okName) || undefined} className={field} />
@@ -180,8 +183,8 @@ export function SignUpPage() {
       )}
 
       {shown === "code" && full && <CodeStep phone={full} title="Confirm your number" onBack={() => go("details")} onDone={create} />}
-      {shown === "about" && user && (role === "agent" || upgrading ? <AboutAgency onDone={() => (setRole("agent"), go("done"))} /> : <AboutYou onDone={() => go("done")} />)}
-      {shown === "done" && user && (user.role === "agent" ? <AgencySent next={next} /> : <Welcome next={next} />)}
+      {shown === "about" && user && (role !== "member" || upgrading ? <AboutAgency developer={role === "developer"} onDone={() => go("done")} /> : <AboutYou onDone={() => go("done")} />)}
+      {shown === "done" && user && (user.role !== "member" ? <AgencySent next={next} /> : <Welcome next={next} />)}
     </AuthFrame>
   );
 }
@@ -202,7 +205,7 @@ function AboutYou({ onDone }: { onDone: () => void }) {
         <Chips label="What are you looking for?" options={WANTS} value={wants} onChange={(v) => setWants(toggle(wants, v))} />
       </div>
       <div className="mt-[22px] text-[13.5px] font-medium text-ink">Which city?</div>
-      <Dropdown className="mt-[6px]" buttonClass={select} label="City" value={city} onChange={setCity} options={cities("Any city")} />
+      <TownSelect className="mt-[6px]" buttonClass={select} first="Any city" value={city} onChange={setCity} />
       <button className={`${bigBtn} mt-[24px]`}>Finish</button>
       <button type="button" onClick={onDone} className="mt-[6px] h-[44px] w-full rounded-[12px] text-[14.5px] font-medium text-ink/70 hover:text-ink">
         Skip for now
@@ -211,25 +214,27 @@ function AboutYou({ onDone }: { onDone: () => void }) {
   );
 }
 
-function AboutAgency({ onDone }: { onDone: () => void }) {
+/** The business behind the account: an agency, or a developer's company. */
+function AboutAgency({ developer, onDone }: { developer?: boolean; onDone: () => void }) {
   const [f, setF] = useState({ name: "", city: "", office: "", areas: [] as string[], team: "Just me", photo: "" });
   const [tried, setTried] = useState(false);
   const [photoBad, setPhotoBad] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const ok = { name: f.name.trim().length > 1, city: !!f.city, office: f.office.trim().length > 4 };
-  const areas = f.city ? areasIn(f.city).map((a) => a.label as string).slice(0, 10) : [];
+  const areas = f.city && !developer ? areasIn(f.city).map((a) => a.label as string).slice(0, 10) : [];
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
     if (!ok.name || !ok.city || !ok.office) return;
-    const city = SEARCH_CITIES.find((c) => c.slug === f.city)!.name;
-    account.update({ role: "agent", city: f.city, agency: { name: f.name.trim(), city, office: f.office.trim(), areas: f.areas, team: f.team, photo: f.photo || undefined, verified: false } });
+    const city = townName(f.city)!;
+    const same = { name: f.name.trim(), city, office: f.office.trim(), photo: f.photo || undefined, verified: false };
+    account.update(developer ? { role: "developer", city: f.city, company: same } : { role: "agent", city: f.city, agency: { ...same, areas: f.areas, team: f.team } });
     onDone();
   };
   return (
     <form noValidate onSubmit={submit}>
-      <Title sub="This is what buyers see on your listings.">Your agency</Title>
+      <Title sub={developer ? "This is what buyers see on your projects." : "This is what buyers see on your listings."}>{developer ? "Your company" : "Your agency"}</Title>
       <div className="mt-[22px] space-y-[18px]">
         <div className="flex items-center gap-[14px]">
           <span className="relative grid size-[64px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-page text-ink/45 ring-1 ring-line">
@@ -268,12 +273,12 @@ function AboutAgency({ onDone }: { onDone: () => void }) {
             }}
           />
         </div>
-        <Labelled label="Agency name" error={tried && !ok.name && "Enter your agency’s name."}>
+        <Labelled label={developer ? "Company name" : "Agency name"} error={tried && !ok.name && `Enter your ${developer ? "company" : "agency"}’s name.`}>
           <input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="organization" aria-invalid={(tried && !ok.name) || undefined} className={field} />
         </Labelled>
         <div>
           <div className="text-[13.5px] font-medium text-ink">City</div>
-          <Dropdown className="mt-[6px]" buttonClass={select} label="City" value={f.city} onChange={(city) => setF({ ...f, city, areas: [] })} options={cities("Choose a city")} />
+          <TownSelect className="mt-[6px]" buttonClass={select} value={f.city} onChange={(city) => setF({ ...f, city, areas: [] })} />
           {tried && !ok.city && <Problem>Choose the city you work in.</Problem>}
         </div>
         <Labelled label="Office address" error={tried && !ok.office && "Enter your office address, so we can visit."}>
@@ -287,10 +292,12 @@ function AboutAgency({ onDone }: { onDone: () => void }) {
             <Chips label="Areas you cover" options={areas} value={f.areas} onChange={(v) => setF({ ...f, areas: toggle(f.areas, v) })} />
           </div>
         )}
-        <div>
-          <div className="mb-[8px] text-[13.5px] font-medium text-ink">People in your team</div>
-          <Chips label="People in your team" options={TEAM} value={[f.team]} onChange={(team) => setF({ ...f, team })} />
-        </div>
+        {!developer && (
+          <div>
+            <div className="mb-[8px] text-[13.5px] font-medium text-ink">People in your team</div>
+            <Chips label="People in your team" options={TEAM} value={[f.team]} onChange={(team) => setF({ ...f, team })} />
+          </div>
+        )}
       </div>
       <button className={`${bigBtn} mt-[24px]`}>Send for checking</button>
     </form>
@@ -299,8 +306,8 @@ function AboutAgency({ onDone }: { onDone: () => void }) {
 
 function Welcome({ next }: { next: string | null }) {
   const user = useAccount().user!;
-  const first = user.wants?.includes("Sell or rent out") && !next;
-  const to = next ?? (first ? "/add-property" : "/account");
+  const selling = user.wants?.includes("Sell or rent out") && !next;
+  const to = next ?? (selling ? "/add-property" : "/account");
   const links = [
     { icon: Search, label: "Find a home", sub: "Search by area, size or price", href: BUY },
     { icon: House, label: "List a property", sub: "Three short steps", href: "/add-property" },
@@ -339,15 +346,16 @@ function Welcome({ next }: { next: string | null }) {
 
 function AgencySent({ next }: { next: string | null }) {
   const user = useAccount().user!;
+  const developer = user.role === "developer";
   const steps = [
     { label: "Number confirmed", sub: showPhone(user.phone), done: true },
-    { label: "Details sent", sub: user.agency?.name ?? "", done: true },
-    { label: "Office visit", sub: "We call to arrange it. Keep your CNIC and agency papers ready.", done: false },
-    { label: "Green tick on your listings", sub: "Buyers see you are verified", done: false },
+    { label: "Details sent", sub: (developer ? user.company : user.agency)?.name ?? "", done: true },
+    { label: "Office visit", sub: "We call to arrange it. Keep your CNIC and " + (developer ? "company" : "agency") + " papers ready.", done: false },
+    { label: developer ? "Your projects go live" : "Green tick on your listings", sub: "Buyers see you are verified", done: false },
   ];
   return (
     <div>
-      <Title sub="You can start using Broker Desk now, while we check your agency.">You’re in, {user.name.split(" ")[0]}</Title>
+      <Title sub={developer ? "You can add your projects now, while we check your company." : "You can start using Broker Desk now, while we check your agency."}>You’re in, {user.name.split(" ")[0]}</Title>
       <ol className="mt-[24px]">
         {steps.map((s, i) => (
           <li key={s.label} className="relative flex gap-[14px] pb-[20px] last:pb-0">
@@ -362,8 +370,8 @@ function AgencySent({ next }: { next: string | null }) {
           </li>
         ))}
       </ol>
-      <Link href={next ?? "/desk"} className={`${bigBtn} mt-[26px] grid place-items-center`}>
-        {next === "/add-property" ? "List your first property" : "Open Broker Desk"}
+      <Link href={next ?? homeOf(user.role)} className={`${bigBtn} mt-[26px] grid place-items-center`}>
+        {next === "/add-property" ? "List your first property" : developer ? "Open my dashboard" : "Open Broker Desk"}
       </Link>
     </div>
   );

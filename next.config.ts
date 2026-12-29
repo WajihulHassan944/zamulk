@@ -30,6 +30,7 @@ const LEGACY: [string, string][] = [
   ["/audio-call", "/communication#audio-call"],
   ["/video-call", "/communication#video-call"],
   ["/video-room", "/communication#video-room"],
+  ["/business-directory", "/services"],
   ["/real-estate", "/glossary"],
   ["/sitemap", "/site-map"],
 ];

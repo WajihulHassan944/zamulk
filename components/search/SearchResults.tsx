@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Map as MapIcon, Search, X } from "lucide-react";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
-import { areaOf, slugify } from "@/lib/areas";
+import { slugify } from "@/lib/areas";
 import { groupOf } from "@/lib/kinds";
 import type { Purpose } from "@/lib/listings";
 import { pkr, rateFor, RATES_NOTE } from "@/lib/rates";
-import { EMPTY, active, areasIn, countBy, mapHref, readQuery, search, searchHref, titleOf, writeQuery, type Query } from "@/lib/search";
+import { shortName } from "@/lib/makers";
+import { EMPTY, SEARCH_CITIES, active, closestTo, countBy, findPlaces, hasHomes, mapHref, placeAt, readQuery, search, searchHref, titleOf, writeQuery, type Query } from "@/lib/search";
 import { shortlist, useShortlist } from "@/lib/shortlist";
+import { townName } from "@/lib/towns";
 import { Dropdown } from "../ui/Dropdown";
 import { FilterButtons, FiltersButton } from "./Filters";
 import { LocationBox } from "./LocationBox";
@@ -83,7 +85,7 @@ function Results({ purpose, base = {}, heading, q, touched }: Props & { q: Query
   // Buy and rent keep the place and the kind of property; a price makes no sense across the two.
   const across = { city: q.city, area: q.area, block: q.block, type: q.type, amin: q.amin, amax: q.amax, beds: q.beds, baths: q.baths };
   const nearest = useMemo(
-    () => (list.length > 2 ? [] : [{ ...EMPTY, type: q.type, city: q.city }, { ...EMPTY, city: q.city }, { ...EMPTY, type: q.type }].flatMap((x) => search(purpose, x)).filter((l, i, a) => a.indexOf(l) === i && !list.includes(l)).slice(0, 4)),
+    () => (list.length > 2 || (q.city && !hasHomes(q.city)) ? [] : [{ ...EMPTY, type: q.type, city: q.city }, { ...EMPTY, city: q.city }, { ...EMPTY, type: q.type }].flatMap((x) => search(purpose, x)).filter((l, i, a) => a.indexOf(l) === i && !list.includes(l)).slice(0, 4)),
     [list, purpose, q.city, q.type],
   );
 
@@ -140,7 +142,8 @@ function Results({ purpose, base = {}, heading, q, touched }: Props & { q: Query
           </div>
 
           <div className="mt-[14px] space-y-[14px]" aria-live="polite">
-            {list.length === 0 && (
+            {list.length === 0 && q.city && !hasHomes(q.city) && <NothingIn city={q.city} purpose={purpose} type={q.type} />}
+            {list.length === 0 && (!q.city || hasHomes(q.city)) && (
               <div className="card grid place-items-center px-[24px] py-[36px] text-center">
                 <Search className="size-[26px] text-brand-600" strokeWidth={1.8} />
                 <h2 className="mt-[12px] text-[17px] font-semibold text-ink">Nothing matches yet</h2>
@@ -183,29 +186,81 @@ function Results({ purpose, base = {}, heading, q, touched }: Props & { q: Query
   );
 }
 
-/** One step closer: the busiest societies of a city, or the blocks of a society, with how many homes each has. */
-function Nearby({ purpose, q, set }: { purpose: Purpose; q: Query; set: (next: Partial<Query>) => void }) {
-  const area = areaOf(q.city, q.area);
-  const counts = useMemo(() => countBy(purpose, q, area ? "block" : "area"), [purpose, q, area]);
-  if (!q.city) return null;
-  const all = area
-    ? area.blocks.map((b) => ({ label: b, n: counts.get(slugify(b)) ?? 0, next: { block: slugify(b) } }))
-    : areasIn(q.city).map((a) => ({ label: a.label, n: counts.get(`${q.city}/${a.value}`) ?? 0, next: { area: a.value } }));
-  const some = all.filter((x) => x.n || ("block" in x.next && x.next.block === q.block)).sort((a, b) => b.n - a.n).slice(0, 10);
-  if (some.length < 2) return null;
+/** A city we know but have no homes in yet: say so, and point to the closest ones that do. */
+function NothingIn({ city, purpose, type }: { city: string; purpose: Purpose; type: string }) {
+  const name = townName(city);
   return (
-    <ul aria-label={area ? `Blocks in ${area.name}` : "Societies"} className="swipe-row -mx-[16px] mt-[14px] flex gap-x-[20px] gap-y-[8px] overflow-x-auto px-[16px] text-[13.5px] sm:mx-0 sm:flex-wrap sm:px-0">
-      {some.map((x) => {
-        const on = "block" in x.next && q.block === x.next.block;
-        return (
+    <div className="card px-[24px] py-[32px] text-center">
+      <h2 className="text-[17px] font-semibold text-ink">No homes in {name} yet</h2>
+      <p className="mx-auto mt-[6px] max-w-[420px] text-[14px] leading-relaxed text-muted">Tell us what you need and agents in {name} can reply to you. Or look in the closest cities that have homes today.</p>
+      <div className="mt-[16px] flex flex-wrap justify-center gap-[8px]">
+        <Link href="/wanted#post" className="btn-primary grid h-[42px] place-items-center rounded-[10px] px-[20px] text-[14px] font-semibold">
+          Post what you need
+        </Link>
+        {closestTo(city).map((c) => (
+          <Link key={c.slug} href={searchHref(purpose, { city: c.slug, type })} className="flex h-[42px] items-center gap-[7px] rounded-[10px] border border-line px-[16px] text-[14px] font-medium text-ink transition hover:border-brand-400">
+            {c.name} <span className="text-[12.5px] font-normal text-muted">{c.km} km</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type Step = { label: string; n: number; next: Partial<Query>; on?: boolean };
+/** One step closer each time: cities, then the societies of a city (Bahria Town and DHA as one), then phases, then blocks. */
+function Nearby({ purpose, q, set }: { purpose: Purpose; q: Query; set: (next: Partial<Query>) => void }) {
+  const place = placeAt(q.city, q.area);
+  const area = place?.area;
+  const by = area ? "block" : q.city || place ? "area" : "city";
+  const counts = useMemo(() => countBy(purpose, q, by), [purpose, q, by]);
+  let label = "Cities";
+  let all: Step[];
+  if (area) {
+    label = `Blocks in ${area.name}`;
+    all = area.blocks.map((b) => ({ label: b, n: counts.get(slugify(b)) ?? 0, next: { block: slugify(b) }, on: q.block === slugify(b) }));
+  } else if (place) {
+    label = place.name;
+    all = place.areas.map((a) => ({ label: place.family ? shortName(a, place.family) : `${a.name}, ${a.cityName}`, n: counts.get(`${a.city}/${a.slug}`) ?? 0, next: { city: a.city, area: a.slug } }));
+  } else if (q.city) {
+    label = `Societies in ${townName(q.city)}`;
+    const places = findPlaces("", q.city, 200);
+    const grouped = new Set(places.filter((p) => p.kind === "family").flatMap((p) => placeAt(p.city, p.value)!.areas.map((a) => a.slug)));
+    all = places.filter((p) => p.kind === "family" || !grouped.has(p.value)).map((p) => ({ label: p.label, n: counts.get(`${q.city}/${p.value}`) ?? 0, next: { area: p.value } }));
+  } else all = SEARCH_CITIES.map((c) => ({ label: c.name, n: counts.get(c.slug) ?? 0, next: { city: c.slug } }));
+  const phases = !!place && !area;
+  const some = phases ? all.filter((x) => x.n) : all.filter((x) => x.n || x.on).sort((a, b) => b.n - a.n).slice(0, 14);
+  if (!some.length || (some.length < 2 && !place?.family)) return null;
+  return (
+    <div className="mt-[14px]">
+      {place?.family && (
+        <p className="mb-[8px] text-[13.5px] text-muted">
+          {area && area.name !== place.family.name && (
+            <>
+              Part of{" "}
+              <button type="button" onClick={() => set({ area: place.family!.slug, block: "" })} className="font-medium text-brand-600 hover:underline">
+                {place.family.name}, {place.cityName}
+              </button>
+              .{" "}
+            </>
+          )}
+          Made by{" "}
+          <Link href={`/developers/${place.family.maker.slug}`} className="font-medium text-brand-600 hover:underline">
+            {place.family.maker.full}
+          </Link>
+          .
+        </p>
+      )}
+      <ul aria-label={label} className="swipe-row -mx-[16px] flex gap-[8px] overflow-x-auto px-[16px] sm:mx-0 sm:flex-wrap sm:px-0">
+        {some.map((x) => (
           <li key={x.label} className="shrink-0">
-            <button type="button" aria-pressed={area ? on : undefined} onClick={() => set(on ? { block: "" } : x.next)} className={`whitespace-nowrap hover:underline ${on ? "font-semibold text-ink" : "text-brand-600"}`}>
-              {x.label} <span className="font-normal text-muted tabular-nums">({x.n})</span>
+            <button type="button" aria-pressed={area ? !!x.on : undefined} onClick={() => set(x.on ? { block: "" } : { ...x.next, ...(area ? {} : { block: "" }) })} className={`flex h-[36px] items-center gap-[6px] rounded-full border px-[14px] text-[13.5px] whitespace-nowrap transition ${x.on ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-line text-ink hover:border-brand-400"}`}>
+              {x.label} <span className="text-[12.5px] text-muted tabular-nums">{x.n}</span>
             </button>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -223,7 +278,7 @@ function Aside({ title, sub, children }: { title: string; sub?: string; children
 function PriceGuide({ purpose, q }: { purpose: Purpose; q: Query }) {
   const plots = groupOf(q.type) === "plots";
   const known = !q.type || ["homes", "plots", "house", "plot"].includes(q.type);
-  const area = areaOf(q.city, q.area)?.name;
+  const area = placeAt(q.city, q.area)?.area?.name;
   const r = !known || (plots && purpose === "rent") ? null : rateFor(q.city || "islamabad", area, purpose === "rent" ? "rent" : plots ? "plots" : "homes");
   if (!r) return null;
   return (

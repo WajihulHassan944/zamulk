@@ -1,34 +1,40 @@
 import type { Metadata } from "next";
-import { BadgeCheck, FileCheck2, Gavel, Wallet } from "lucide-react";
 import { AuctionRoom } from "@/components/auction/AuctionRoom";
-import { HelpBand, SectionHead, Steps, Wrap } from "@/components/site/kit";
 import { MotionRoot } from "@/components/Motion";
+import { HelpBand, PageHead, Wrap } from "@/components/site/kit";
 import { LOTS } from "@/lib/market";
 
 export const metadata: Metadata = {
-  title: "Auction room: property auctions for investors in Pakistan",
-  description: "Investor-only online property auctions in Lahore, Islamabad, Rawalpindi and Karachi. Verified lots priced under Zamulk’s market assessment, 12 free credits when you sign in.",
+  title: "Auction room: bid on checked property in Pakistan",
+  description: "Houses, plots and shops in Rawalpindi, Islamabad, Lahore and Karachi, sold to the highest bidder. See the highest bid and the time left, and place yours.",
   alternates: { canonical: "/auction-room" },
 };
 
 const STEPS = [
-  [FileCheck2, "Documents checked first", "Every lot’s title, NOC and dues are verified before it goes live."],
-  [Wallet, "Refundable deposit", "A 2% deposit on leading bids, returned in full if you don’t win."],
-  [Gavel, "Time-boxed bidding", "Every lot runs on a clock. Late bids add two minutes so nobody is sniped."],
-  [BadgeCheck, "Escrow to transfer", "Funds sit in escrow until the transfer is complete at the society office."],
-] as const;
+  ["Pick a property", "We check the papers before it goes on sale here."],
+  ["Place your bid", "Choose an amount. You pay nothing to bid."],
+  ["Highest bid wins", "We call the winner, take the deposit and handle the transfer."],
+];
 
 export default function Page() {
   return (
     <main className="pb-[30px]">
-      <AuctionRoom lots={LOTS} />
-      <Wrap className="mt-[44px]">
-        <SectionHead title="Safe by design" sub="Built for investors who want a clean exit, not a surprise at the society office." />
-        <div className="mt-[14px]">
-          <Steps steps={STEPS} />
-        </div>
+      <PageHead crumbs={[["Auction room"]]} title="Auction room" sub="The highest bid wins when the time runs out." />
+      <Wrap className="mt-[20px]">
+        <AuctionRoom lots={LOTS} />
+        <ol className="mt-[38px] grid gap-[18px] border-t border-line pt-[28px] sm:grid-cols-3 lg:gap-[36px]">
+          {STEPS.map(([t, s], i) => (
+            <li key={t} className="flex gap-[14px]">
+              <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-brand-50 text-[14px] font-semibold text-brand-700">{i + 1}</span>
+              <span>
+                <span className="block text-[15.5px] font-semibold text-ink">{t}</span>
+                <span className="mt-[2px] block text-[14px] leading-relaxed text-muted">{s}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
       </Wrap>
-      <HelpBand title="Want to auction your property?" sub="We verify, photograph and market your lot to investors, then run the auction for you." />
+      <HelpBand title="Want to auction your property?" sub="We check the papers, take the photos and run the sale for you." />
       <MotionRoot />
     </main>
   );

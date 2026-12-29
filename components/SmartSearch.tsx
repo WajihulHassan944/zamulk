@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, MapPin, Mic, Search, Square, X } from "lucide-react";
+import { MapPin, Mic, Search, Square, X } from "lucide-react";
 import { FilterButtons, FiltersButton } from "./search/Filters";
 import { useTypewriter } from "./ui/Typewriter";
-import { areaOf } from "@/lib/areas";
-import { EMPTY, SEARCH_CITIES, countBy, findPlaces, mapHref, parse, plain, searchHref, type Place, type Query } from "@/lib/search";
+import { CitySelect, PlaceRow } from "./search/Places";
+import { EMPTY, countBy, findPlaces, mapHref, parse, placeAt, placeKey, plain, searchHref, type Place, type Query } from "@/lib/search";
+import { townName } from "@/lib/towns";
 
 /**
  * The homepage search. Type a society and pick it, or say the whole thing ("5 marla house in DHA Phase 6 under 3 crore"):
@@ -17,7 +18,7 @@ const TABS = ["Buy", "Rent", "Projects", "Wanted"] as const;
 type Tab = (typeof TABS)[number];
 
 const EXAMPLES: Record<Tab, string[]> = {
-  Buy: ["5 marla house in Johar Town", "1 kanal house in DHA Phase 6", "Plot in Bahria Town Phase 8"],
+  Buy: ["5 marla house in Johar Town", "Houses in Sialkot", "Plot on instalments in Bahria Town"],
   Rent: ["2 bed flat in E-11", "10 marla house in DHA Phase 2", "Shop in Gulshan-e-Iqbal"],
   Projects: ["Apartments on instalments in Islamabad"],
   Wanted: ["Need a 5 marla house in Bahria, under 2 crore"],
@@ -39,7 +40,9 @@ export function SmartSearch() {
   const input = useRef<HTMLInputElement>(null);
   const homes = tab === "Buy" || tab === "Rent";
   const purpose = tab === "Rent" ? "rent" : "buy";
-  const area = areaOf(q.city, q.area);
+  const area = placeAt(q.city, q.area);
+  // Phones have no city list beside the box, so a chosen city shows as a label there.
+  const cityOnly = !area && homes ? townName(q.city) : undefined;
   const placeholder = useTypewriter(EXAMPLES[tab], { paused: focus || !!text || !!area });
   const list = useMemo(() => (homes && focus ? (findPlaces(text, q.city, 7).length ? findPlaces(text, q.city, 7) : findPlaces(text, "", 7)) : []), [text, homes, focus, q.city]);
   const counts = useMemo(() => (homes && focus ? countBy(purpose, { ...q, city: "" }, "area") : null), [homes, focus, purpose, q]);
@@ -111,7 +114,7 @@ export function SmartSearch() {
       setFocus(true);
       setHi((h) => Math.max(-1, Math.min(list.length - 1, h + (e.key === "ArrowDown" ? 1 : -1))));
     } else if (e.key === "Escape") setFocus(false);
-    else if (e.key === "Backspace" && !text && area) set({ area: "", block: "" });
+    else if (e.key === "Backspace" && !text) set(area ? { area: "", block: "" } : { city: "" });
   };
 
   return (
@@ -136,15 +139,7 @@ export function SmartSearch() {
         <div className={`search-bar flex h-[56px] items-center gap-[8px] rounded-[13px] border bg-white pr-[6px] pl-[14px] max-sm:gap-[4px] lg:h-[64px] lg:pr-[8px] lg:pl-[18px] transition ${focus ? "border-brand-400 ring-4 ring-brand-400/15" : "border-[#9db8dc]"} ${listening ? "is-listening" : ""}`}>
           {homes ? (
             <span className="relative flex h-full shrink-0 items-center max-sm:hidden">
-              <select value={q.city} onChange={(e) => set({ city: e.target.value, area: "", block: "" })} aria-label="City" className="h-[44px] max-w-[130px] cursor-pointer appearance-none rounded-[8px] bg-transparent pr-[22px] text-[15px] font-medium text-ink outline-none focus-visible:bg-brand-50 lg:text-[15.5px]">
-                <option value="">All cities</option>
-                {SEARCH_CITIES.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown aria-hidden className="pointer-events-none absolute right-0 size-[16px] text-ink/65" />
+              <CitySelect value={q.city} onChange={(city) => set({ city, area: "", block: "" })} arrow="right-0 mr-[15px] size-[16px]" className="h-[44px] max-w-[130px] cursor-pointer appearance-none rounded-[8px] bg-transparent pr-[22px] text-[15px] font-medium text-ink outline-none focus-visible:bg-brand-50 lg:text-[15.5px]" />
               <span aria-hidden className="ml-[14px] h-[24px] w-px bg-line" />
             </span>
           ) : null}
@@ -156,6 +151,14 @@ export function SmartSearch() {
                 <span className="font-normal sm:hidden">, {area.cityName}</span>
               </span>
               <button type="button" onClick={() => set({ area: "", block: "" })} aria-label={`Remove ${area.name}`} className="grid size-[24px] shrink-0 place-items-center rounded-full hover:bg-brand-100">
+                <X className="size-[14px]" />
+              </button>
+            </span>
+          )}
+          {cityOnly && (
+            <span className="flex h-[34px] max-w-[58%] min-w-0 shrink-0 items-center gap-[4px] rounded-[8px] bg-brand-50 pr-[5px] pl-[10px] text-[14px] font-medium text-brand-700 sm:hidden">
+              <span className="truncate">{cityOnly}</span>
+              <button type="button" onClick={() => set({ city: "" })} aria-label={`Remove ${cityOnly}`} className="grid size-[24px] shrink-0 place-items-center rounded-full hover:bg-brand-100">
                 <X className="size-[14px]" />
               </button>
             </span>
@@ -172,7 +175,7 @@ export function SmartSearch() {
               aria-controls="search-suggest"
               aria-activedescendant={hi >= 0 ? `suggest-${hi}` : undefined}
               aria-autocomplete="list"
-              aria-label="Search by society, area, size or type"
+              aria-label="Search by city, society, size or type"
               autoComplete="off"
               className="h-[44px] w-full bg-transparent text-[16px] text-ink outline-none sm:text-[15px] lg:text-[16px]"
             />
@@ -197,17 +200,11 @@ export function SmartSearch() {
         </div>
 
         {focus && list.length > 0 && (
-          <ul id="search-suggest" role="listbox" aria-label="Societies" className="pop-in absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(380px,56dvh)] overflow-y-auto overscroll-contain rounded-[14px] border border-line bg-white p-[6px] shadow-float">
-            {!plain(text).trim() && <li className="px-[11px] pt-[6px] pb-[5px] text-[12px] text-muted">{q.city ? `Societies in ${SEARCH_CITIES.find((c) => c.slug === q.city)?.name}` : "Popular societies"}</li>}
+          <ul id="search-suggest" role="listbox" aria-label="Places" className="pop-in absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(380px,56dvh)] overflow-y-auto overscroll-contain rounded-[14px] border border-line bg-white p-[6px] shadow-float">
+            {!plain(text).trim() && <li className="px-[11px] pt-[6px] pb-[5px] text-[12px] text-muted">{q.city ? `Societies in ${townName(q.city)}` : "Popular places. Type any city in Pakistan."}</li>}
             {list.map((p, i) => (
-              <li key={`${p.city}/${p.value}`} id={`suggest-${i}`} role="option" aria-selected={hi === i} onPointerMove={() => setHi(i)} onClick={() => pick(p)} className={`flex cursor-pointer items-center gap-[10px] rounded-[9px] px-[11px] py-[10px] text-[14.5px] ${hi === i ? "bg-brand-50" : ""}`}>
-                <MapPin aria-hidden className="size-[16px] shrink-0 text-muted" strokeWidth={1.8} />
-                <span className="min-w-0 flex-1 truncate text-ink">
-                  {p.label} <span className="text-[13px] text-muted">{p.cityName}</span>
-                </span>
-                <span className="text-[12.5px] whitespace-nowrap text-muted tabular-nums">
-                  {counts?.get(`${p.city}/${p.value}`) ?? 0} {purpose === "rent" ? "to rent" : "for sale"}
-                </span>
+              <li key={placeKey(p)} id={`suggest-${i}`} role="option" aria-selected={hi === i} onPointerMove={() => setHi(i)} onClick={() => pick(p)} className={`flex cursor-pointer items-center gap-[10px] rounded-[9px] px-[11px] py-[10px] text-[14.5px] ${hi === i ? "bg-brand-50" : ""}`}>
+                <PlaceRow p={p} right={counts?.get(placeKey(p)) ? `${counts.get(placeKey(p))} ${purpose === "rent" ? "to rent" : "for sale"}` : "None yet"} />
               </li>
             ))}
           </ul>

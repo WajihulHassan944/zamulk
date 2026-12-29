@@ -12,6 +12,8 @@ import { SizePrices, SocietyRowCard } from "@/components/site/SocietyParts";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
 import { areaOf } from "@/lib/areas";
+import { siblings } from "@/lib/browse";
+import { makerOf } from "@/lib/makers";
 import { formatPKR } from "@/lib/listings";
 import { EMPTY, search, searchHref, slugify } from "@/lib/search";
 import { SOCIETIES, getCity, getSociety, pkrShort, societyPath } from "@/lib/places";
@@ -71,9 +73,11 @@ async function Content({ params }: P) {
     return [{ name, listings: here.length, from: formatPKR(Math.min(...here.map((l) => l.price))), sizes: [...new Set([...here].sort((x, y) => x.marla - y.marla).map((l) => l.area))].slice(0, 4).join(", "), href: searchHref("buy", { ...place, block: slugify(name) }) }];
   });
 
+  const maker = area && makerOf(area);
+  const group = area && siblings(area);
   const facts = [
     [ShieldCheck, "Approval", s.status, "bg-[#e7f7ee] text-verified"],
-    [Building, "Developer", s.developer, "bg-brand-50 text-brand-600"],
+    [Building, "Made by", s.developer, "bg-brand-50 text-brand-600"],
     [CalendarDays, "Possession", s.possession, "bg-brand-50 text-brand-600"],
     [Waypoints, "Plot sizes", s.sizes.join(" · "), "bg-brand-50 text-brand-600"],
   ] as const;
@@ -135,6 +139,30 @@ async function Content({ params }: P) {
           ))}
         </div>
       </Wrap>
+
+      {group && (
+        <Wrap className="mt-[22px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-[10px]">
+            <h2 className="text-[15.5px] font-semibold text-ink">
+              {group.name} has {group.word} here
+            </h2>
+            {maker && (
+              <Link href={`/developers/${maker.slug}`} className="text-[14px] font-medium text-brand-600 hover:underline">
+                More by {maker.name}
+              </Link>
+            )}
+          </div>
+          <ul className="swipe-row -mx-[18px] mt-[10px] flex gap-[8px] overflow-x-auto px-[18px] sm:mx-0 sm:flex-wrap sm:px-0">
+            {group.parts.map((p) => (
+              <li key={p.name} className="shrink-0">
+                <Link href={p.href} aria-current={p.on ? "page" : undefined} className={`flex h-[36px] items-center gap-[6px] rounded-full border px-[14px] text-[13.5px] whitespace-nowrap transition ${p.on ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-line text-ink hover:border-brand-400"}`}>
+                  {p.name} <span className="text-[12.5px] text-muted tabular-nums">{p.n}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Wrap>
+      )}
 
       {area && (
         <Wrap className="mt-[34px]">

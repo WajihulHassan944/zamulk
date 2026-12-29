@@ -5,11 +5,8 @@ import { useState } from "react";
 import { BadgeCheck, Clock3 } from "lucide-react";
 import { CodeStep, Labelled, PhoneField, Problem, field, phoneOf, type PhoneValue } from "../auth/kit";
 import { Card } from "../dash/kit";
-import { Dropdown } from "../ui/Dropdown";
-import { PersonalShell } from "./PersonalShell";
-import { SignedIn } from "./SignedIn";
+import { TownSelect } from "../ui/TownSelect";
 import { ALERTS, account, isEmail, showPhone, useAccount, type Alerts, type User } from "@/lib/account";
-import { SEARCH_CITIES } from "@/lib/search";
 
 const small = "h-[42px] rounded-full px-[20px] text-[14px] font-semibold";
 const plain = `${small} text-ink ring-1 ring-line transition hover:ring-brand-400`;
@@ -20,18 +17,10 @@ const NOTICES: [keyof Alerts, string, string][] = [
 ];
 
 export function SettingsPage() {
-  return (
-    <SignedIn next="/account/settings">
-      <Inside />
-    </SignedIn>
-  );
-}
-
-function Inside() {
   const { user } = useAccount();
   if (!user) return null;
   return (
-    <PersonalShell>
+    <>
       <h1 className="text-[26px] font-bold text-ink lg:text-[32px]">Account settings</h1>
       <div className="mt-[18px] grid grid-cols-1 items-start gap-[16px] lg:gap-[20px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-[16px] lg:space-y-[20px]">
@@ -44,7 +33,7 @@ function Inside() {
           <Leave />
         </div>
       </div>
-    </PersonalShell>
+    </>
   );
 }
 
@@ -74,7 +63,7 @@ function Details({ user }: { user: User }) {
         </Labelled>
         <div>
           <div className="text-[13.5px] font-medium text-ink">City</div>
-          <Dropdown className="mt-[6px]" buttonClass={`${field} flex items-center text-left`} label="City" value={f.city} onChange={(city) => edit({ city })} options={[{ value: "", label: "Any city" }, ...SEARCH_CITIES.map((c) => ({ value: c.slug as string, label: c.name as string }))]} />
+          <TownSelect className="mt-[6px]" buttonClass={`${field} flex items-center text-left`} first="Any city" value={f.city} onChange={(city) => edit({ city })} />
         </div>
         <div className="flex items-center gap-[14px] sm:col-span-2">
           <button className={`btn-primary ${small}`}>Save changes</button>

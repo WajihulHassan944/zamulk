@@ -9,10 +9,10 @@ import { FilterButtons } from "../search/Filters";
 import { LocationBox } from "../search/LocationBox";
 import { Dropdown } from "../ui/Dropdown";
 import { Tabs } from "../ui/Tabs";
-import { areaOf } from "@/lib/areas";
 import { GROUPS, groupOf, typeLabel, type Group } from "@/lib/kinds";
 import type { Purpose } from "@/lib/listings";
-import { EMPTY, FEATURES, SEARCH_CITIES, bedsText, picks, priceText, search, searchHref, sizeText, slugify, toggle, type Query } from "@/lib/search";
+import { EMPTY, FEATURES, bedsText, picks, placeAt, priceText, search, searchHref, sizeText, slugify, toggle, type Query } from "@/lib/search";
+import { townOf } from "@/lib/towns";
 import { requests as seed, type WantedRequest } from "@/lib/wanted";
 
 const PAGE = 6;
@@ -27,8 +27,8 @@ export function WantedPage() {
   const [mine, setMine] = useState<WantedRequest[]>([]);
   const set = (next: Partial<Query>) => (setSent(false), setQ((was) => ({ ...was, ...next })));
 
-  const area = areaOf(q.city, q.area);
-  const city = SEARCH_CITIES.find((c) => c.slug === q.city);
+  const area = placeAt(q.city, q.area);
+  const city = townOf(q.city);
   const ready = useMemo(() => (q.city || q.type ? search(purpose, q).length : 0), [purpose, q]);
   const phoneOk = /^(\+92|0)?3\d{9}$/.test(phone.replace(/[\s-]/g, ""));
   const missing = !city ? "Choose a city or society first." : !q.type ? "Choose a property type." : !phoneOk ? "Enter your WhatsApp number, like 0300 1234567." : "";
@@ -163,7 +163,7 @@ function Board({ mine }: { mine: WantedRequest[] }) {
           ]}
         />
         <div className="grid grid-cols-2 gap-[8px] max-sm:w-full sm:ml-auto sm:w-[400px]">
-          <Dropdown label="City" value={f.city} onChange={(city) => set({ city })} icon={<MapPin className="size-[16px]" strokeWidth={1.8} />} options={[{ value: "", label: "All cities" }, ...SEARCH_CITIES.map((c) => ({ value: c.slug as string, label: c.name as string, hint: String(count({ city: c.slug })) })).filter((o) => o.hint !== "0" || o.value === f.city)]} />
+          <Dropdown label="City" value={f.city} onChange={(city) => set({ city })} icon={<MapPin className="size-[16px]" strokeWidth={1.8} />} options={[{ value: "", label: "All cities" }, ...[...new Set(all.map((r) => r.city))].map((c) => ({ value: c, label: townOf(c)?.name ?? c, hint: String(count({ city: c })) })).filter((o) => o.hint !== "0" || o.value === f.city)]} />
           <Dropdown label="Type" value={f.kind} onChange={(kind) => set({ kind })} icon={<Building2 className="size-[16px]" strokeWidth={1.8} />} align="right" options={[{ value: "" as const, label: "Any type" }, ...GROUPS.map((g) => ({ value: g.value, label: g.label, hint: String(count({ kind: g.value })) })).filter((o) => o.hint !== "0" || o.value === f.kind)]} />
         </div>
       </div>

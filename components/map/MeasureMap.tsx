@@ -4,40 +4,46 @@ import { Trash2, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { areaOf } from "@/lib/areas";
 import { areaBox, outlineOf, squareFeet, type Ring } from "@/lib/geo";
-import { EMPTY } from "@/lib/search";
-import { LocationBox } from "../search/LocationBox";
 import { StreetMap, type Mark } from "./StreetMap";
+import { StreetSearch, type Found } from "./StreetSearch";
 
-const START = { city: "rawalpindi", area: "bahria-town-phase-8" };
+const START = areaOf("rawalpindi", "bahria-town-phase-8")!;
 const MARLAS = [225, 250, 272.25];
 const show = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: n < 100 ? 2 : 0 });
 
 /** Tap the corners of any plot on the real map and read its size. */
 export function MeasureMap() {
-  const [place, setPlace] = useState(START);
+  const [place, setPlace] = useState<Found | null>(null);
   const [corners, setCorners] = useState<Ring>([]);
   const [marla, setMarla] = useState(MARLAS[0]);
-  const area = areaOf(place.city, place.area) ?? areaOf(START.city, START.area)!;
+  const area = place ? place.society : START;
   const view = useMemo(() => {
+    const around = ([x, y]: [number, number], d: number): [[number, number], [number, number]] => [[x - d, y - d], [x + d, y + d]];
+    if (!area) return { key: place!.key, box: around(place!.at, place!.reach), maxZoom: 18 };
     const [[w, s], [e, n]] = areaBox(area);
     // Close enough to see single plots, in the middle of the society.
-    const [x, y, d] = [(w + e) / 2, (s + n) / 2, 0.0022];
-    return { key: `${area.city}/${area.slug}`, box: [[x - d, y - d], [x + d, y + d]] as [[number, number], [number, number]], maxZoom: 17 };
-  }, [area]);
-  const marks = useMemo(() => corners.map((at, i): Mark => ({ id: `c${i}`, at, text: "", look: "corner", title: `Corner ${i + 1}` })), [corners]);
+    return { key: `${area.city}/${area.slug}`, box: around([(w + e) / 2, (s + n) / 2], 0.0022), maxZoom: 17 };
+  }, [area, place]);
+  const street = !corners.length && place?.street ? place : null;
+  const marks = useMemo(() => (street ? [{ id: "street", at: street.at, text: street.name, look: "place", title: street.name } as Mark] : corners.map((at, i): Mark => ({ id: `c${i}`, at, text: "", look: "corner", title: `Corner ${i + 1}` }))), [corners, street]);
   const feet = corners.length > 2 ? squareFeet(corners) : 0;
 
   return (
     <div className="grid grid-cols-1 gap-[16px] lg:grid-cols-[minmax(0,1fr)_330px]">
       <div>
-        <LocationBox plain purpose="buy" q={{ ...EMPTY, ...place }} set={(n) => { setPlace((p) => ({ city: n.city ?? p.city, area: n.area ?? p.area })); setCorners([]); }} />
+        <StreetSearch
+          onFind={(f) => {
+            setPlace(f);
+            setCorners([]);
+          }}
+        />
         <StreetMap
-          label={`Map of ${area.name}`}
+          label={`Map of ${place?.name ?? START.name}`}
           view={view}
           marks={marks}
           drawn={corners}
           drawnOpen={corners.length < 3}
-          outline={outlineOf(area)}
+          outline={area ? outlineOf(area) : null}
           onTap={(p) => setCorners((c) => [...c, p])}
           polite
           className="mt-[10px] h-[440px] w-full rounded-[18px] border border-line lg:h-[560px]"

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Briefcase, Heart, ShieldCheck, Tag, type LucideIcon } from "lucide-react";
+import { Briefcase, Building2, Heart, ShieldCheck, type LucideIcon } from "lucide-react";
 import { AuthFrame, CodeStep, PhoneField, Swap, Title, bigBtn, phoneOf, type PhoneValue } from "./kit";
 import { account, homeOf, safeNext, showPhone, useAccount } from "@/lib/account";
 import { shortlist } from "@/lib/shortlist";
@@ -74,9 +74,9 @@ export function SignInPage() {
 }
 
 const LOOKS: { icon: LucideIcon; label: string; sub: string; href: string; tint: string; sample?: boolean }[] = [
-  { icon: Heart, label: "Buyer", sub: "Saved homes, visits", href: "/account", tint: "bg-brand-50 text-brand-600", sample: true },
-  { icon: Tag, label: "Seller", sub: "Listings, enquiries", href: "/account?tab=selling", tint: "bg-[#e7f7ee] text-verified-dark", sample: true },
+  { icon: Heart, label: "Customer", sub: "Buy, sell, visits", href: "/account", tint: "bg-brand-50 text-brand-600", sample: true },
   { icon: Briefcase, label: "Agent", sub: "Leads, deals, team", href: "/desk", tint: "bg-[#FFF3DC] text-[#8a5300]" },
+  { icon: Building2, label: "Developer", sub: "Projects, units, plans", href: "/developer", tint: "bg-[#e7f7ee] text-verified-dark" },
   { icon: ShieldCheck, label: "Admin", sub: "Approvals, agents", href: "/admin", tint: "bg-navy-800 text-white" },
 ];
 const LOOK = "group flex w-full items-center gap-[11px] max-sm:flex-col max-sm:items-start max-sm:gap-[9px] rounded-[14px] border border-[#d6e0ec] bg-white p-[11px] text-left transition duration-200 hover:-translate-y-[2px] hover:border-brand-400 hover:shadow-card focus-visible:border-brand-500";

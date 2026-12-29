@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BUILDERS } from "@/lib/builders";
 import { ARTICLES, THREADS, articlePath } from "@/lib/content";
 import { pickedListings } from "@/lib/listings";
 import { NETWORK_CATS, PRODUCT_CATS, SERVICE_CATS, VISION360 } from "@/lib/market";
@@ -34,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...profileSlugs.map((s) => url(`/agents/${s}`, 0.6, "weekly")),
     ...CITIES.map((c) => url(`/societies/${c.slug}`, 0.6, "weekly")),
     ...SOCIETIES.map((s) => url(societyPath(s), 0.7, "weekly")),
+    ...BUILDERS.map((b) => url(`/developers/${b.slug}`, 0.6, "weekly")),
     ...ARTICLES.map((a) => url(articlePath(a), 0.6, "monthly")),
     ...THREADS.map((t) => url(`/forum/${t.slug}`, 0.5, "weekly")),
     ...PRODUCT_CATS.map((c) => url(`/products/${c.slug}`, 0.5, "weekly")),

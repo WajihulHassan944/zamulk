@@ -1,9 +1,12 @@
 "use client";
 
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 
-/** Small select-style popover used across filter bars. */
+const SHOWN = 60;
+const bare = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Small select-style popover used across filter bars. Long lists take `find`, a box to type in. */
 export function Dropdown<T extends string>({
   value,
   options,
@@ -14,6 +17,7 @@ export function Dropdown<T extends string>({
   prefix,
   buttonClass,
   label,
+  find,
 }: {
   value: T;
   options: readonly { value: T; label: string; hint?: string }[];
@@ -25,16 +29,30 @@ export function Dropdown<T extends string>({
   buttonClass?: string;
   /** Spoken name, for bars that show no visible label */
   label?: string;
+  /** What to type for in a long list: "Type a city" */
+  find?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const current = options.find((o) => o.value === value);
+  const typed = bare(text);
+  const starts = typed ? options.filter((o) => bare(o.label).startsWith(typed)) : options;
+  const shown = (find && typed ? [...starts, ...options.filter((o) => !starts.includes(o) && bare(o.label).includes(typed))] : options).slice(0, find ? SHOWN : undefined);
+  const choose = (v: T) => {
+    onChange(v);
+    setOpen(false);
+    setText("");
+    ref.current?.querySelector("button")?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      if (ref.current?.contains(e.target as Node)) return;
+      setOpen(false);
+      setText("");
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", onDown);
@@ -77,33 +95,47 @@ export function Dropdown<T extends string>({
         <ChevronDown className={`size-[16px] shrink-0 text-ink/70 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <ul
-          id={id}
-          role="listbox"
-          className={`pop-in absolute top-[calc(100%+6px)] z-40 max-h-[min(300px,50vh)] min-w-full overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-white p-[5px] shadow-float ${align === "right" ? "right-0" : "left-0"}`}
-        >
-          {options.map((o) => (
-            <li key={o.value}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={o.value === value}
-                onClick={() => {
-                  onChange(o.value);
-                  setOpen(false);
-                  ref.current?.querySelector("button")?.focus();
+        <div className={`pop-in absolute top-[calc(100%+6px)] z-40 min-w-full overflow-hidden rounded-[12px] border border-line bg-white shadow-float ${align === "right" ? "right-0" : "left-0"}`}>
+          {find && (
+            <label className="flex items-center gap-[8px] border-b border-line px-[13px]">
+              <Search aria-hidden className="size-[15px] shrink-0 text-ink/60" />
+              <input
+                autoFocus
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  if (shown[0]) choose(shown[0].value);
                 }}
-                className={`flex w-full items-center gap-[10px] rounded-[8px] px-[11px] py-[8px] text-left text-[13.5px] whitespace-nowrap transition-colors ${o.value === value ? "bg-brand-50 font-semibold text-brand-700" : "text-ink hover:bg-page"}`}
-              >
-                <span className="flex-1">
-                  {o.label}
-                  {o.hint && <span className="ml-2 text-[12px] font-normal text-muted">{o.hint}</span>}
-                </span>
-                {o.value === value && <Check className="size-[15px]" strokeWidth={2.6} />}
-              </button>
-            </li>
-          ))}
-        </ul>
+                aria-label={find}
+                placeholder={find}
+                autoComplete="off"
+                className="h-[42px] w-full min-w-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted sm:text-[13.5px]"
+              />
+            </label>
+          )}
+          <ul id={id} role="listbox" className="max-h-[min(300px,50vh)] overflow-y-auto overscroll-contain p-[5px]">
+            {shown.map((o) => (
+              <li key={o.value}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={o.value === value}
+                  onClick={() => choose(o.value)}
+                  className={`flex w-full items-center gap-[10px] rounded-[8px] px-[11px] py-[8px] text-left text-[13.5px] whitespace-nowrap transition-colors ${o.value === value ? "bg-brand-50 font-semibold text-brand-700" : "text-ink hover:bg-page"}`}
+                >
+                  <span className="flex-1">
+                    {o.label}
+                    {o.hint && <span className="ml-2 text-[12px] font-normal text-muted">{o.hint}</span>}
+                  </span>
+                  {o.value === value && <Check className="size-[15px]" strokeWidth={2.6} />}
+                </button>
+              </li>
+            ))}
+            {!shown.length && <li className="px-[11px] py-[10px] text-[13.5px] text-muted">Nothing by that name.</li>}
+          </ul>
+        </div>
       )}
     </div>
   );

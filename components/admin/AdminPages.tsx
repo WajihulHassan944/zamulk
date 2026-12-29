@@ -7,6 +7,7 @@ import { useState } from "react";
 import { BadgeCheck, Clock3, Flag, House, UserPlus, Users, UsersRound } from "lucide-react";
 import { Card, Goal, Greeting, Initials, Kpi, MoreLink, PERIODS, Pills, Ranking, SampleNote, Split, Stats, Status, Timeline, TrendChart, series, total, type Period } from "../dash/kit";
 import { decide, useAgents, useQueue, verify } from "./data";
+import { Waiting } from "./Modules";
 import { brokers } from "@/lib/agents";
 import { formatPKR, listings } from "@/lib/listings";
 
@@ -113,6 +114,9 @@ export function AdminDashboard() {
           </div>
         </div>
         <div className="space-y-[16px] lg:space-y-[20px]">
+          <Card title="Also waiting">
+            <Waiting />
+          </Card>
           <Card title="Agents to verify" action={<MoreLink href="/admin/agents">All agents</MoreLink>}>
             <Agents only="waiting" />
           </Card>

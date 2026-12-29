@@ -7,7 +7,9 @@
 import { useSyncExternalStore } from "react";
 import { SAMPLE_HOMES, shortlist } from "./shortlist";
 
-export type Role = "member" | "agent";
+export type Role = "member" | "agent" | "developer";
+/** A developer's company, checked by the team before its projects go live. */
+export type Company = { name: string; city: string; office: string; photo?: string; verified: boolean };
 export type Agency = { name: string; city: string; office: string; areas: string[]; team: string; photo?: string; verified: boolean };
 export type Alerts = { homes: boolean; replies: boolean; prices: boolean };
 export type User = {
@@ -20,6 +22,7 @@ export type User = {
   wants?: string[];
   alerts?: Alerts;
   agency?: Agency;
+  company?: Company;
 };
 export type MyListing = {
   id: string; title: string; place: string; price: number; purpose: "Sell" | "Rent"; img: string;
@@ -110,10 +113,10 @@ export function useAccount() {
   const { accounts, me, listings, visits } = s ?? EMPTY;
   return {
     user: accounts.find((u) => u.phone === me) ?? null,
-    listings: listings.filter((l) => l.owner === me),
+    listings: listings.filter((l) => (l.owner ?? null) === me),
     visits: visits.filter((v) => !v.owner || v.owner === me),
     /** Everyone's, for the admin dashboard */
-    everyone: { accounts, listings },
+    everyone: { accounts, listings, visits },
     ready: s !== null,
   };
 }
@@ -155,6 +158,7 @@ export const account = {
     leave({ accounts: state.accounts.filter((u) => u.phone !== was), me: null, listings: state.listings.filter((l) => l.owner !== was), visits: state.visits.filter((v) => v.owner !== was) });
   },
   verifyAgency: (phone: string, verified: boolean) => (load(), set({ accounts: state.accounts.map((u) => (u.phone === phone && u.agency ? { ...u, agency: { ...u.agency, verified } } : u)) })),
+  verifyCompany: (phone: string, verified: boolean) => (load(), set({ accounts: state.accounts.map((u) => (u.phone === phone && u.company ? { ...u, company: { ...u.company, verified } } : u)) })),
   setConfirmed: (phone: string | null) => {
     confirmed = phone;
   },
@@ -170,7 +174,7 @@ export const account = {
   setStatus: (id: string, status: MyListing["status"]) => (load(), set({ listings: state.listings.map((l) => (l.id === id ? { ...l, status } : l)) })),
 };
 
-export const homeOf = (role: Role) => (role === "agent" ? "/desk" : "/account");
+export const homeOf = (role: Role) => (role === "agent" ? "/desk" : role === "developer" ? "/developer" : "/account");
 /** Only ever return to a page on this site after signing in. */
 export const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) ? next : null);
 

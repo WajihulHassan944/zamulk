@@ -35,6 +35,10 @@ export type Listing = {
   agencyLogo: string; // /img/agencies/*.png
   replyMins: number;
   tags: string[];
+  /** Plots and plot files: has the society drawn a plot number for it yet? */
+  balloted?: boolean;
+  /** Paid over time: what you pay on booking, then every month. */
+  plan?: { down: number; monthly: number; months: number };
 };
 
 const A = {
@@ -54,9 +58,34 @@ const LOCAL: Record<string, [(keyof typeof A)[], string]> = {
   multan: [["hafiz", "grand"], "Metro Property Point"],
   peshawar: [["sapphire", "enclave"], "Metro Property Point"],
   gujranwala: [["hafiz", "zenith"], "City Star Estate"],
+  sialkot: [["zenith", "hafiz"], "City Star Estate"],
+  quetta: [["sapphire"], "Metro Property Point"],
+  murree: [["enclave", "sapphire"], "Metro Property Point"],
+  jhelum: [["grand", "hafiz"], "Metro Property Point"],
+  okara: [["hafiz"], "City Star Estate"],
+  gwadar: [["sapphire", "enclave"], "New Homes Marketing"],
 };
 
 type Seed = Omit<Listing, "agency" | "agencyLogo" | "num" | "path" | "kind" | "verified"> & { a: keyof typeof A };
+
+const round = (n: number) => {
+  const step = n < 100_000 ? 1000 : n < 1_000_000 ? 5000 : n < 10_000_000 ? 50_000 : n < 50_000_000 ? 250_000 : 1_000_000;
+  return Math.round(n / step) * step;
+};
+
+/** The parts that follow from the rest: a file has no plot number yet, a plot with possession does, and instalments need a plan. */
+function terms(l: Pick<Listing, "kind" | "tags" | "price" | "num" | "purpose">): Pick<Listing, "balloted" | "plan"> {
+  const r = dice(l.num + 500_000);
+  const out: Pick<Listing, "balloted" | "plan"> = {};
+  if (l.kind === "file") out.balloted = false;
+  else if (l.kind === "plot" || l.kind === "commercial-plot") out.balloted = l.tags.includes("Possession") || r() < 0.55;
+  if (l.purpose === "buy" && l.tags.includes("Installments")) {
+    const [share, months] = l.kind === "file" ? [0.2, 48] : l.tags.includes("Possession") ? [0.35, 24] : [0.25, 36];
+    const down = round(l.price * share);
+    out.plan = { down, months, monthly: round((l.price - down) / months) };
+  }
+  return out;
+}
 
 /** Hand-written homes that have not been checked, so both kinds can be seen from the first page of results. */
 const NOT_VERIFIED = ["bt8-5m-ali", "bt8-1k-plot-p", "rent-bt8-5m", "rent-bt8-shop", "isb-7m-b17", "lhr-5m-plot", "rent-lhr-johar", "khi-250-plot", "rent-khi-gulshan", "fsd-5m-plot"];
@@ -119,7 +148,7 @@ const picked: Listing[] = seed.map(({ a, ...l }, i) => {
   const kind = kindFromSeed({ a, ...l });
   const verified = !NOT_VERIFIED.includes(l.id);
   const [agency, agencyLogo] = verified ? A[a] : [LOCAL[l.city.toLowerCase()][1], ""];
-  return { ...l, kind, verified, num, path: pathOf({ ...l, kind }, num), agency, agencyLogo };
+  return { ...l, ...terms({ ...l, kind, num }), kind, verified, num, path: pathOf({ ...l, kind }, num), agency, agencyLogo };
 });
 
 /* ── Sample stock for every other society, so each search and filter has something to show ── */
@@ -131,6 +160,8 @@ const MIX: [RegExp, Kind[], Kind[]][] = [
   [/^(E-11|F-10|F-11|G-11|D-12|Clifton|Gulberg|Gulistan-e-Jauhar|Gulshan-e-Iqbal|PECHS|Federal B Area|Scheme 33|Askari 1[014])$/, ["flat", "flat", "house", "flat", "penthouse", "flat", "house", "shop", "flat", "office", "house", "plot", "flat"], ["flat", "flat", "upper", "flat", "penthouse", "house", "room", "flat", "shop", "office", "lower"]],
   [/^(Blue Area|Saddar)$/, ["shop", "office", "flat", "office", "building", "shop", "flat", "office", "commercial-plot"], ["office", "shop", "office", "flat", "shop", "building", "office"]],
   [/^(Gulberg Greens|Bani Gala)$/, ["farmhouse", "house", "flat", "plot", "farmhouse", "house", "land", "house", "plot", "shop"], ["house", "farmhouse", "upper", "flat", "house", "office"]],
+  [/^(Bhurban|Mall Road|Kuldana|Jhika Gali|Patriata|Lower Topa|Ghora Gali)$/, ["flat", "house", "plot", "flat", "house", "shop", "flat", "land"], ["flat", "house", "room", "flat", "shop"]],
+  [/^(Down Town Gwadar|Koh-e-Batil)$/, ["plot", "commercial-plot", "plot", "file", "house", "shop", "land", "plot"], ["house", "shop", "office"]],
   [/Road$/, ["house", "plot", "warehouse", "land", "house", "shop", "commercial-plot", "building", "house", "land", "flat"], ["shop", "warehouse", "house", "upper", "office", "lower", "building"]],
 ];
 
@@ -157,10 +188,10 @@ const PHOTOS: Record<Kind, string[]> = {
 const OLD_TYPE: Record<Kind, Listing["type"]> = { house: "House", upper: "House", lower: "House", room: "House", flat: "Apartment", penthouse: "Apartment", farmhouse: "Farmhouse", plot: "Plot", "commercial-plot": "Plot", file: "Plot", land: "Plot", shop: "Commercial", office: "Commercial", building: "Commercial", warehouse: "Commercial" };
 
 /** Typical prices per marla where Zamulk has no rates of its own yet. */
-const ELSEWHERE: Record<string, [number, number, number]> = { multan: [1_600_000, 550_000, 4500], peshawar: [2_200_000, 800_000, 5500], gujranwala: [1_700_000, 600_000, 4500] };
+const ELSEWHERE: Record<string, [number, number, number]> = { multan: [1_600_000, 550_000, 4500], peshawar: [2_200_000, 800_000, 5500], gujranwala: [1_700_000, 600_000, 4500], sialkot: [1_500_000, 550_000, 4200], quetta: [1_600_000, 600_000, 4300], murree: [2_300_000, 700_000, 6000], jhelum: [1_100_000, 400_000, 3300], okara: [1_000_000, 350_000, 3000], gwadar: [900_000, 200_000, 3500] };
 
 /** Same numbers on every render, on the server and in the browser. */
-function dice(seedNo: number) {
+export function dice(seedNo: number) {
   let s = (seedNo * 2654435761) >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -169,10 +200,6 @@ function dice(seedNo: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const round = (n: number) => {
-  const step = n < 100_000 ? 1000 : n < 1_000_000 ? 5000 : n < 10_000_000 ? 50_000 : n < 50_000_000 ? 250_000 : 1_000_000;
-  return Math.round(n / step) * step;
-};
 const comma = (n: number) => n.toLocaleString("en-US");
 
 function sample(a: Area, at: number, purpose: Purpose, kind: Kind, i: number): Listing {
@@ -301,7 +328,7 @@ function sample(a: Area, at: number, purpose: Purpose, kind: Kind, i: number): L
     replyMins: 8 + Math.floor(r() * 28),
     tags,
   };
-  return { ...l, path: pathOf(l, num) };
+  return { ...l, ...terms(l), path: pathOf(l, num) };
 }
 
 const samples = AREAS.flatMap((a, at) => {

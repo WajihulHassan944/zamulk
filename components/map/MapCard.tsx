@@ -6,7 +6,7 @@ import { formatPKR, type Listing } from "@/lib/listings";
 
 /** A listing beside the map: small photo, price, what and where. */
 export function MapCard({ l, on, onHover, id, far }: { l: Listing; on?: boolean; /** name the city too */ far?: boolean; onHover?: (id: string | null) => void; id?: string }) {
-  const specs = [kindOf(l.kind)!.label, l.beds > 0 && `${l.beds} bed`, l.baths > 0 && `${l.baths} bath`, l.area].filter(Boolean).join(" · ");
+  const specs = [kindOf(l.kind)!.label, l.beds > 0 && `${l.beds} bed`, l.baths > 0 && `${l.baths} bath`, l.area, l.balloted !== undefined && (l.balloted ? "Balloted" : "Not balloted")].filter(Boolean).join(" · ");
   return (
     <Link
       id={id}

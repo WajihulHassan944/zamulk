@@ -33,7 +33,7 @@ export function Gallery({ photos, title, verified }: { photos: string[]; title: 
           <button
             key={src}
             onClick={() => setOpen(i)}
-            className={`gallery-tile img-zoom relative overflow-hidden ${i === 0 ? "sm:row-span-2" : i > 2 ? "hidden lg:block" : "hidden sm:block"}`}
+            className={`gallery-tile img-zoom relative overflow-hidden ${i === 0 ? "sm:row-span-2" : i > 2 ? "hidden lg:block" : "hidden sm:block"} ${n === 4 && i === 3 ? "lg:col-span-2" : n === 3 && i > 0 ? "lg:col-span-2" : n === 2 && i === 1 ? "sm:row-span-2 lg:col-span-2" : ""}`}
             aria-label={`Open photo ${i + 1} of ${n}`}
           >
             <Image src={src} alt={i === 0 ? title : ""} fill sizes={i === 0 ? "640px" : "300px"} className="object-cover" priority={i === 0} />

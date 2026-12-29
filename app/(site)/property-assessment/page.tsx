@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const STEPS = [
   ["We read our listings", `${RATED_LISTINGS.toLocaleString("en-US")} asking prices from Zamulk, sorted by city, society and type.`],
   ["We take the middle price", "Very high and very low prices don’t count, so one odd listing can’t change the answer."],
-  ["We adjust for yours", "Size, condition, corner and park facing. The answer changes as you choose."],
+  ["We adjust for yours", "Size, possession, balloting, age, road and more. You see how much each one adds or takes off."],
 ];
 
 export default function Page() {
@@ -21,7 +21,7 @@ export default function Page() {
     <main className="pb-[30px]">
       <Wrap className="pt-[24px] lg:pt-[40px]">
         <h1 className="font-display text-[28px] leading-tight font-bold text-ink lg:text-[40px]">What is your property worth?</h1>
-        <p className="mt-[8px] mb-[20px] text-[15px] text-muted lg:mb-[28px]">Choose a few details and see the price straight away. Free, no sign-up.</p>
+        <p className="mt-[8px] mb-[20px] text-[15px] text-muted lg:mb-[28px]">Tell us about possession, age, road and more, and see the price change as you go. Free, no sign-up.</p>
         <Assessment />
 
         <h2 className="font-display mt-[40px] text-[21px] font-bold text-ink lg:mt-[56px] lg:text-[25px]">How it works</h2>

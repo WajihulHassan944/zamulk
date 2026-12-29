@@ -1,6 +1,7 @@
 /**
  * Where each society is (lib/areas.json) and its outline when OpenStreetMap has one (lib/outlines.json, only the map loads it).
  * Run by hand when a society is added: node scripts/pull-areas.mjs
+ * Sialkot, Quetta, Murree, Jhelum, Okara and Gwadar were looked up by hand; this script leaves what is already there alone.
  * Data © OpenStreetMap contributors (ODbL), looked up once through Nominatim at one request a second.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

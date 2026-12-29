@@ -60,13 +60,13 @@ export function ContactCard({ id, title, agency, city, replyMins }: { id: string
         </div>
       </div>
 
-      <div className="card px-[18px] pt-[16px] pb-[18px]">
+      <div id="visit" className="card scroll-mt-[100px] px-[18px] pt-[16px] pb-[18px]">
         {booked ? (
           <div className="pop-in py-[12px] text-center">
             <CheckCircle2 className="mx-auto size-[46px] text-verified" strokeWidth={1.8} />
             <div className="mt-[10px] text-[16px] font-semibold text-ink">Visit requested</div>
             <p className="mt-[4px] text-[13.5px] text-muted">
-              {days[day]?.wd} {days[day]?.d}, {TIMES[time]}. {b.name.split(" ")[0]} will confirm on WhatsApp. It’s saved in <Link href="/account" className="text-brand-600 hover:underline">your account</Link>.
+              {days[day]?.wd} {days[day]?.d}, {TIMES[time]}. {b.name.split(" ")[0]} will confirm on WhatsApp. It’s saved in <Link href="/account/visits" className="text-brand-600 hover:underline">your account</Link>.
             </p>
             <button onClick={() => setBooked(false)} className="mt-[12px] text-[13.5px] font-semibold text-brand-600 hover:underline">
               Change time

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, CheckCircle2, Coins, CornerDownLeft, Handshake, House, ImageIcon, Layers, Plus, Search, Settings, Target, UserPlus, Users, UsersRound } from "lucide-react";
+import { BarChart3, Calculator, CheckCircle2, Coins, CornerDownLeft, Gavel, Handshake, House, ImageIcon, Layers, Plus, Search, Settings, Target, UserPlus, Users, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DashShell, type DashLink } from "../dash/DashShell";
 import { DeskProvider, useDesk } from "./store";
@@ -18,7 +18,10 @@ const MAIN: DashLink[] = [
 ];
 const MORE: DashLink[] = [
   { href: "/desk/listings", label: "Listings", icon: ImageIcon },
+  { href: "/desk/add", label: "Add property", icon: Plus },
   { href: "/desk/wanted", label: "Wanted matches", icon: Target },
+  { href: "/desk/auction", label: "Auction room", icon: Gavel },
+  { href: "/desk/calculators", label: "Calculators", icon: Calculator },
   { href: "/desk/team", label: "Team", icon: UsersRound },
   { href: "/desk/reports", label: "Reports", icon: BarChart3 },
   { href: "/desk/settings", label: "Settings", icon: Settings },
@@ -121,8 +124,8 @@ function Tools() {
           <Plus className="size-[17px]" /> <span className="hidden sm:inline">Add</span>
         </button>
         {adding && (
-          <div className="desk-pop absolute top-[calc(100%+8px)] right-0 z-40 w-[190px] rounded-[16px] border border-line bg-white p-[6px] shadow-float">
-            {([[Layers, "Property", "/desk/register?new=1"], [UserPlus, "Lead", "/desk/leads?new=1"], [Handshake, "Deal", "/desk/deals"]] as const).map(([I, t, h]) => (
+          <div className="desk-pop absolute top-[calc(100%+8px)] right-0 z-40 w-[220px] rounded-[16px] border border-line bg-white p-[6px] shadow-float">
+            {([[ImageIcon, "Listing on Zamulk", "/desk/add"], [Layers, "Property in register", "/desk/register?new=1"], [UserPlus, "Lead", "/desk/leads?new=1"], [Handshake, "Deal", "/desk/deals"]] as const).map(([I, t, h]) => (
               <Link key={t} href={h} onClick={() => setAdding(false)} className="flex items-center gap-[10px] rounded-[10px] px-[11px] py-[9px] text-[14px] text-ink hover:bg-page">
                 <I className="size-[17px] text-brand-600" strokeWidth={1.8} /> {t}
               </Link>

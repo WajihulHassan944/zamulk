@@ -105,7 +105,7 @@ export function DirectoryIndex({ section }: { section: Section }) {
   const m = SECTION_META[section];
   return (
     <main className="pb-[30px]">
-      <PageHero compact photo={m.photo} crumbs={[["Business directory", "/business-directory"], [m.label]]} eyebrow={m.eyebrow} title={m.title} accent={m.accent} sub={m.sub}>
+      <PageHero compact photo={m.photo} crumbs={[[m.label]]} eyebrow={m.eyebrow} title={m.title} accent={m.accent} sub={m.sub}>
         <DirectorySearch dests={destsFor(section)} placeholder={m.placeholder} popular={m.popular} />
       </PageHero>
       <Wrap className="relative z-10 mt-[22px]">
@@ -169,7 +169,7 @@ export function BizList({ kind }: { kind: BizKind }) {
   const items = BUSINESSES.filter((b) => b.kind === kind);
   return (
     <main className="pb-[30px]">
-      <PageHero compact photo={BIZ_PHOTO[kind]} crumbs={[["Business directory", "/business-directory"], [m.title]]} eyebrow="Business directory" title={m.title} sub={m.sub} />
+      <PageHero compact photo={BIZ_PHOTO[kind]} crumbs={[[m.title]]} eyebrow="Near your home" title={m.title} sub={m.sub} />
       <Wrap className="relative z-10 mt-[22px]">
         <TrustStrip items={TRUST} />
       </Wrap>

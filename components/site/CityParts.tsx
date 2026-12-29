@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Building2, Home, KeyRound, Landmark, MapPinned } from "lucide-react";
 import { Crumbs, SectionHead, Wrap, type Crumb } from "./kit";
 import { cityStats } from "@/lib/cityStats";
+import { cityRate } from "@/lib/rates";
 import { CITIES, PROPERTY_TYPES, pkrShort, societiesIn, type City, type PropType, type Purpose, societyPath } from "@/lib/places";
 
 export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?: string; accent?: string; sub?: string; crumbs?: Crumb[] }) {
@@ -34,7 +35,7 @@ export function CityBanner({ c, title, accent, sub, crumbs }: { c: City; title?:
           {[
             ...(n.total ? [[Home, count(n.buy), "For sale"], [KeyRound, count(n.rent), "For rent"]] : []),
             ...(n.societies ? [[MapPinned, count(n.societies), n.societies === 1 ? "Society" : "Societies & areas"]] : []),
-            [Landmark, `PKR ${pkrShort(c.avgMarla)}`, "Avg per marla"],
+            ...(cityRate(c.slug) ? [[Landmark, `PKR ${pkrShort(c.avgMarla)}`, "Avg per marla"]] : []),
           ].map(([I, v, l]) => {
             const Ico = I as typeof Building2;
             return (

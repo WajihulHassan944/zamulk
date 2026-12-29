@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { SettingsPage } from "@/components/account/SettingsPage";
-import "../../desk/desk.css";
 
-export const metadata: Metadata = { title: "Account settings", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Account settings" };
+
+// What shows depends on who is signed in, which only the browser knows.
+export const instant = false;
 
 export default function Page() {
   return <SettingsPage />;

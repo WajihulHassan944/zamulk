@@ -66,15 +66,48 @@ export const MoreLink = ({ href, children }: { href: string; children: ReactNode
   </Link>
 );
 
-/** One number that matters, with the shape of the last few weeks beside it. */
-export function Kpi({ icon: I, label, value, sub, trend }: { icon: Icon; label: string; value: string; sub?: string; trend?: number[] }) {
+/** The top of every dashboard page but the first. */
+export function PageTitle({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
   return (
-    <div className="@container min-w-0 rounded-[20px] bg-white p-[14px] ring-1 ring-line/80 lg:p-[20px]">
+    <div className="mb-[18px] flex flex-wrap items-end justify-between gap-[12px]">
+      <div>
+        <h1 className="font-display text-[26px] leading-tight font-bold text-ink lg:text-[32px]">{title}</h1>
+        {sub && <p className="mt-[4px] text-[14px] text-muted">{sub}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Nothing here yet, and what to do about it. */
+export function Nothing({ text, href, cta }: { text: string; href?: string; cta?: string }) {
+  return (
+    <div className="py-[26px] text-center">
+      <p className="text-[14px] text-muted">{text}</p>
+      {href && (
+        <Link href={href} className="mt-[12px] inline-grid h-[40px] place-items-center rounded-full px-[18px] text-[14px] font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
+          {cta}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** One number that matters, with the shape of the last few weeks beside it. */
+export function Kpi({ icon: I, label, value, sub, trend, href }: { icon: Icon; label: string; value: string; sub?: string; trend?: number[]; href?: string }) {
+  return (
+    <div className={`@container relative min-w-0 rounded-[20px] bg-white p-[14px] ring-1 ring-line/80 lg:p-[20px] ${href ? "transition hover:ring-brand-400" : ""}`}>
       <div className="flex items-center gap-[10px] @max-[135px]:flex-col @max-[135px]:items-start">
         <span className="grid size-[36px] shrink-0 place-items-center rounded-[11px] bg-brand-50 text-brand-600">
           <I className="size-[18px]" strokeWidth={1.8} />
         </span>
-        <span className="text-[13.5px] leading-tight text-muted">{label}</span>
+        {href ? (
+          <Link href={href} className="text-[13.5px] leading-tight text-muted after:absolute after:inset-0 after:rounded-[20px]">
+            {label}
+          </Link>
+        ) : (
+          <span className="text-[13.5px] leading-tight text-muted">{label}</span>
+        )}
       </div>
       <div className="mt-[14px] flex items-end justify-between gap-[10px]">
         <div className="min-w-0">
@@ -312,15 +345,17 @@ export function Initials({ name, className = "size-[34px] text-[12.5px]" }: { na
 }
 
 /** People in order of one number, each with a bar so the gap between them shows. */
-export function Ranking({ items, unit }: { items: { id: string; name: string; sub: string; photo: string; value: number }[]; unit: string }) {
+export function Ranking({ items, unit }: { items: { id: string; name: string; sub: string; photo?: string; value: number }[]; unit: string }) {
   const top = Math.max(...items.map((x) => x.value));
   return (
     <ul className="space-y-[14px]">
       {items.map((x) => (
         <li key={x.id} className="flex items-center gap-[12px]">
-          <span className="relative size-[40px] shrink-0 overflow-hidden rounded-full">
-            <Image src={x.photo} alt="" fill sizes="40px" className="object-cover" />
-          </span>
+          {x.photo && (
+            <span className="relative size-[40px] shrink-0 overflow-hidden rounded-full">
+              <Image src={x.photo} alt="" fill sizes="40px" className="object-cover" />
+            </span>
+          )}
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline justify-between gap-[10px]">
               <span className="truncate text-[14px] font-semibold text-ink">{x.name}</span>
@@ -339,7 +374,11 @@ export function Ranking({ items, unit }: { items: { id: string; name: string; su
   );
 }
 
-const STATUS: Record<string, string> = { Live: "bg-[#e7f7ee] text-verified-dark", "In review": "bg-[#FFF3DC] text-[#8a5300]", Rejected: "bg-[#fdecec] text-[#b42318]", Sold: "bg-page text-ink/70", Verified: "bg-[#e7f7ee] text-verified-dark" };
+const GOOD = "bg-[#e7f7ee] text-verified-dark";
+const WAIT = "bg-[#FFF3DC] text-[#8a5300]";
+const BAD = "bg-[#fdecec] text-[#b42318]";
+const CALM = "bg-brand-50 text-brand-700";
+const STATUS: Record<string, string> = { Live: GOOD, Verified: GOOD, Active: GOOD, Approved: GOOD, Available: GOOD, Paid: GOOD, Open: GOOD, Confirmed: GOOD, Published: GOOD, "In review": WAIT, Waiting: WAIT, New: WAIT, Due: WAIT, Draft: WAIT, Booked: CALM, Contacted: CALM, Visiting: CALM, Rejected: BAD, Blocked: BAD, Cancelled: BAD, Hidden: BAD, Overdue: BAD };
 export const Status = ({ children }: { children: string }) => <span className={`inline-block rounded-full px-[10px] py-[3px] text-[12.5px] whitespace-nowrap ${STATUS[children] ?? "bg-page text-ink/70"}`}>{children}</span>;
 
 /** Steady example numbers for charts until there is a server: the same every time, never random. */

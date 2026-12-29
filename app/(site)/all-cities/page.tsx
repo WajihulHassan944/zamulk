@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Building2 } from "lucide-react";
-import { HelpBand, PageHero, Wrap } from "@/components/site/kit";
+import { HelpBand, PageHead, SectionHead, Wrap } from "@/components/site/kit";
+import { TownList } from "@/components/site/TownList";
 import { MotionRoot } from "@/components/Motion";
 import { delay } from "@/components/motion-utils";
 import { cityStats } from "@/lib/cityStats";
 import { CITIES, pkrShort } from "@/lib/places";
+import { cityRate } from "@/lib/rates";
 
 export const metadata: Metadata = {
   title: "Property in every city of Pakistan",
@@ -20,16 +22,9 @@ export default function AllCitiesPage() {
   const [feature, ...rest] = CITIES.slice(0, 4);
   return (
     <main className="pb-[30px]">
-      <PageHero
-        compact
-        crumbs={[["All cities"]]}
-        eyebrow={`${total.toLocaleString("en-PK")} listings in ${live.length} cities`}
-        title="Find property"
-        accent="in every major city"
-        sub="Pick a city to see its listings, housing societies and average prices."
-      />
+      <PageHead crumbs={[["All cities"]]} title="Every city in Pakistan" sub={`${total.toLocaleString("en-PK")} listings in ${live.length} cities today. Search any other city or town below.`} />
 
-      <Wrap className="mt-[30px]">
+      <Wrap className="mt-[24px]">
         <div className="grid grid-cols-1 gap-[14px] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <CityTile c={feature} big />
           <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-1">
@@ -44,7 +39,20 @@ export default function AllCitiesPage() {
           ))}
         </div>
       </Wrap>
-      <HelpBand title="Can’t see your city?" sub="We’re adding new cities every quarter. Tell us where you’re looking and we’ll match you with a verified agent." />
+      <Wrap className="sec-gap">
+        <SectionHead id="towns" title="All cities and towns" sub="Towns with no homes yet show the closest cities that have them." />
+        <div className="mt-[16px]">
+          <TownList counts={Object.fromEntries(CITIES.map((c) => [c.slug, cityStats(c.slug).total]))} />
+        </div>
+        <p className="mt-[14px] text-[12.5px] text-muted">
+          Town names and positions from{" "}
+          <a href="https://www.geonames.org" target="_blank" rel="noreferrer" className="underline hover:text-ink">
+            GeoNames
+          </a>
+          , CC BY 4.0.
+        </p>
+      </Wrap>
+      <HelpBand title="Looking in a smaller town?" sub="Tell us where and we’ll find you an agent who works there." />
       <MotionRoot />
     </main>
   );
@@ -66,7 +74,7 @@ function CityTile({ c, big, small, i = 0 }: { c: (typeof CITIES)[number]; big?: 
           <span className="flex items-center gap-[5px] rounded-full bg-white/18 px-[9px] py-[4px] backdrop-blur">
             <Building2 className="size-[13px]" /> {total ? `${total.toLocaleString("en-PK")} listings` : "No listings yet"}
           </span>
-          <span className="rounded-full bg-white/18 px-[9px] py-[4px] backdrop-blur">PKR {pkrShort(c.avgMarla)}/marla</span>
+          {cityRate(c.slug) && <span className="rounded-full bg-white/18 px-[9px] py-[4px] backdrop-blur">PKR {pkrShort(c.avgMarla)} a marla</span>}
         </span>
       </span>
     </Link>

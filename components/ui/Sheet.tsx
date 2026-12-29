@@ -1,13 +1,16 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+const never = () => () => {};
 /** A panel over the page: slides up from the bottom on phones, sits in the middle on wider screens. */
 export function Sheet({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
+  // False on the server and while its HTML is taken over: a sheet opened by an address like ?new=1 has nothing to attach to yet
+  const there = useSyncExternalStore(never, () => true, () => false);
   useEffect(() => {
     close.current = onClose;
   });
@@ -33,8 +36,9 @@ export function Sheet({ title, onClose, footer, children }: { title: string; onC
       document.body.style.overflow = was;
       from?.focus?.();
     };
-  }, []);
+  }, [there]);
 
+  if (!there) return null;
   return createPortal(
     <div className="sheet-veil fixed inset-0 z-[95] flex items-end justify-center bg-[#0b1f44]/45 sm:items-center sm:p-[20px]" onClick={onClose}>
       <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="sheet flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-white text-left shadow-float outline-none sm:max-h-[min(760px,88dvh)] sm:max-w-[560px] sm:rounded-[20px]">

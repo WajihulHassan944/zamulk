@@ -28,6 +28,32 @@ export function decide(id: string, status: MyListing["status"]) {
   queue = queue.map((l) => (l.id === id ? { ...l, status } : l));
   tell();
 }
+/** What the team decided about anything else (a user blocked, a post hidden), by "module:id". Kept in this browser. */
+const KEY = "zamulk-admin-v1";
+const NO_MARKS: Record<string, string> = {};
+let marks = NO_MARKS;
+let loaded = false;
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    marks = JSON.parse(localStorage.getItem(KEY) || "{}");
+  } catch {
+    marks = NO_MARKS;
+  }
+}
+export const useMarks = () => useSyncExternalStore(sub, () => (load(), marks), () => NO_MARKS);
+export function mark(key: string, status: string) {
+  load();
+  marks = { ...marks, [key]: status };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(marks));
+  } catch {
+    // Kept for this visit only
+  }
+  tell();
+}
+
 /** Agencies that signed up in this browser come first, then the examples. */
 export function useAgents() {
   const { accounts } = useAccount().everyone;

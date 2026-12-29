@@ -73,6 +73,18 @@ export function Crumbs({ items }: { items: Crumb[] }) {
   );
 }
 
+/** The plain top of a page: where you are, what this is, one line about it. */
+export function PageHead({ title, sub, crumbs, children }: { title: string; sub?: string; crumbs?: Crumb[]; children?: ReactNode }) {
+  return (
+    <Wrap className="pt-[20px] lg:pt-[30px]">
+      {crumbs && <Crumbs items={crumbs} />}
+      <h1 className="font-display mt-[12px] text-[28px] leading-tight font-bold text-ink lg:text-[40px]">{title}</h1>
+      {sub && <p className="mt-[8px] max-w-[680px] text-[15px] leading-relaxed text-muted">{sub}</p>}
+      {children}
+    </Wrap>
+  );
+}
+
 /**
  * Shared page hero: soft brand gradient, skyline line-art, staggered headline. `aside` fills the
  * right column on large screens and stacks under the copy on phones.

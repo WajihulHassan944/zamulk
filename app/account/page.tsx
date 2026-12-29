@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AccountPage } from "@/components/account/AccountPage";
-import "../desk/desk.css";
+import { Overview } from "@/components/account/AccountPages";
 
-export const metadata: Metadata = { title: "My account", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My account" };
+
+// What shows depends on who is signed in, which only the browser knows.
+export const instant = false;
 
 export default function Page() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f4f7fb]" />}>
-      <AccountPage />
-    </Suspense>
-  );
+  return <Overview />;
 }

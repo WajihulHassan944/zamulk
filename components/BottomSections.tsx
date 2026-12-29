@@ -52,7 +52,7 @@ const footerCols: { title: string; links: [string, string][] }[] = [
   },
   {
     title: "For Professionals",
-    links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-up?type=agent"], ["Pricing", "/broker-desk#pricing"], ["360° Tours", "/vision360"], ["Business Directory", "/business-directory"]],
+    links: [["Broker Desk", "/broker-desk"], ["List a Property", "/add-property"], ["Agency Sign Up", "/sign-up?type=agent"], ["Pricing", "/broker-desk#pricing"], ["360° Tours", "/vision360"], ["Developers", "/developers"]],
   },
   { title: "Resources", links: [["Area Guides", "/all-cities"], ["Societies", "/societies"], ["Market Insights", "/real-estate-reports"], ["News & Updates", "/news"], ["Forum", "/forum"], ["Area Calculator", "/calculate-area"], ["Price Assessment", "/property-assessment"]] },
   {

@@ -22,10 +22,10 @@ const MORE: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "Search on the map", href: "/search-on-maps" },
       { label: "Societies", href: "/societies" },
+      { label: "Developers", href: "/developers" },
       { label: "360° tours", href: "/vision360" },
       { label: "Plan your investment", href: "/projects/plan-your-investment" },
       { label: "Overseas help", href: "/overseas" },
-      { label: "Business directory", href: "/business-directory" },
     ],
   },
   {

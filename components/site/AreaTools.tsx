@@ -88,7 +88,7 @@ export function AreaTools() {
             [L, setL, "Length"],
             [W, setW, "Width"],
           ].map(([v, set, lab], i) => (
-            <label key={lab as string} className={`flex h-[54px] items-center rounded-[14px] border border-line bg-white focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100 ${i ? "col-start-3" : ""}`}>
+            <label key={lab as string} className={`flex h-[54px] min-w-0 items-center rounded-[14px] border border-line bg-white focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100 ${i ? "col-start-3" : ""}`}>
               <input inputMode="decimal" value={v as string} onChange={(e) => (set as (s: string) => void)(e.target.value.replace(/[^\d.]/g, ""))} aria-label={`${lab} in feet`} className="h-full min-w-0 flex-1 bg-transparent px-[16px] text-[20px] font-bold text-ink tabular-nums outline-none" />
               <span className="pr-[14px] text-[13.5px] font-semibold text-muted">ft</span>
             </label>

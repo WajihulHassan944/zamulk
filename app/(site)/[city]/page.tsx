@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRight } from "lucide-react";
 import { HelpBand, SectionHead, Wrap } from "@/components/site/kit";
 import { CityBanner, PopularSearches } from "@/components/site/CityParts";
 import { ListingCard, listingsFor } from "@/components/site/ListingCard";
-import { SocietyCard } from "@/components/site/SocietyCard";
+import { SocietyList } from "@/components/site/SocietyList";
 import { MotionRoot } from "@/components/Motion";
+import { societyRows } from "@/lib/browse";
 import { cityStats } from "@/lib/cityStats";
-import { CITIES, PROPERTY_TYPES, getCity, pkrShort, societiesIn } from "@/lib/places";
+import { CITIES, PROPERTY_TYPES, getCity } from "@/lib/places";
+import { cityRate, pkr } from "@/lib/rates";
 
 export function generateStaticParams() {
   return CITIES.map((c) => ({ city: c.slug }));
@@ -19,9 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const c = getCity((await params).city);
   if (!c) return {};
   const n = cityStats(c.slug);
+  const rate = cityRate(c.slug);
   return {
     title: `Property for sale and rent in ${c.name}`,
-    description: `${n.total ? `${n.total.toLocaleString("en-PK")} houses` : "Houses"}, flats, plots and commercial properties in ${c.name}.${n.societies > 1 ? ` ${n.societies} societies and areas,` : ""} ${n.societies > 1 ? "average" : "Average"} PKR ${pkrShort(c.avgMarla)} per marla.`,
+    description: `${n.total ? `${n.total.toLocaleString("en-PK")} houses` : "Houses"}, flats, plots and commercial properties in ${c.name}.${n.societies > 1 ? ` ${n.societies} societies and areas,` : ""} ${rate ? ` Homes ask about ${pkr(rate.homes.v)} a marla.` : ""}`,
     alternates: { canonical: `/${c.slug}` },
   };
 }
@@ -37,7 +39,7 @@ export default function CityPage({ params }: { params: Promise<{ city: string }>
 async function CityContent({ params }: { params: Promise<{ city: string }> }) {
   const c = getCity((await params).city);
   if (!c) notFound();
-  const socs = societiesIn(c.slug);
+  const rows = societyRows(c.slug);
   const homes = listingsFor({ city: c.name }).filter((l) => l.verified).slice(0, 6);
 
   return (
@@ -60,21 +62,11 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
         ))}
       </Wrap>
 
-      {socs.length > 0 && (
+      {rows.length > 0 && (
         <Wrap className="mt-[54px]">
-          <SectionHead
-            eyebrow="Housing societies"
-            title={`Popular societies in ${c.name}`}
-            action={
-              <Link href={`/societies/${c.slug}`} className="flex items-center gap-[6px] text-[14px] font-semibold text-brand-600 hover:underline">
-                Societies in {c.name} <ArrowRight className="size-[15px]" />
-              </Link>
-            }
-          />
-          <div className="mt-[18px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
-            {socs.map((s, i) => (
-              <SocietyCard key={s.slug} s={s} i={i} />
-            ))}
+          <SectionHead title={`Societies in ${c.name}`} sub="Tap a society to open its phases." />
+          <div className="mt-[18px]">
+            <SocietyList rows={rows} city={c.name} />
           </div>
         </Wrap>
       )}

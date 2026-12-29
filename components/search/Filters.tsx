@@ -4,12 +4,14 @@
  * The search filters, shared by the homepage, the results page and the map. Each panel is a plain block of choices:
  * wide screens open them one at a time from a bar, phones get them all in one sheet.
  */
-import { BedDouble, Building2, ChevronDown, Maximize2, SlidersHorizontal, Wallet } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { BedDouble, Building2, ChevronDown, FileCheck2, Maximize2, SlidersHorizontal, Wallet } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "../ui/Sheet";
+import { AGES, FACINGS, FLOORS, NEARBY, ROADS, ROOMS, SAFETY, SUPPLY } from "@/lib/details";
 import { GROUPS, groupOf, hasRooms, typeLabel, type Group } from "@/lib/kinds";
 import type { Purpose } from "@/lib/listings";
 import { ADDED, AGENCIES, BATHS, BEDS, BUDGETS, EMPTY, FEATURES, SIZES, UNITS, active, bedsText, countBy, offered, picks, priceText, readMoney, search, sizeText, slugify, toggle, type Query } from "@/lib/search";
+import { MAKERS } from "@/lib/makers";
 import { pkr } from "@/lib/rates";
 import { LocationBox } from "./LocationBox";
 
@@ -38,7 +40,7 @@ export function TypePanel({ purpose, q, set }: FilterProps) {
   const group = groups.some((x) => x.value === chosen) ? chosen : "homes";
   const counts = useMemo(() => countBy(purpose, q, "type"), [purpose, q]);
   const g = groups.find((x) => x.value === group)!;
-  const pick = (type: string) => set({ type, ...(hasRooms(type) ? {} : { beds: "", baths: "" }) });
+  const pick = (type: string) => set({ type, ...(hasRooms(type) ? {} : { beds: "", baths: "" }), ...(groupOf(type) === "plots" ? {} : { ballot: "", poss: "" }) });
   const row = (value: string, label: string) => {
     const on = q.type === value;
     const n = counts.get(value) ?? 0;
@@ -186,8 +188,148 @@ function OneOf<T extends string | number>({ label, value, options, onChange }: {
   );
 }
 
+const PLANS = {
+  down: [500_000, 1_000_000, 2_500_000, 5_000_000],
+  monthly: [25_000, 50_000, 100_000, 250_000],
+};
+const money = (n: number) => pkr(n).replace("PKR ", "");
+
+/** Cash or over time. With instalments, how much on booking and how much a month. */
+export function PayPanel({ q, set }: FilterProps) {
+  const row = (key: "down" | "monthly", label: string) => (
+    <div>
+      <p className="mt-[14px] mb-[8px] text-[13px] font-medium text-ink">{label}</p>
+      <OneOf label={label} value={q[key]} onChange={(v) => set({ [key]: v })} options={[{ value: 0, label: "Any" }, ...PLANS[key].map((n) => ({ value: n, label: `Up to ${money(n)}` }))]} />
+    </div>
+  );
+  return (
+    <div>
+      <OneOf label="Payment" value={q.pay} onChange={(pay) => set({ pay, ...(pay === "installments" ? {} : { down: 0, monthly: 0 }) })} options={[{ value: "", label: "Any" }, { value: "cash", label: "Cash" }, { value: "installments", label: "On instalments" }]} />
+      {q.pay === "installments" && (
+        <>
+          {row("down", "Down payment")}
+          {row("monthly", "Each month")}
+        </>
+      )}
+    </div>
+  );
+}
+
+const PLOT_OFF = { ballot: "", poss: "", pay: "", down: 0, monthly: 0 };
+/** The three things every plot buyer asks first. */
+export function PlotPanel(p: FilterProps) {
+  const { q, set } = p;
+  return (
+    <div>
+      <p className="mb-[8px] text-[13px] font-medium text-ink">Balloting</p>
+      <OneOf label="Balloting" value={q.ballot} onChange={(ballot) => set({ ballot })} options={[{ value: "", label: "Any" }, { value: "yes", label: "Balloted" }, { value: "no", label: "Not balloted" }]} />
+      <p className="mt-[7px] text-[12.5px] text-muted">Balloted means the society has given the plot its number.</p>
+      <p className="mt-[16px] mb-[8px] text-[13px] font-medium text-ink">Possession</p>
+      <OneOf label="Possession" value={q.poss} onChange={(poss) => set({ poss })} options={[{ value: "", label: "Any" }, { value: "yes", label: "Ready to build" }, { value: "no", label: "Not yet" }]} />
+      {p.purpose === "buy" && (
+        <>
+          <p className="mt-[16px] mb-[8px] text-[13px] font-medium text-ink">Payment</p>
+          <PayPanel {...p} />
+        </>
+      )}
+    </div>
+  );
+}
+const plotText = (q: Query) => [q.ballot && (q.ballot === "yes" ? "Balloted" : "Not balloted"), q.poss && (q.poss === "yes" ? "Possession" : "No possession"), q.pay && (q.pay === "cash" ? "Cash" : "Instalments")].filter(Boolean).join(", ");
+const isPlots = (q: Query) => groupOf(q.type) === "plots";
+
+const ADVANCED: (keyof Query)[] = ["rmin", "rmax", "face", "road", "age", "floor", "has", "maker"];
+
+function Several({ label, all, value, onChange }: { label: string; all: readonly string[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-[7px]">
+      {all.map((x) => {
+        const on = picks(value).includes(slugify(x));
+        return (
+          <button key={x} type="button" aria-pressed={on} onClick={() => onChange(toggle(value, slugify(x)))} className={chip(on)}>
+            {x}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Pick({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <div className="relative">
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className={`${box} appearance-none pr-[38px]`}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-[13px] size-[16px] -translate-y-1/2 text-ink/70" />
+    </div>
+  );
+}
+
+/** For people who know exactly what they want. Folded away until asked for. */
+function Advanced({ purpose, q, set }: FilterProps) {
+  const n = ADVANCED.filter((k) => q[k] && k !== "rmax").length + Number(!!q.rmax && !q.rmin);
+  const [open, setOpen] = useState(n > 0);
+  const id = useId();
+  const plots = isPlots(q);
+  const shops = groupOf(q.type) === "commercial";
+  const show = (v: number) => pkr(v).replace("PKR ", "");
+  const has = (label: string, all: readonly string[]) => (
+    <Part title={label}>
+      <Several label={label} all={all} value={q.has} onChange={(v) => set({ has: v })} />
+    </Part>
+  );
+  return (
+    <section className="border-t border-line pt-[8px]">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex h-[48px] w-full items-center gap-[9px] text-left text-[15px] font-semibold text-brand-700">
+        Advanced filters{n > 0 && <Count n={n} />}
+        <ChevronDown className={`ml-auto size-[18px] transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div id={id} className="pt-[8px]">
+          {purpose === "buy" && (
+            <Part title="Price for each marla">
+              <div className="grid grid-cols-2 gap-[10px]">
+                <Figure label="Minimum" value={q.rmin} show={show} read={readMoney} onChange={(rmin) => set({ rmin })} hint="10 lakh" />
+                <Figure label="Maximum" value={q.rmax} show={show} read={readMoney} onChange={(rmax) => set({ rmax })} hint="Any" />
+              </div>
+            </Part>
+          )}
+          <Part title="Facing">
+            <Several label="Facing" all={FACINGS} value={q.face} onChange={(face) => set({ face })} />
+          </Part>
+          <Part title="Road in front">
+            <OneOf label="Road in front" value={q.road} onChange={(road) => set({ road })} options={[{ value: 0, label: "Any" }, ...ROADS.map((r) => ({ value: r as number, label: `${r} ft +` }))]} />
+          </Part>
+          {!plots && (
+            <Part title="Age">
+              <OneOf label="Age" value={q.age} onChange={(age) => set({ age })} options={[{ value: "", label: "Any" }, ...AGES.map((a) => ({ value: a.value as string, label: a.label }))]} />
+            </Part>
+          )}
+          {!plots && (
+            <Part title="Floor">
+              <OneOf label="Floor" value={q.floor} onChange={(floor) => set({ floor })} options={[{ value: "", label: "Any" }, ...FLOORS.map((f) => ({ value: f.value as string, label: f.label }))]} />
+            </Part>
+          )}
+          {!plots && !shops && has("Rooms and outside", ROOMS)}
+          {has("Connections", SUPPLY)}
+          {has("Safety", SAFETY)}
+          {has("Close by", NEARBY)}
+          <Part title="Who made the society">
+            <Pick label="Who made the society" value={q.maker} onChange={(maker) => set({ maker })} options={[{ value: "", label: "Anyone" }, ...MAKERS.map((m) => ({ value: m.slug, label: m.name === m.full ? m.name : `${m.name}, ${m.full}` }))]} />
+          </Part>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** Verified or not, features, payment, date, agency and words. */
-export function MoreParts({ q, set }: FilterProps) {
+export function MoreParts({ purpose, q, set }: FilterProps) {
   return (
     <>
       <Part title="Verified by Zamulk">
@@ -195,7 +337,7 @@ export function MoreParts({ q, set }: FilterProps) {
       </Part>
       <Part title="Features">
         <div className="flex flex-wrap gap-[7px]">
-          {FEATURES.map((f) => {
+          {FEATURES.filter((f) => f !== "Possession").map((f) => {
             const on = picks(q.tags).includes(slugify(f));
             return (
               <button key={f} type="button" aria-pressed={on} onClick={() => set({ tags: toggle(q.tags, slugify(f)) })} className={chip(on)}>
@@ -208,28 +350,21 @@ export function MoreParts({ q, set }: FilterProps) {
           </button>
         </div>
       </Part>
-      <Part title="Payment">
-        <OneOf label="Payment" value={q.pay} onChange={(pay) => set({ pay })} options={[{ value: "", label: "Any" }, { value: "cash", label: "Cash" }, { value: "installments", label: "Instalments" }]} />
-      </Part>
+      {!isPlots(q) && purpose === "buy" && (
+        <Part title="Payment">
+          <PayPanel purpose={purpose} q={q} set={set} />
+        </Part>
+      )}
       <Part title="Added to Zamulk">
         <OneOf label="Added to Zamulk" value={q.days} onChange={(days) => set({ days })} options={ADDED} />
       </Part>
       <Part title="Agency">
-        <div className="relative">
-          <select value={q.agency} onChange={(e) => set({ agency: e.target.value })} aria-label="Agency" className={`${box} appearance-none pr-[38px]`}>
-            <option value="">Any agency</option>
-            {AGENCIES.map((a) => (
-              <option key={a.value} value={a.value}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-[13px] size-[16px] -translate-y-1/2 text-ink/70" />
-        </div>
+        <Pick label="Agency" value={q.agency} onChange={(agency) => set({ agency })} options={[{ value: "", label: "Any agency" }, ...AGENCIES]} />
       </Part>
       <Part title="Keyword">
         <input value={q.q} onChange={(e) => set({ q: e.target.value })} placeholder="Corner, basement, near the park" aria-label="Keyword" className={box} />
       </Part>
+      <Advanced purpose={purpose} q={q} set={set} />
     </>
   );
 }
@@ -273,6 +408,11 @@ export function AllFilters({ onClose, onDone = onClose, ...p }: FilterProps & { 
       {hasRooms(p.q.type) && (
         <Part title="Beds and baths">
           <RoomsPanel {...p} />
+        </Part>
+      )}
+      {isPlots(p.q) && (
+        <Part title="About the plot">
+          <PlotPanel {...p} />
         </Part>
       )}
       <MoreParts {...p} />
@@ -342,16 +482,18 @@ function Pop({ label, value, icon, width = 340, align = "left", onReset, childre
   );
 }
 
-const MORE: (keyof Query)[] = ["status", "tags", "pay", "days", "tour", "agency", "q"];
+const MORE: (keyof Query)[] = ["status", "tags", "pay", "down", "monthly", "days", "tour", "agency", "q", ...ADVANCED];
 
 /** Type, price, size, beds and the rest, side by side. For wide screens. */
 export function FilterButtons({ className = "", basic, ...p }: FilterProps & { className?: string; /** leave out "More" */ basic?: boolean }) {
   const { purpose, q, set } = p;
   const [more, setMore] = useState(false);
-  const extra = MORE.filter((k) => q[k]).length;
+  const plots = isPlots(q);
+  const mine = MORE.filter((k) => !plots || !(k in PLOT_OFF));
+  const extra = mine.filter((k) => q[k]).length;
   return (
     <>
-      <Pop className={className} label="Property type" value={typeLabel(q.type) ?? ""} icon={<Building2 strokeWidth={1.8} />} width={370} onReset={() => set({ type: "" })}>
+      <Pop className={className} label="Property type" value={typeLabel(q.type) ?? ""} icon={<Building2 strokeWidth={1.8} />} width={370} onReset={() => set({ type: "", ballot: "", poss: "" })}>
         <TypePanel {...p} />
       </Pop>
       <Pop className={className} label={purpose === "rent" ? "Monthly rent" : "Price"} value={priceText(q)} icon={<Wallet strokeWidth={1.8} />} onReset={() => set({ min: 0, max: 0 })}>
@@ -365,11 +507,16 @@ export function FilterButtons({ className = "", basic, ...p }: FilterProps & { c
           <RoomsPanel {...p} />
         </Pop>
       )}
+      {plots && (
+        <Pop className={className} label="Ballot & payment" value={plotText(q)} icon={<FileCheck2 strokeWidth={1.8} />} width={380} onReset={() => set(PLOT_OFF)} align="right">
+          <PlotPanel {...p} />
+        </Pop>
+      )}
       {!basic && <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" className={`flex h-[42px] items-center justify-center gap-[8px] rounded-[10px] border px-[12px] text-[13.5px] whitespace-nowrap transition ${extra ? "border-brand-400 bg-brand-50 font-medium text-brand-700" : "border-[#d9e1ec] bg-white text-ink hover:border-brand-400"}`}>
-        <SlidersHorizontal className="size-[16px]" strokeWidth={1.8} /> More{extra > 0 && <Count n={extra} />}
+        <SlidersHorizontal className="size-[16px]" strokeWidth={1.8} /> More filters{extra > 0 && <Count n={extra} />}
       </button>}
       {more && (
-        <Sheet title="More filters" onClose={() => setMore(false)} footer={<SheetFoot {...p} keep={Object.fromEntries((Object.keys(EMPTY) as (keyof Query)[]).filter((k) => !MORE.includes(k)).map((k) => [k, q[k]]))} onDone={() => setMore(false)} />}>
+        <Sheet title="More filters" onClose={() => setMore(false)} footer={<SheetFoot {...p} keep={Object.fromEntries((Object.keys(EMPTY) as (keyof Query)[]).filter((k) => !mine.includes(k)).map((k) => [k, q[k]]))} onDone={() => setMore(false)} />}>
           <MoreParts {...p} />
         </Sheet>
       )}

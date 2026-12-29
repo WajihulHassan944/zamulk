@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { Bath, BedDouble, Building2, Check, ChevronRight, Compass, Map as MapIcon, Ruler } from "lucide-react";
+import { detailRows, detailsOf } from "@/lib/details";
 import { kindOf } from "@/lib/kinds";
 import { formatPKR, getListing, listings, pickedListings, type Listing } from "@/lib/listings";
 import { BUY, RENT } from "@/lib/routes";
@@ -48,7 +49,6 @@ const OFFICE = [
   { img: "/img/office-2.jpg", label: "Front desk" },
   { img: "/img/office-3.jpg", label: "Meeting area" },
 ];
-const AMENITIES = ["Gas and electricity", "Water supply", "Car parking", "TV lounge", "Store room", "Gated security"];
 
 /**
  * The whole page depends on the URL, so it streams inside Suspense: the skeleton is the shared
@@ -95,7 +95,7 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
 
   const rent = l.purpose === "rent";
   const plot = l.type === "Plot";
-  const home = l.type !== "Plot" && l.type !== "Commercial";
+  const home = !plot && l.type !== "Commercial";
   const kind = kindOf(l.kind)!;
   const rooms = home ? HOME : l.kind === "shop" ? SHOP : l.kind === "office" ? OFFICE : [];
   const photos = [l.img, ...(plot ? ["/img/px/plot-1.webp", "/img/px/plot-2.webp", "/img/px/plot-3.webp"].filter((x) => x !== l.img) : rooms.map((r) => r.img).filter((x) => x !== l.img))];
@@ -104,6 +104,11 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
   const near = (x: Listing) => (x.society === l.society && x.city === l.city ? 0 : x.city === l.city ? 1 : 2) * 1000 + (x.verified ? 0 : 500) + Math.min(400, Math.abs(x.marla - l.marla));
   const similar = listings.filter((x) => x.purpose === l.purpose && x.id !== l.id && x.kind === l.kind).sort((a, b) => near(a) - near(b)).slice(0, 4);
   const search = searchHref(l.purpose, place);
+  const rows: [string, string][] = [
+    ...detailRows(l),
+    ...(l.plan ? ([["On booking", formatPKR(l.plan.down)], [`Then for ${l.plan.months} months`, `${formatPKR(l.plan.monthly)} a month`]] as [string, string][]) : []),
+  ];
+  const { has } = detailsOf(l);
   const facts = [
     l.beds ? { icon: BedDouble, label: `${l.beds} Bed` } : null,
     l.baths ? { icon: Bath, label: `${l.baths} Bath` } : null,
@@ -163,9 +168,17 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
           <section>
             <h2 className="text-[18px] font-semibold text-ink">About this property</h2>
             <p className="mt-[8px] max-w-[680px] text-[14.5px] leading-[1.65] text-[#3d4b60]">{about(l)}</p>
-            {home && (
-              <ul className="mt-[14px] grid grid-cols-2 gap-[9px] text-[14px] text-ink sm:grid-cols-3">
-                {AMENITIES.map((t) => (
+            <dl className="mt-[16px] grid max-w-[680px] grid-cols-1 gap-x-[36px] text-[14px] sm:grid-cols-2">
+              {rows.map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-[14px] border-b border-line py-[9px]">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="text-right font-medium text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {has.length > 0 && (
+              <ul className="mt-[16px] grid grid-cols-2 gap-[9px] text-[14px] text-ink sm:grid-cols-3">
+                {has.map((t) => (
                   <li key={t} className="flex items-center gap-[8px]">
                     <Check className="size-[16px] shrink-0 text-brand-600" strokeWidth={2.4} /> {t}
                   </li>
@@ -204,11 +217,11 @@ function about(l: Listing) {
   const papers = l.verified ? " We have checked the file and the dues are clear." : "";
   if (l.kind === "file") return `A plot file for ${l.area} in ${where}. The plot number is given at balloting, so ask which stage the file is at and what is still owed.${papers}`;
   if (l.kind === "land") return `${l.area} of agricultural land at ${where}, with road access and water nearby.${papers}`;
-  if (l.type === "Plot") return `A ${l.area} ${l.kind === "commercial-plot" ? "commercial " : ""}plot in ${where}. The street, water and electricity are in place.${papers}`;
+  if (l.type === "Plot") return `A ${l.area} ${l.kind === "commercial-plot" ? "commercial " : ""}plot in ${where}. ${l.tags.includes("Possession") ? "The street is laid and you can start building." : l.balloted ? "The plot number is given; the society has not handed over possession yet." : "The society has not balloted this block yet, so the plot number comes later."}${papers}`;
   if (l.kind === "office") return `An office of ${l.area} in ${where}, with a reception area and parking outside. Suits a team that wants to move in quickly.${papers}`;
   if (l.kind === "building" || l.kind === "warehouse") return `A ${l.kind} of ${l.area} in ${where}, with wide access for vehicles and three-phase electricity.${papers}`;
   if (l.type === "Commercial") return `A ${l.area} shop in ${where}, on a busy commercial street with parking in front. Suits a store, clinic or small office.${papers}`;
   if (l.kind === "room") return `One room of ${l.area} in ${where}, with its own bathroom and a shared kitchen. Water and electricity are included in the rent.`;
   const what = l.kind === "upper" || l.kind === "lower" ? `${kindOf(l.kind)!.label.toLowerCase()} with ${l.beds} bedrooms` : `${l.beds} bedroom ${l.type === "Apartment" ? "flat" : "home"}`;
-  return `${/^(8|11|18)/.test(what) || /^upper/.test(what) ? "An" : "A"} ${what}, ${l.area}, in ${where}. Bright rooms, a modern kitchen and good fittings throughout. Gas, water and electricity are connected${rent ? " and it is ready to move into." : `.${papers}`}`;
+  return `${/^(8|11|18)/.test(what) || /^upper/.test(what) ? "An" : "A"} ${what}, ${l.area}, in ${where}. Bright rooms, a modern kitchen and good fittings throughout. ${detailsOf(l).has.includes("Gas") ? "Gas, water" : "Water"} and electricity are connected${rent ? " and it is ready to move into." : `.${papers}`}`;
 }

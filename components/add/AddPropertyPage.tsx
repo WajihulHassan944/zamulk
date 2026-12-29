@@ -1,26 +1,27 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, ImagePlus, Minus, Plus, X } from "lucide-react";
 import { Dropdown } from "../ui/Dropdown";
+import { TownSelect } from "../ui/TownSelect";
 import { account, useAccount } from "@/lib/account";
 import { shrink } from "@/lib/photo";
 import { pkr, rateFor, RATES_NOTE } from "@/lib/rates";
-import { SEARCH_CITIES, TYPES, areasIn } from "@/lib/search";
+import { TYPES, areasIn } from "@/lib/search";
+import { townName } from "@/lib/towns";
 
 const STEPS = ["The property", "Price and photos", "Check and publish"];
 const UNITS = [{ value: "Marla", label: "Marla" }, { value: "Kanal", label: "Kanal" }, { value: "sq ft", label: "Sq ft" }, { value: "sq yd", label: "Sq yd" }];
 const MARLA: Record<string, number> = { Marla: 1, Kanal: 20, "sq ft": 1 / 225, "sq yd": 1 / 25 };
-const FALLBACK: Record<string, string> = { house: "house-5", flat: "flat-2", plot: "plot-1", shop: "shop-1", farmhouse: "house-13" };
-const MAX_PHOTOS = 8;
+const MIN_PHOTOS = 4;
+const MAX_PHOTOS = 12;
 const OTHER = "other";
 
 const field = "h-[46px] w-full rounded-[11px] border border-[#d6e0ec] px-[13px] text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-brand-400 focus:ring-4 focus:ring-brand-400/15";
 
 /** List a property in three short steps. */
-export function AddPropertyPage() {
+export function AddPropertyPage({ inside }: { /** in a dashboard, which has its own frame */ inside?: boolean }) {
   const { user } = useAccount();
   const [step, setStep] = useState(0);
   const [purpose, setPurpose] = useState<"Sell" | "Rent">("Sell");
@@ -34,6 +35,11 @@ export function AddPropertyPage() {
   const [baths, setBaths] = useState(3);
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
+  const [ballot, setBallot] = useState("");
+  const [poss, setPoss] = useState("");
+  const [pay, setPay] = useState("cash");
+  const [down, setDown] = useState("");
+  const [monthly, setMonthly] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [done, setDone] = useState(false);
@@ -41,14 +47,18 @@ export function AddPropertyPage() {
 
   const rent = purpose === "Rent";
   const homeType = type === "house" || type === "flat" || type === "farmhouse";
-  const cityName = SEARCH_CITIES.find((c) => c.slug === city)?.name ?? "";
+  const cityName = townName(city) ?? "";
+  const plot = type === "plot" && !rent;
+  const plan = plot && pay === "plan";
+  const money = (v: string) => Number(v.replace(/\D/g, ""));
+  const more = Math.max(0, MIN_PHOTOS - photos.length);
   const societies = areasIn(city);
   const areaName = area && area !== OTHER ? societies.find((a) => a.value === area)!.label : areaText.trim();
   const typeName = TYPES.find((t) => t.value === type)!.label;
   const priceN = Number(price.replace(/\D/g, ""));
   const sizeN = Number(size);
   const title = `${sizeN ? `${size} ${unit} ` : ""}${typeName.toLowerCase()}`.replace(/^./, (c) => c.toUpperCase());
-  const ready = [!!city && !!areaName && sizeN > 0, priceN > 0, true][step];
+  const ready = [!!city && !!areaName && sizeN > 0, priceN > 0 && !more && (!plan || (money(down) > 0 && money(monthly) > 0)), true][step];
 
   const rate = type === "house" || (type === "plot" && !rent) ? rateFor(city, areaName, rent ? "rent" : type === "plot" ? "plots" : "homes") : null;
   const typical = rate && sizeN ? rate.v * sizeN * MARLA[unit] : 0;
@@ -70,7 +80,7 @@ export function AddPropertyPage() {
       place: `${areaName}, ${cityName}`,
       price: priceN,
       purpose,
-      img: photos[0] ?? `/img/px/${FALLBACK[type]}.webp`,
+      img: photos[0],
       status: "In review",
       views: 0,
       enquiries: 0,
@@ -87,25 +97,26 @@ export function AddPropertyPage() {
     setDone(false);
   };
 
+  const Box = inside ? "div" : "main";
   if (done)
     return (
-      <main className="mx-auto grid min-h-[60vh] max-w-[480px] place-content-center px-[16px] py-[48px] text-center">
+      <Box className="mx-auto grid min-h-[60vh] max-w-[480px] place-content-center px-[16px] py-[48px] text-center">
         <CheckCircle2 className="mx-auto size-[52px] text-verified" strokeWidth={1.6} />
         <h1 className="font-display mt-[14px] text-[26px] font-bold text-ink">Sent for review</h1>
         <p className="mt-[8px] text-[15px] text-muted">We check every listing before it goes live. You can follow it in your dashboard.</p>
         <div className="mt-[22px] flex justify-center gap-[10px]">
-          <Link href={user?.role === "agent" ? "/desk/listings" : "/account?tab=selling"} className="btn-primary grid h-[46px] place-items-center rounded-[11px] px-[22px] text-[14.5px] font-semibold">
+          <Link href={user?.role === "agent" ? "/desk/listings" : user?.role === "developer" ? "/developer/listings" : "/account/listings"} className="btn-primary grid h-[46px] place-items-center rounded-[11px] px-[22px] text-[14.5px] font-semibold">
             My listings
           </Link>
           <button onClick={again} className="h-[46px] rounded-[11px] border border-line px-[22px] text-[14.5px] font-semibold text-ink hover:border-brand-400">
             Add another
           </button>
         </div>
-      </main>
+      </Box>
     );
 
   return (
-    <main className="mx-auto max-w-[640px] px-[16px] pt-[24px] pb-[48px] lg:pt-[40px] lg:pb-[72px]">
+    <Box className={inside ? "max-w-[720px] rounded-[20px] bg-white p-[18px] ring-1 ring-line/80 sm:p-[30px]" : "mx-auto max-w-[640px] px-[16px] pt-[24px] pb-[48px] lg:pt-[40px] lg:pb-[72px]"}>
       <h1 className="font-display text-[26px] leading-tight font-bold text-ink lg:text-[32px]">List your property</h1>
       <div className="mt-[14px] flex items-center gap-[12px]">
         <div className="flex flex-1 gap-[6px]" aria-hidden>
@@ -141,11 +152,11 @@ export function AddPropertyPage() {
             </Field>
             <div className="grid gap-[14px] sm:grid-cols-2">
               <Field label="City">
-                <Dropdown label="City" value={city} onChange={(v) => (setCity(v), setArea(""))} options={[{ value: "", label: "Choose a city" }, ...SEARCH_CITIES.map((c) => ({ value: c.slug, label: c.name }))]} />
+                <TownSelect value={city} onChange={(v) => (setCity(v), setArea(""))} buttonClass={`${field} flex items-center gap-[8px] text-left`} />
               </Field>
               {societies.length > 0 && (
                 <Field label="Society or area">
-                  <Dropdown label="Society or area" value={area} onChange={setArea} options={[{ value: "", label: "Choose an area" }, ...societies, { value: OTHER, label: "Another area" }]} />
+                  <Dropdown label="Society or area" value={area} onChange={setArea} find="Type a society" buttonClass={`${field} flex items-center gap-[8px] text-left`} options={[{ value: "", label: "Choose an area" }, { value: OTHER, label: "Not in this list" }, ...societies]} />
                 </Field>
               )}
             </div>
@@ -180,7 +191,34 @@ export function AddPropertyPage() {
                 </p>
               )}
             </Field>
-            <Field label={`Photos (up to ${MAX_PHOTOS})`}>
+            {plot && (
+              <>
+                <div className="grid gap-[18px] sm:grid-cols-2">
+                  <Field label="Is it balloted?">
+                    <Choice value={ballot} onChange={setBallot} options={[["yes", "Balloted"], ["no", "Not balloted"]]} />
+                  </Field>
+                  <Field label="Possession">
+                    <Choice value={poss} onChange={setPoss} options={[["yes", "Given"], ["no", "Not yet"]]} />
+                  </Field>
+                </div>
+                <Field label="How can the buyer pay?">
+                  <Choice value={pay} onChange={setPay} options={[["cash", "Full payment"], ["plan", "Instalments"]]} />
+                </Field>
+                {plan && (
+                  <div className="grid gap-[14px] sm:grid-cols-2">
+                    {([["On booking (PKR)", down, setDown], ["Each month (PKR)", monthly, setMonthly]] as const).map(([l, v, put]) => (
+                      <Field key={l} label={l}>
+                        <input value={money(v) ? money(v).toLocaleString("en-US") : ""} onChange={(e) => put(e.target.value)} inputMode="numeric" aria-label={l} className={field} />
+                      </Field>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            <Field label="Photos">
+              <p className={`-mt-[3px] mb-[9px] text-[13px] ${more ? "text-muted" : "text-verified-dark"}`} aria-live="polite">
+                {more === MIN_PHOTOS ? `Add at least ${MIN_PHOTOS} photos. The first one is the cover.` : more ? `${photos.length} added, ${more} more to go.` : `${photos.length} photos added. You can add up to ${MAX_PHOTOS}.`}
+              </p>
               <div className="grid grid-cols-3 gap-[10px] sm:grid-cols-4">
                 {photos.map((p, i) => (
                   <span key={i} className="relative aspect-[4/3] overflow-hidden rounded-[11px] bg-page">
@@ -210,19 +248,16 @@ export function AddPropertyPage() {
         {step === 2 && (
           <div className="mt-[16px] overflow-hidden rounded-[16px] border border-line">
             <div className="relative aspect-[16/9] bg-page">
-              {photos[0] ? (
-                /* eslint-disable-next-line @next/next/no-img-element -- a photo still in the browser */
-                <img src={photos[0]} alt="Cover photo" className="size-full object-cover" />
-              ) : (
-                <Image src={`/img/px/${FALLBACK[type]}.webp`} alt="Example photo" fill sizes="640px" className="object-cover" />
-              )}
-              {!photos[0] && <span className="absolute bottom-[10px] left-[10px] rounded-[8px] bg-white/95 px-[10px] py-[4px] text-[12.5px] text-ink">Example photo. Add your own for more enquiries.</span>}
+              {/* eslint-disable-next-line @next/next/no-img-element -- a photo still in the browser */}
+              <img src={photos[0]} alt="Cover photo" className="size-full object-cover" />
+              <span className="absolute right-[10px] bottom-[10px] rounded-[8px] bg-white/95 px-[10px] py-[4px] text-[12.5px] text-ink">{photos.length} photos</span>
             </div>
             <div className="p-[18px]">
               <div className="font-display text-[24px] font-bold text-ink">{pkr(priceN)}{rent && <span className="text-[14px] font-medium text-muted"> / month</span>}</div>
               <div className="mt-[4px] text-[16px] font-medium text-ink">{title} for {rent ? "rent" : "sale"}</div>
               <div className="mt-[2px] text-[14px] text-muted">{areaName}, {cityName}</div>
               {homeType && <div className="mt-[8px] text-[14px] text-ink">{beds} bed · {baths} bath</div>}
+              {plot && <div className="mt-[8px] text-[14px] text-ink">{[ballot && (ballot === "yes" ? "Balloted" : "Not balloted"), poss && (poss === "yes" ? "possession given" : "no possession yet"), plan && `${pkr(money(down))} on booking, then ${pkr(money(monthly))} a month`].filter(Boolean).join(" · ")}</div>}
               {note && <p className="mt-[10px] text-[14px] leading-relaxed text-ink/80">{note}</p>}
               <p className="mt-[14px] border-t border-line pt-[12px] text-[13px] text-muted">Buyers will contact {user?.name} on {user?.phone}.</p>
             </div>
@@ -240,7 +275,7 @@ export function AddPropertyPage() {
           </button>
         </div>
       </form>
-    </main>
+    </Box>
   );
 }
 

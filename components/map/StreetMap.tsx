@@ -56,6 +56,25 @@ function dress(m: MlMap) {
   }
 }
 
+/** Everything outside Pakistan is covered and its own edge is drawn in blue. Close to the ground both fade, so border towns stay readable. */
+async function onlyPakistan(m: MlMap) {
+  const rings = (await fetch("/map/pakistan.json").then((r) => r.json())) as Ring[];
+  if (!m.getStyle() || m.getSource("abroad")) return;
+  const world: Ring = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+  const close = (r: Ring): Ring => [...r, r[0]];
+  const under = m.getLayer("towns-dot") ? "towns-dot" : "outline-fill";
+  m.addSource("abroad", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [world, ...rings.map(close)] } } });
+  m.addSource("country", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: rings.map(close) } } });
+  const fade = (most: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 8.5, most, 11, 0];
+  m.addLayer({ id: "abroad", type: "fill", source: "abroad", paint: { "fill-color": "#f1f5fa", "fill-opacity": fade(1), "fill-antialias": false } }, under);
+  m.addLayer({ id: "country-glow", type: "line", source: "country", layout: { "line-join": "round" }, paint: { "line-color": "#1875e5", "line-width": 9, "line-blur": 6, "line-opacity": fade(0.28) } }, under);
+  m.addLayer({ id: "country-line", type: "line", source: "country", layout: { "line-join": "round" }, paint: { "line-color": "#1875e5", "line-width": 1.8, "line-opacity": fade(1) } }, under);
+}
+
+export type Spot = { slug: string; name: string; lat: number; lng: number };
+const spots = (towns?: Spot[]) => ({ type: "FeatureCollection" as const, features: (towns ?? []).map((t, i) => ({ type: "Feature" as const, properties: { slug: t.slug, name: t.name, rank: i }, geometry: { type: "Point" as const, coordinates: [t.lng, t.lat] } })) });
+const TOWN_LAYERS = ["towns-dot", "towns-name"];
+
 const shape = (ring?: Ring | null, closed = true) => ({
   type: "FeatureCollection" as const,
   features: !ring?.length ? [] : closed && ring.length > 2 ? [{ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [[...ring, ring[0]]] } }] : [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: ring } }],
@@ -81,8 +100,11 @@ type Props = {
   marks?: Mark[];
   on?: string | null;
   onMark?: (id: string) => void;
-  /** a society's edge */
-  outline?: Ring | null;
+  /** a society's edge, or the edges of all its phases */
+  outline?: Ring | Ring[] | null;
+  /** cities and towns to name on the map, largest first */
+  towns?: Spot[];
+  onTown?: (slug: string) => void;
   /** what the visitor drew */
   drawn?: Ring | null;
   drawnOpen?: boolean;
@@ -98,7 +120,7 @@ type Props = {
   className?: string;
 };
 
-export function StreetMap({ label, view, marks = [], on, onMark, outline, drawn, drawnOpen, drawing, onDrawn, onTap, onMove, polite, pad, className = "" }: Props) {
+export function StreetMap({ label, view, marks = [], on, onMark, outline, towns, onTown, drawn, drawnOpen, drawing, onDrawn, onTap, onMove, polite, pad, className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const lib = useRef<typeof import("maplibre-gl") | null>(null);
@@ -106,9 +128,9 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, drawn,
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [stroke, setStroke] = useState<Pt[]>([]);
   const line = useRef<Pt[]>([]);
-  const live = useRef({ onMark, onTap, onMove, view, pad, marks });
+  const live = useRef({ onMark, onTap, onTown, onMove, view, pad, marks });
   useEffect(() => {
-    live.current = { onMark, onTap, onMove, view, pad, marks };
+    live.current = { onMark, onTap, onTown, onMove, view, pad, marks };
   });
 
   useEffect(() => {
@@ -125,7 +147,7 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, drawn,
           style: STYLE,
           bounds: live.current.view.box,
           fitBoundsOptions: { padding: padding(live.current.pad), maxZoom: live.current.view.maxZoom ?? 15 },
-          maxBounds: [[40, 10], [100, 50]],
+          maxBounds: [[48, 14], [92, 45]],
           attributionControl: { compact: true },
           cooperativeGestures: polite,
           dragRotate: false,
@@ -140,13 +162,25 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, drawn,
           dress(m);
           m.addSource("outline", { type: "geojson", data: shape() });
           m.addSource("drawn", { type: "geojson", data: shape() });
+          m.addSource("towns", { type: "geojson", data: spots(), attribution: "Towns © GeoNames" });
+          m.addLayer({ id: "towns-dot", type: "circle", source: "towns", maxzoom: 12.5, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 1.7, 7, 3, 10, 4.5], "circle-color": "#5f86b8", "circle-stroke-color": "#ffffff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4, 0.4, 7, 1.2] } });
+          m.addLayer({ id: "towns-name", type: "symbol", source: "towns", maxzoom: 12.5, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 4, 10.5, 8, 13], "text-anchor": "top", "text-offset": [0, 0.45], "text-padding": 5, "symbol-sort-key": ["get", "rank"] }, paint: { "text-color": "#46566c", "text-halo-color": "#ffffff", "text-halo-width": 1.4 } });
           m.addLayer({ id: "outline-fill", type: "fill", source: "outline", paint: { "fill-color": "#1875e5", "fill-opacity": 0.06 } });
           m.addLayer({ id: "outline-line", type: "line", source: "outline", paint: { "line-color": "#1875e5", "line-width": 1.6, "line-dasharray": [3, 2] } });
           m.addLayer({ id: "drawn-fill", type: "fill", source: "drawn", paint: { "fill-color": "#1875e5", "fill-opacity": 0.14 } });
           m.addLayer({ id: "drawn-line", type: "line", source: "drawn", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#1875e5", "line-width": 3 } });
           setState("ready");
+          onlyPakistan(m).catch(() => {});
         });
-        m.on("click", (e) => live.current.onTap?.([e.lngLat.lng, e.lngLat.lat]));
+        const townAt = ({ x, y }: { x: number; y: number }) => (m.getLayer("towns-dot") ? m.queryRenderedFeatures([[x - 8, y - 8], [x + 8, y + 8]], { layers: TOWN_LAYERS })[0]?.properties.slug : undefined) as string | undefined;
+        m.on("click", (e) => {
+          const town = live.current.onTown && townAt(e.point);
+          if (town) live.current.onTown?.(town);
+          else live.current.onTap?.([e.lngLat.lng, e.lngLat.lat]);
+        });
+        m.on("mousemove", (e) => {
+          if (live.current.onTown) m.getCanvas().style.cursor = townAt(e.point) ? "pointer" : "";
+        });
         const moved = () => {
           declutter(m, live.current.marks, held);
           const b = m.getBounds();
@@ -178,9 +212,14 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, drawn,
 
   useEffect(() => {
     if (state !== "ready") return;
-    (map.current?.getSource("outline") as GeoJSONSource | undefined)?.setData(shape(outline));
+    const edges = !outline?.length ? [] : typeof outline[0][0] === "number" ? [outline as Ring] : (outline as Ring[]);
+    (map.current?.getSource("outline") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: edges.map((r) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [[...r, r[0]]] } })) });
     (map.current?.getSource("drawn") as GeoJSONSource | undefined)?.setData(shape(drawn, !drawnOpen));
   }, [state, outline, drawn, drawnOpen]);
+
+  useEffect(() => {
+    if (state === "ready") (map.current?.getSource("towns") as GeoJSONSource | undefined)?.setData(spots(towns));
+  }, [state, towns]);
 
   /* Keep the labels that stay, so moving a filter does not make the whole map blink. */
   useEffect(() => {

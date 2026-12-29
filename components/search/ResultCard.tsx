@@ -19,6 +19,7 @@ export function ResultCard({
 }) {
   const compared = useShortlist().compare.includes(l.id);
   const specs = [l.beds > 0 && `${l.beds} ${l.beds === 1 ? "bed" : "beds"}`, l.baths > 0 && `${l.baths} ${l.baths === 1 ? "bath" : "baths"}`, l.area].filter(Boolean).join(" · ");
+  const open = l.balloted !== undefined && [l.balloted ? "Balloted" : "Not balloted", l.tags.includes("Possession") ? "possession given" : "no possession yet"].join(", ");
   const icon = "grid size-[34px] place-items-center rounded-full transition";
 
   return (
@@ -51,7 +52,15 @@ export function ResultCard({
         <p className="mt-[5px] truncate text-[13.5px] text-muted">
           {l.block}, {l.society}, {l.city}
         </p>
-        <p className="mt-[5px] text-[13.5px] text-ink/80">{specs}</p>
+        <p className="mt-[5px] text-[13.5px] text-ink/80">
+          {specs}
+          {open && <> · {open}</>}
+        </p>
+        {l.plan && (
+          <p className="mt-[5px] text-[13.5px] text-ink/80">
+            Instalments: {formatPKR(l.plan.down)} on booking, then <span className="font-medium text-ink">{formatPKR(l.plan.monthly)} a month</span> for {l.plan.months} months
+          </p>
+        )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-[14px] gap-y-[12px] pt-[12px]">
           <p className="min-w-0 truncate text-[12.5px] text-muted">

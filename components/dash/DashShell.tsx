@@ -13,8 +13,9 @@ export type DashGroup = { title: string; links: DashLink[] };
 export type Notice = { text: string; ago: string };
 
 const VIEWS = [
-  { href: "/account", label: "Personal", at: "/account" },
+  { href: "/account", label: "Customer", at: "/account" },
   { href: "/desk", label: "Agent", at: "/desk" },
+  { href: "/developer", label: "Developer", at: "/developer" },
   { href: "/admin", label: "Admin", at: "/admin" },
 ];
 
@@ -58,7 +59,7 @@ export function DashShell({ home, groups, bar, search, notices = [], user, tools
   const rest = groups.flatMap((g) => g.links).filter((l) => !bar.some((b) => b.href === l.href));
 
   const views = (
-    <div className="grid grid-cols-3 rounded-[10px] bg-page p-[3px]">
+    <div className="grid grid-cols-2 gap-[2px] rounded-[10px] bg-page p-[3px]">
       {VIEWS.map((v) => (
         <Link key={v.at} href={v.href} aria-current={path.startsWith(v.at) ? "page" : undefined} className={`rounded-[8px] py-[6px] text-center text-[12.5px] ${path.startsWith(v.at) ? "bg-white font-semibold text-ink shadow-soft" : "text-ink/65 hover:text-ink"}`}>
           {v.label}
@@ -190,7 +191,7 @@ export function DashShell({ home, groups, bar, search, notices = [], user, tools
         {rest.length > 0 && (
           <PhoneMore on={rest.some(isOn)}>
             {(close) => (
-              <div className={`${MENU} !top-auto !bottom-[calc(100%+10px)] w-[220px]`}>
+              <div className={`${MENU} !top-auto !bottom-[calc(100%+10px)] max-h-[calc(100dvh-150px)] w-[220px] overflow-y-auto`}>
                 {rest.map((l) => (
                   <Link key={l.href} href={l.href} onClick={close} className={`${ITEM} ${isOn(l) ? "bg-brand-50 font-semibold text-brand-700" : ""}`}>
                     <l.icon className="size-[17px]" strokeWidth={1.8} /> <span className="flex-1">{l.label}</span>
