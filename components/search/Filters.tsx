@@ -6,6 +6,7 @@
  */
 import { BedDouble, Building2, ChevronDown, FileCheck2, Maximize2, SlidersHorizontal, Wallet } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Dropdown } from "../ui/Dropdown";
 import { Sheet } from "../ui/Sheet";
 import { AGES, FACINGS, FLOORS, NEARBY, ROADS, ROOMS, SAFETY, SUPPLY } from "@/lib/details";
 import { GROUPS, groupOf, hasRooms, typeLabel, type Group } from "@/lib/kinds";
@@ -255,19 +256,9 @@ function Several({ label, all, value, onChange }: { label: string; all: readonly
   );
 }
 
-function Pick({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
-  return (
-    <div className="relative">
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className={`${box} appearance-none pr-[38px]`}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-[13px] size-[16px] -translate-y-1/2 text-ink/70" />
-    </div>
-  );
+/** A list too long for buttons, with a box to type in. Long names wrap instead of running out of the panel. */
+function Pick({ label, find, value, onChange, options }: { label: string; find: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string; also?: string }[] }) {
+  return <Dropdown label={label} find={find} value={value} onChange={onChange} options={options} buttonClass={`${box} flex items-center gap-[8px] text-left hover:border-brand-400`} menuClass="w-full [&_[role=option]]:whitespace-normal" />;
 }
 
 /** For people who know exactly what they want. Folded away until asked for. */
@@ -320,7 +311,7 @@ function Advanced({ purpose, q, set }: FilterProps) {
           {has("Safety", SAFETY)}
           {has("Close by", NEARBY)}
           <Part title="Who made the society">
-            <Pick label="Who made the society" value={q.maker} onChange={(maker) => set({ maker })} options={[{ value: "", label: "Anyone" }, ...MAKERS.map((m) => ({ value: m.slug, label: m.name === m.full ? m.name : `${m.name}, ${m.full}` }))]} />
+            <Pick label="Who made the society" find="Type a name, like Bahria Town" value={q.maker} onChange={(maker) => set({ maker })} options={[{ value: "", label: "Anyone" }, ...MAKERS.map((m) => ({ value: m.slug, label: m.name, hint: m.name === m.full ? undefined : m.full, also: m.full }))]} />
           </Part>
         </div>
       )}
@@ -359,7 +350,7 @@ export function MoreParts({ purpose, q, set }: FilterProps) {
         <OneOf label="Added to Zamulk" value={q.days} onChange={(days) => set({ days })} options={ADDED} />
       </Part>
       <Part title="Agency">
-        <Pick label="Agency" value={q.agency} onChange={(agency) => set({ agency })} options={[{ value: "", label: "Any agency" }, ...AGENCIES]} />
+        <Pick label="Agency" find="Type an agency" value={q.agency} onChange={(agency) => set({ agency })} options={[{ value: "", label: "Any agency" }, ...AGENCIES]} />
       </Part>
       <Part title="Keyword">
         <input value={q.q} onChange={(e) => set({ q: e.target.value })} placeholder="Corner, basement, near the park" aria-label="Keyword" className={box} />

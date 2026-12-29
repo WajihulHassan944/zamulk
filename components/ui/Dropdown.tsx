@@ -9,10 +9,10 @@ type Option<T> = { value: T; label: string; hint?: string; /** other names peopl
 /** How well a choice fits what was typed: its name starts with it, then contains it, then another name does. */
 function fit(o: Option<string>, typed: string) {
   const name = bare(o.label);
-  const other = o.also?.split(" ") ?? [];
-  if (name.startsWith(typed) || other.includes(typed)) return 0;
+  const other = bare(o.also ?? "");
+  if (name.startsWith(typed) || other.split(" ").includes(typed)) return 0;
   if (name.includes(typed)) return 1;
-  return o.also?.includes(typed) ? 2 : 9;
+  return other.includes(typed) ? 2 : 9;
 }
 
 /** Small select-style popover used across filter bars. Long lists take `find`, a box to type in. */
@@ -67,6 +67,8 @@ export function Dropdown<T extends string>({
 
   useEffect(() => {
     if (!open) return;
+    // At the bottom of a panel the list would open out of sight
+    if (ref.current?.closest('[role="dialog"]')) ref.current.lastElementChild?.scrollIntoView({ block: "nearest" });
     const onDown = (e: PointerEvent) => {
       if (ref.current?.contains(e.target as Node)) return;
       setOpen(false);
