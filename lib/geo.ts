@@ -2,6 +2,9 @@
 import raw from "./outlines.json";
 import { AREAS, slugify, type Area } from "./areas";
 import { listings, type Listing } from "./listings";
+import { inside } from "./shape";
+
+export { inside };
 
 export type Pt = [lng: number, lat: number];
 export type Ring = Pt[];
@@ -9,16 +12,6 @@ export type Box = [Pt, Pt];
 
 const LINES = raw as unknown as Record<string, Ring>;
 export const outlineOf = (a: Pick<Area, "city" | "name">): Ring | undefined => LINES[`${a.city}/${a.name}`];
-
-export function inside([x, y]: Pt, ring: Ring) {
-  let hit = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-}
 
 export function boxOf(ring: Ring): Box {
   const xs = ring.map((p) => p[0]);

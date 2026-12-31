@@ -1,11 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, Bell, Building2, Check, CreditCard, Download, MapPin, MessageCircle, Phone, Star } from "lucide-react";
 import { useState } from "react";
 import { WhatsAppIcon } from "../icons";
 import { account, showPhone, useAccount } from "@/lib/account";
+import { lastOf, liveOf, propose, useChanges } from "@/lib/changes";
+import { ChangeNote } from "../ui/ChangeNote";
 import { useDesk } from "./store";
 
 const TABS = [
@@ -52,7 +55,14 @@ function Profile() {
   const { toast, register } = useDesk();
   const { user } = useAccount();
   const own = user?.role === "agent" ? user : null;
-  const [f, setF] = useState(own ? { name: own.agency?.name ?? "", tagline: own.agency?.areas.length ? `Homes in ${own.agency.areas.slice(0, 2).join(" and ")}`.slice(0, 60) : "", office: own.agency?.office ?? "", phone: showPhone(own.phone), areas: own.agency?.areas ?? [] } : { name: "Enclave Properties", tagline: "Bahria Town & DHA specialists since 2011", office: "Office 14, Business District, Bahria Town Phase 8", phone: "+92 51 •••• 4410", areas: ["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2"] });
+  const all = useChanges();
+  // What is on the site now. For an approved agency, changes to it wait for approval
+  const a = own?.agency;
+  const first = own
+    ? { name: a?.name ?? "", tagline: a?.tagline ?? (a?.areas.length ? `Homes in ${a.areas.slice(0, 2).join(" and ")}`.slice(0, 60) : ""), office: a?.office ?? "", phone: a?.phone ?? showPhone(own.phone), areas: a?.areas ?? [] }
+    : liveOf(all, "agency", "sample-enclave", { name: "Enclave Properties", tagline: "Bahria Town & DHA specialists since 2011", office: "Office 14, Business District, Bahria Town Phase 8", phone: "+92 51 •••• 4410", areas: ["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2"] });
+  const last = lastOf(all, "agency", own?.phone ?? "sample-enclave");
+  const [f, setF] = useState(last?.status === "Waiting" ? { ...first, ...last.next } : first);
   const [dirty, setDirty] = useState(false);
   const set = (k: keyof typeof f, v: string) => {
     setF({ ...f, [k]: v });
@@ -64,6 +74,7 @@ function Profile() {
       <section className="desk-card p-[20px]">
         <h2 className="text-[17px] font-bold text-ink">Agency profile</h2>
         <p className="text-[13px] text-muted">Shown on your listings and in the agency directory.</p>
+        <ChangeNote last={last} className="mt-[12px]" />
         <div className="mt-[14px] grid grid-cols-1 gap-[12px] text-[12.5px] font-semibold text-ink sm:grid-cols-2">
           <label>
             Agency name
@@ -108,13 +119,26 @@ function Profile() {
           disabled={!dirty}
           onClick={() => {
             setDirty(false);
-            if (own) account.update({ agency: { city: "", team: "Just me", verified: false, ...own.agency, name: f.name.trim(), office: f.office.trim(), areas: f.areas } });
-            toast("Profile saved · live on Zamulk now");
+            const next = { name: f.name.trim(), office: f.office.trim(), areas: f.areas, tagline: f.tagline.trim(), phone: f.phone.trim() };
+            // Not approved yet: the team is still looking at it, so it can simply change
+            if (own && !own.agency?.verified) {
+              account.update({ agency: { city: "", team: "Just me", verified: false, ...own.agency, ...next } });
+              return toast("Saved. We check these details before your green tick.");
+            }
+            propose({ kind: "agency", key: own?.phone ?? "sample-enclave", name: first.name, was: first, next, papers: own?.agency?.papers });
+            toast("Sent for approval. Buyers see the old details until then.", "info");
           }}
           className="btn-primary mt-[18px] h-[42px] rounded-[11px] px-[20px] text-[14px] font-semibold disabled:opacity-45"
         >
-          Save changes
+          {own && !own.agency?.verified ? "Save changes" : "Send for approval"}
         </button>
+        <p className="mt-[10px] text-[13px] text-muted">
+          Photos, services and hours are on your{" "}
+          <Link href="/desk/agency" className="font-medium text-brand-600 hover:underline">
+            agency page
+          </Link>
+          .
+        </p>
       </section>
 
       <aside className="xl:sticky xl:top-[88px]">

@@ -13,7 +13,7 @@ import { useShortlist } from "@/lib/shortlist";
 /** The customer dashboard's frame: one account for people who buy and sell. */
 export function PersonalShell({ children }: { children: ReactNode }) {
   return (
-    <SignedIn next={usePathname()}>
+    <SignedIn frame next={usePathname()}>
       <Frame>{children}</Frame>
     </SignedIn>
   );

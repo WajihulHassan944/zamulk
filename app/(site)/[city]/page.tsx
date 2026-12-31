@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HelpBand, SectionHead, Wrap } from "@/components/site/kit";
-import { CityBanner, PopularSearches } from "@/components/site/CityParts";
-import { ListingCard, listingsFor } from "@/components/site/ListingCard";
+import { CityHero, CityTypes } from "@/components/site/CityHero";
+import { PopularSearches } from "@/components/site/CityParts";
+import { ListingCard, listingsFor, matchesType } from "@/components/site/ListingCard";
 import { SocietyCards } from "@/components/site/SocietyList";
 import { MotionRoot } from "@/components/Motion";
 import { dotsOf, societyRows } from "@/lib/browse";
 import { cityStats } from "@/lib/cityStats";
+import { cityShots } from "@/lib/photos";
 import { CITIES, PROPERTY_TYPES, getCity } from "@/lib/places";
 import { cityRate, pkr } from "@/lib/rates";
 
@@ -40,26 +42,28 @@ async function CityContent({ params }: { params: Promise<{ city: string }> }) {
   const c = getCity((await params).city);
   if (!c) notFound();
   const rows = societyRows(c.slug);
-  const homes = listingsFor({ city: c.name }).filter((l) => l.verified).slice(0, 6);
+  const here = listingsFor({ city: c.name });
+  const homes = here.filter((l) => l.verified).slice(0, 6);
+  const n = cityStats(c.slug);
+  const rate = cityRate(c.slug);
+  // Cities without their own large photo use a real one of the city from the credited set
+  const shot = c.img.startsWith("/img/px/") ? undefined : cityShots(c.slug)[0];
+  const facts: [string, string][] = [
+    ...(n.total ? ([[n.buy.toLocaleString("en-PK"), "for sale"], [n.rent.toLocaleString("en-PK"), "for rent"]] as [string, string][]) : []),
+    ...(n.societies ? ([[String(n.societies), n.societies === 1 ? "society" : "societies and areas"]] as [string, string][]) : []),
+    ...(rate ? ([[pkr(rate.homes.v), "usual price of a marla"]] as [string, string][]) : []),
+  ];
+  const types = PROPERTY_TYPES.map((t) => {
+    const all = here.filter((l) => matchesType(l, t));
+    return { slug: t.slug, plural: t.plural, buy: all.filter((l) => l.purpose === "buy").length, rent: all.filter((l) => l.purpose === "rent").length };
+  });
 
   return (
     <main className="pb-[30px]">
-      <CityBanner c={c} />
+      <CityHero slug={c.slug} name={c.name} blurb={c.blurb} photo={shot?.src ?? c.img} shows={shot?.says} facts={facts} />
 
-      <Wrap className="mt-[40px]">
-        <SectionHead eyebrow="Browse by type" title={`What are you looking for in ${c.name}?`} />
-        {(["sale", "rent"] as const).map((purpose) => (
-          <div key={purpose} className="mt-[18px]">
-            <div className="text-[14px] font-medium text-muted">For {purpose}</div>
-            <div className="mt-[10px] flex flex-wrap gap-[8px]">
-              {PROPERTY_TYPES.filter((t) => purpose === "sale" || t.rent).map((t) => (
-                <Link key={t.slug} href={`/${c.slug}/${t.slug}-for-${purpose}`} className="flex h-[40px] items-center rounded-full border border-line px-[16px] text-[14px] text-ink transition hover:border-brand-400 hover:text-brand-600">
-                  {t.plural}
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
+      <Wrap className="mt-[44px] lg:mt-[60px]">
+        <CityTypes city={c.slug} name={c.name} types={types} />
       </Wrap>
 
       {rows.length > 0 && (

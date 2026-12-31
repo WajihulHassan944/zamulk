@@ -5,13 +5,13 @@ import { HelpBand, PageHead, Wrap } from "@/components/site/kit";
 import { LOTS } from "@/lib/market";
 
 export const metadata: Metadata = {
-  title: "Auction room: bid on checked property in Pakistan",
+  title: "Auction room: bid on property in Pakistan",
   description: "Houses, plots and shops in Rawalpindi, Islamabad, Lahore and Karachi, sold to the highest bidder. See the highest bid and the time left, and place yours.",
   alternates: { canonical: "/auction-room" },
 };
 
 const STEPS = [
-  ["Pick a property", "We check the papers before it goes on sale here."],
+  ["Pick a property", "Verified means we have checked its papers. Not verified means we haven’t yet."],
   ["Place your bid", "Choose an amount. You pay nothing to bid."],
   ["Highest bid wins", "We call the winner, take the deposit and handle the transfer."],
 ];
@@ -19,7 +19,7 @@ const STEPS = [
 export default function Page() {
   return (
     <main className="pb-[30px]">
-      <PageHead crumbs={[["Auction room"]]} title="Auction room" sub="The highest bid wins when the time runs out." />
+      <PageHead crumbs={[["Auction room"]]} title="Auction room" sub="The highest offer wins when the time runs out." />
       <Wrap className="mt-[20px]">
         <AuctionRoom lots={LOTS} />
         <ol className="mt-[38px] grid gap-[18px] border-t border-line pt-[28px] sm:grid-cols-3 lg:gap-[36px]">

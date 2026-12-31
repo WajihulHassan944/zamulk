@@ -5,12 +5,17 @@
  * browser, and no code is really sent. Swap the bodies of these functions for API calls later.
  */
 import { useSyncExternalStore } from "react";
+import { photosFor } from "./photoSets";
+import { NEW_PROPERTY, type PropertyDetails } from "./propertyShape";
 import { SAMPLE_HOMES, shortlist } from "./shortlist";
 
 export type Role = "member" | "agent" | "developer";
+/** A paper the team checks an agency or company against. */
+export type Paper = { kind: string; name: string; /** a small copy, when it is a photo */ img?: string };
+export const PAPERS = ["Registration or licence", "NTN certificate", "Proof of office address"] as const;
 /** A developer's company, checked by the team before its projects go live. */
-export type Company = { name: string; city: string; office: string; photo?: string; verified: boolean };
-export type Agency = { name: string; city: string; office: string; areas: string[]; team: string; photo?: string; verified: boolean };
+export type Company = { name: string; city: string; office: string; photo?: string; papers?: Paper[]; verified: boolean };
+export type Agency = { name: string; city: string; office: string; areas: string[]; team: string; photo?: string; tagline?: string; phone?: string; papers?: Paper[]; verified: boolean };
 export type Alerts = { homes: boolean; replies: boolean; prices: boolean };
 export type User = {
   name: string;
@@ -19,6 +24,8 @@ export type User = {
   role: Role;
   email?: string;
   city?: string;
+  /** the country they live in, when it is not Pakistan; "" when they said they live here */
+  overseas?: string;
   wants?: string[];
   alerts?: Alerts;
   agency?: Agency;
@@ -27,6 +34,12 @@ export type User = {
 export type MyListing = {
   id: string; title: string; place: string; price: number; purpose: "Sell" | "Rent"; img: string;
   status: "In review" | "Live" | "Rejected" | "Sold"; views: number; enquiries: number; added: string; owner?: string;
+  /** all of its photos, the cover first */
+  photos?: string[];
+  /** what the owner filled in */
+  details?: PropertyDetails;
+  /** why the team said no */
+  why?: string;
 };
 /** When an agent can show a home */
 export const VISIT_TIMES = ["10:00 AM", "12:00 PM", "3:00 PM", "5:00 PM"];
@@ -38,8 +51,8 @@ const KEY = "zamulk-account-v2";
 const OLD_KEY = "zamulk-account-v1";
 /** Example rows, so the dashboards can be judged before there is a backend. */
 export const EXAMPLES: MyListing[] = [
-  { id: "ZM-2041", title: "10 Marla house", place: "Bahria Town Phase 8, Rawalpindi", price: 32_500_000, purpose: "Sell", img: "/img/px/house-1.webp", status: "Live", views: 486, enquiries: 14, added: "12 Dec" },
-  { id: "ZM-2038", title: "2 bed flat", place: "E-11, Islamabad", price: 115_000, purpose: "Rent", img: "/img/px/flat-4.webp", status: "Live", views: 312, enquiries: 9, added: "9 Dec" },
+  { id: "ZM-2041", title: "10 Marla house", place: "Bahria Town Phase 8, Rawalpindi", price: 32_500_000, purpose: "Sell", img: "/img/px/house-1.webp", status: "Live", views: 486, enquiries: 14, added: "12 Dec", photos: photosFor("house", "/img/px/house-1.webp"), details: { ...NEW_PROPERTY, kind: "house", city: "rawalpindi", cityName: "Rawalpindi", areaName: "Bahria Town Phase 8", block: "Sector F", street: "14", no: "212", size: 10, beds: 4, baths: 5, storeys: 2, facing: "East", road: "40", age: "5", tags: ["Corner", "Solar panels"], has: ["Drawing room", "Lawn", "Car porch", "Gas", "Electricity", "Water supply", "Gated community", "Mosque nearby"], pay: "cash" } },
+  { id: "ZM-2038", title: "2 bed flat", place: "E-11, Islamabad", price: 115_000, purpose: "Rent", img: "/img/px/flat-4.webp", status: "Live", views: 312, enquiries: 9, added: "9 Dec", photos: photosFor("flat", "/img/px/flat-4.webp"), details: { ...NEW_PROPERTY, kind: "flat", city: "islamabad", cityName: "Islamabad", areaName: "E-11", block: "E-11/2", street: "7", size: 1150, unit: "sq ft", beds: 2, baths: 2, floor: "high", facing: "North", age: "5", tags: ["Lift", "Parking"], has: ["TV lounge", "Electricity", "Backup power", "Security guards", "Market nearby"] } },
 ];
 /** Who you look around as from the sign-in page. */
 const SAMPLE: User = { name: "Sana Malik", phone: "+923000000000", role: "member", city: "rawalpindi", wants: ["Buy a home", "Sell or rent out"] };
@@ -161,11 +174,22 @@ export const account = {
   },
   verifyAgency: (phone: string, verified: boolean) => (load(), set({ accounts: state.accounts.map((u) => (u.phone === phone && u.agency ? { ...u, agency: { ...u.agency, verified } } : u)) })),
   verifyCompany: (phone: string, verified: boolean) => (load(), set({ accounts: state.accounts.map((u) => (u.phone === phone && u.company ? { ...u, company: { ...u.company, verified } } : u)) })),
+  /** What the team approved for an agency or company that is already on the site. */
+  approve: (phone: string, kind: "agency" | "company", patch: Partial<Agency & Company>) =>
+    (load(), set({ accounts: state.accounts.map((u) => (u.phone === phone && u[kind] ? { ...u, [kind]: { ...u[kind], ...patch } } : u)) })),
+  editListing: (id: string, patch: Partial<MyListing>) => (load(), set({ listings: state.listings.map((l) => (l.id === id ? { ...l, ...patch } : l)) })),
+  removeListing: (id: string) => (load(), set({ listings: state.listings.filter((l) => l.id !== id) })),
   setConfirmed: (phone: string | null) => {
     confirmed = phone;
   },
   getConfirmed: () => confirmed,
-  addListing: (l: MyListing) => (load(), set({ listings: [{ ...l, owner: current()?.phone }, ...state.listings] })),
+  addListing: (l: MyListing) => {
+    load();
+    const was = state.listings;
+    const mine = { ...l, owner: current()?.phone };
+    // A browser keeps about 5 MB. When the photos do not fit, the cover is kept and the listing is still saved
+    if (!set({ listings: [mine, ...was] })) set({ listings: [{ ...mine, photos: [l.img] }, ...was] });
+  },
   /** One visit per property: booking again changes the time. */
   bookVisit: (v: Visit) => {
     load();

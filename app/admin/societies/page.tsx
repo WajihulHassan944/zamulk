@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AdminSocieties } from "@/components/admin/Modules";
+import { AdminLocations } from "@/components/admin/Locations";
 
-export const metadata: Metadata = { title: "Societies" };
+export const metadata: Metadata = { title: "Locations" };
 
 export default function Page() {
-  return <AdminSocieties />;
+  return <AdminLocations />;
 }

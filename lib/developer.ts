@@ -2,6 +2,7 @@
 
 /** The developer dashboard's data: a sample company until there is a server. Changes stay in this browser. */
 import { useSyncExternalStore } from "react";
+import type { Message } from "./messages";
 import { projects, type Project } from "./projects";
 
 export const SAMPLE_COMPANY = { name: "Ravi Builders", person: "Omar Farooq", city: "Lahore" };
@@ -83,3 +84,10 @@ export function planFor(p: Pick<DevProject, "downPct" | "years">, price: number)
   const months = Math.max(1, p.years * 12);
   return { down, months, monthly: (price - down) / months };
 }
+
+/** How the example enquiries started. */
+const AGO: Record<string, number> = { "20 min ago": 0.33, "2 h ago": 2, Yesterday: 26, "2 days ago": 49 };
+export const leadTalk = (l: DevLead, now: number): Message[] => [
+  ...(l.from === "Call" ? [{ at: now - AGO[l.ago] * 3.6e6 - 60_000, from: "buyer" as const, text: `${l.name.split(" ")[0]} called`, via: "call" as const }] : []),
+  { at: now - (AGO[l.ago] ?? 0) * 3.6e6, from: "buyer", text: `Assalam o Alaikum. ${l.wants}.`, via: l.from === "WhatsApp" ? "WhatsApp" : undefined },
+];

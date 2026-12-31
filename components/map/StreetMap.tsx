@@ -2,6 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
+import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Box, Pt, Ring } from "@/lib/geo";
 
@@ -71,6 +72,17 @@ async function onlyPakistan(m: MlMap) {
   m.addLayer({ id: "country-line", type: "line", source: "country", layout: { "line-join": "round" }, paint: { "line-color": "#1875e5", "line-width": 1.8, "line-opacity": fade(1) } }, under);
 }
 
+/** The map never leaves this box, so there is a point past which it cannot zoom out. */
+const EDGES: Box = [[48, 14], [92, 45]];
+const FURTHEST = 3.6;
+/** How far out this screen can go before the box above would no longer fill it. */
+function furthest(m: MlMap) {
+  const { clientWidth: w, clientHeight: h } = m.getContainer();
+  const y = (lat: number) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2;
+  const [[west, south], [east, north]] = EDGES;
+  return Math.max(FURTHEST, Math.log2((w * 360) / ((east - west) * 512)), Math.log2(h / ((y(south) - y(north)) * 512)));
+}
+
 export type Spot = { slug: string; name: string; lat: number; lng: number };
 const spots = (towns?: Spot[]) => ({ type: "FeatureCollection" as const, features: (towns ?? []).map((t, i) => ({ type: "Feature" as const, properties: { slug: t.slug, name: t.name, rank: i }, geometry: { type: "Point" as const, coordinates: [t.lng, t.lat] } })) });
 const TOWN_LAYERS = ["towns-dot", "towns-name"];
@@ -128,6 +140,10 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [stroke, setStroke] = useState<Pt[]>([]);
   const line = useRef<Pt[]>([]);
+  /** The zoom the buttons are heading for, so quick presses add up instead of starting over. */
+  const aim = useRef<number | null>(null);
+  const held = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [ends, setEnds] = useState<"" | "near" | "far">("");
   const live = useRef({ onMark, onTap, onTown, onMove, view, pad, marks });
   useEffect(() => {
     live.current = { onMark, onTap, onTown, onMove, view, pad, marks };
@@ -135,7 +151,9 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
 
   useEffect(() => {
     let gone = false;
-    const held = pins.current;
+    const shown = pins.current;
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    let look = 0;
     (async () => {
       try {
         const ml = await import("maplibre-gl");
@@ -147,17 +165,21 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
           style: STYLE,
           bounds: live.current.view.box,
           fitBoundsOptions: { padding: padding(live.current.pad), maxZoom: live.current.view.maxZoom ?? 15 },
-          maxBounds: [[48, 14], [92, 45]],
+          maxBounds: EDGES,
+          renderWorldCopies: false,
+          fadeDuration: 150,
           attributionControl: { compact: true },
           cooperativeGestures: polite,
           dragRotate: false,
           pitchWithRotate: false,
-          minZoom: 3.6,
+          minZoom: FURTHEST,
           maxZoom: 18.5,
         });
         m.touchZoomRotate.disableRotation();
         m.keyboard.disableRotation();
-        m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+        const measure = () => m.setMinZoom(furthest(m));
+        measure();
+        m.on("resize", measure);
         m.once("style.load", () => {
           dress(m);
           m.addSource("outline", { type: "geojson", data: shape() });
@@ -178,15 +200,30 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
           if (town) live.current.onTown?.(town);
           else live.current.onTap?.([e.lngLat.lng, e.lngLat.lat]);
         });
+        // Looking up what is under the mouse is slow work: once a frame at most, and never while the map moves
         m.on("mousemove", (e) => {
-          if (live.current.onTown) m.getCanvas().style.cursor = townAt(e.point) ? "pointer" : "";
+          if (!live.current.onTown || m.isMoving() || look) return;
+          look = requestAnimationFrame(() => {
+            look = 0;
+            if (map.current === m && !m.isMoving()) m.getCanvas().style.cursor = townAt(e.point) ? "pointer" : "";
+          });
         });
+        m.on("zoom", () => {
+          const z = m.getZoom();
+          setEnds(z >= m.getMaxZoom() - 0.01 ? "near" : z <= m.getMinZoom() + 0.01 ? "far" : "");
+        });
+        // The page only hears about it once the map has come to rest, so it never works against the movement
         const moved = () => {
-          declutter(m, live.current.marks, held);
+          declutter(m, live.current.marks, shown);
           const b = m.getBounds();
           live.current.onMove?.(m.getZoom(), [[b.getWest(), b.getSouth()], [b.getEast(), b.getNorth()]]);
         };
-        m.on("moveend", moved);
+        m.on("movestart", () => clearTimeout(settle));
+        m.on("moveend", () => {
+          aim.current = null;
+          clearTimeout(settle);
+          settle = setTimeout(moved, 120);
+        });
         m.on("error", () => !m.isStyleLoaded() && !m.getSource("outline") && setState("failed"));
         map.current = m;
       } catch {
@@ -195,8 +232,10 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
     })();
     return () => {
       gone = true;
-      held.forEach((p) => p.m.remove());
-      held.clear();
+      clearTimeout(settle);
+      cancelAnimationFrame(look);
+      shown.forEach((p) => p.m.remove());
+      shown.clear();
       map.current?.remove();
       map.current = null;
     };
@@ -268,6 +307,27 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
     });
   }, [on, marks, state]);
 
+  /** One whole step in or out, as on Google Maps. */
+  const step = (by: 1 | -1) => {
+    const m = map.current;
+    if (!m) return;
+    const to = Math.min(m.getMaxZoom(), Math.max(m.getMinZoom(), Math.round(aim.current ?? m.getZoom()) + by));
+    aim.current = to;
+    m.easeTo({ zoom: to, duration: 280, easing: (t) => 1 - (1 - t) ** 3, easeId: "zoom-buttons" });
+  };
+  const letGo = () => clearTimeout(held.current);
+  /** Held down, it keeps going. */
+  const press = (by: 1 | -1) => {
+    letGo();
+    step(by);
+    const again = () => {
+      step(by);
+      held.current = setTimeout(again, 230);
+    };
+    held.current = setTimeout(again, 420);
+  };
+  useEffect(() => () => clearTimeout(held.current), []);
+
   const at = (e: PointerEvent<HTMLDivElement>): Pt => {
     const r = e.currentTarget.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -290,6 +350,29 @@ export function StreetMap({ label, view, marks = [], on, onMark, outline, towns,
   return (
     <div className={`street-map relative overflow-hidden bg-[#f5f8fc] ${className}`}>
       <div ref={box} role="region" aria-label={label} className="!absolute inset-0" />
+      {state === "ready" && (
+        <div role="group" aria-label="Zoom" className="absolute top-[12px] right-[12px] z-[6] overflow-hidden rounded-[12px] bg-white shadow-[0_1px_2px_rgb(15_42_82/0.08),0_6px_18px_-6px_rgb(15_42_82/0.28)] select-none">
+          {([[1, "Zoom in", Plus, "near"], [-1, "Zoom out", Minus, "far"]] as const).map(([by, name, I, end]) => (
+            <button
+              key={by}
+              type="button"
+              aria-label={name}
+              title={name}
+              disabled={ends === end}
+              onPointerDown={(e) => e.button === 0 && press(by)}
+              onPointerUp={letGo}
+              onPointerLeave={letGo}
+              onPointerCancel={letGo}
+              onContextMenu={(e) => e.preventDefault()}
+              // Only the keyboard gets here without a pointer
+              onClick={(e) => e.detail === 0 && step(by)}
+              className="grid size-[44px] touch-manipulation place-items-center text-ink transition-colors first:border-b first:border-line enabled:hover:bg-page enabled:active:bg-brand-50 disabled:text-ink/30"
+            >
+              <I className="size-[20px]" strokeWidth={2} />
+            </button>
+          ))}
+        </div>
+      )}
       {state === "ready" && drawing && (
         <div
           className="absolute inset-0 z-[5] cursor-crosshair touch-none"

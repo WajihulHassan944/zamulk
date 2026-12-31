@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useLocations } from "@/lib/locations";
 import { BUY } from "@/lib/routes";
 import { ALSO_CALLED, TOWNS } from "@/lib/towns";
 
@@ -14,10 +15,11 @@ export function TownList({ counts }: { counts: Record<string, number> }) {
   const [text, setText] = useState("");
   const [province, setProvince] = useState("");
   const [all, setAll] = useState(false);
+  const places = useLocations();
   const list = useMemo(() => {
     const q = text.toLowerCase().trim();
-    return TOWNS.filter((t) => (!province || t.province === province) && (!q || t.name.toLowerCase().includes(q) || ALSO_CALLED[t.slug]?.includes(q)));
-  }, [text, province]);
+    return TOWNS.filter((t) => !places.hidden.includes(t.slug) && (!province || t.province === province) && (!q || t.name.toLowerCase().includes(q) || ALSO_CALLED[t.slug]?.includes(q)));
+  }, [text, province, places]);
   const shown = all || text ? list : list.slice(0, FIRST);
   return (
     <>

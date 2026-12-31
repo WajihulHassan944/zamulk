@@ -3,19 +3,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, CircleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Check, ChevronDown, CircleAlert } from "lucide-react";
 import { COUNTRIES, showPhone, toPhone } from "@/lib/account";
 
 export const field = "h-[52px] w-full rounded-[12px] border border-[#d6e0ec] bg-white px-[14px] text-[15px] font-normal text-ink outline-none transition placeholder:text-muted focus:border-brand-400 focus:ring-4 focus:ring-brand-400/15 aria-invalid:border-[#d92d20]";
 export const bigBtn = "btn-primary h-[52px] w-full rounded-[12px] text-[15px] font-semibold disabled:opacity-50";
 
 const SAYS = {
-  member: { title: "Find your place in Pakistan.", points: ["Save homes and book visits", "List your property in three short steps", "Every listing checked with its owner"] },
+  member: { title: "Find your place in Pakistan.", points: ["Save homes and book visits", "List your property in four short steps", "Every listing checked with its owner"] },
   agent: { title: "Run your agency from one place.", points: ["Leads, deals and commission together", "Listings with a verified green tick", "Your whole team on one desk"] },
 };
 
 /** The full-screen page around every sign-in and sign-up step: the form, beside a brand panel on wide screens. */
-export function AuthFrame({ side = "member", aside, children }: { side?: keyof typeof SAYS; aside: ReactNode; children: ReactNode }) {
+export function AuthFrame({ side = "member", aside, onBack, children }: { side?: keyof typeof SAYS; aside: ReactNode; /** a step back inside the form; without it, Back leaves the page. null hides it */ onBack?: (() => void) | null; children: ReactNode }) {
+  const router = useRouter();
+  // Opened straight from a link there is nothing behind it, so Back goes to the homepage
+  const leave = () => (window.history.length > 1 ? router.back() : router.push("/"));
   const says = SAYS[side];
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
@@ -46,9 +50,16 @@ export function AuthFrame({ side = "member", aside, children }: { side?: keyof t
 
       <div className="flex min-h-dvh flex-col px-[20px] sm:px-[40px]">
         <div className="flex h-[76px] shrink-0 items-center justify-between gap-[16px] lg:h-[96px]">
-          <Link href="/" aria-label="Zamulk home" className="lg:hidden">
-            <Image src="/brand/zamulk-logo.png" alt="Zamulk" width={151} height={138} className="h-[48px] w-auto" />
-          </Link>
+          <div className="flex items-center gap-[10px]">
+            {onBack !== null && (
+              <button type="button" onClick={onBack ?? leave} className="flex h-[40px] items-center gap-[7px] rounded-full pr-[16px] pl-[12px] text-[14px] font-medium text-ink ring-1 ring-line transition hover:text-brand-700 hover:ring-brand-400 max-sm:w-[40px] max-sm:justify-center max-sm:p-0">
+                <ArrowLeft className="size-[17px]" /> <span className="max-sm:sr-only">Back</span>
+              </button>
+            )}
+            <Link href="/" aria-label="Zamulk home" className="lg:hidden">
+              <Image src="/brand/zamulk-logo.png" alt="Zamulk" width={151} height={138} className="h-[48px] w-auto" />
+            </Link>
+          </div>
           <div className="ml-auto text-right text-[14px] text-muted">{aside}</div>
         </div>
         <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-[24px] lg:pb-[48px]">{children}</main>

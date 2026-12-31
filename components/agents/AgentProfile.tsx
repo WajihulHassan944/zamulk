@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Building2, CalendarDays, Languages, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons";
-import { requestContact } from "@/components/LeadGate";
+import { MessageButton, requestContact } from "@/components/LeadGate";
 import { Crumbs, SectionHead, Wrap } from "@/components/site/kit";
 import { REVIEWS, agencyCovers, agentFor, agencyOf, agencyPath, areaLabel, brokers, firstName, soldBy, teamOf, type Agency, type Broker } from "@/lib/agents";
 import { listings } from "@/lib/listings";
@@ -13,6 +13,7 @@ import { MotionRoot } from "../Motion";
 import { NotVerifiedNotice } from "../NotVerified";
 import { Face } from "./Face";
 import { AgentCard, HomeCard, Mark, NotChecked, Rating, Tick, waBtn } from "./parts";
+import { AgencyAbout, AgencyCover } from "./AgencyShow";
 import { SoldStrip } from "./SoldStrip";
 
 const GRID3 = "mt-[18px] grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-3 lg:gap-[16px]";
@@ -28,13 +29,14 @@ function Contact({ id, name, agency }: { id: string; name: string; agency: strin
   const ask = (title: string, via: "whatsapp" | "call") => requestContact({ id, agency, title, via });
   return (
     <div className="flex flex-wrap gap-[10px] text-[14px] max-sm:[&>*]:flex-1">
+      <MessageButton id={id} agency={agency} title={`Talk to ${name}`} className="h-[46px] rounded-[10px] px-[20px] max-sm:basis-full" />
       <button type="button" onClick={() => ask(`Talk to ${name}`, "whatsapp")} className={`${waBtn} h-[46px] px-[20px]`}>
         <WhatsAppIcon className="size-[18px]" /> WhatsApp
       </button>
       <button type="button" onClick={() => ask(`Talk to ${name}`, "call")} className="flex h-[46px] items-center justify-center gap-[8px] rounded-[10px] border border-line px-[20px] font-medium text-ink transition-colors hover:border-brand-400">
         <Phone className="size-[16px]" strokeWidth={1.8} /> Call
       </button>
-      <button type="button" onClick={() => ask(`A visit with ${name}`, "whatsapp")} className="btn-primary flex h-[46px] items-center justify-center gap-[8px] rounded-[10px] px-[20px] font-medium whitespace-nowrap max-sm:basis-full">
+      <button type="button" onClick={() => ask(`A visit with ${name}`, "whatsapp")} className="flex h-[46px] items-center justify-center gap-[8px] rounded-[10px] border border-line px-[20px] font-medium whitespace-nowrap text-ink transition-colors hover:border-brand-400 max-sm:basis-full">
         <CalendarDays className="size-[16px]" strokeWidth={1.8} /> Book a visit
       </button>
     </div>
@@ -148,7 +150,7 @@ export function AgencyProfile({ a }: { a: Agency }) {
         <div className="mt-[18px] grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-[44px]">
           <div className={`relative aspect-[16/9] overflow-hidden rounded-[18px] bg-page ${a.office ? "" : "grid place-items-center max-lg:hidden"}`}>
             {!a.office && <Mark a={a} className="!text-[56px]" />}
-            {a.office && <Image src={a.office} alt={`The ${a.name} office`} fill priority sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />}
+            {a.office && <AgencyCover slug={agencyPath(a).split("/").pop()!} office={a.office} name={a.name} />}
           </div>
           <div className="flex flex-col justify-center">
             {a.logo && <Image src={a.logo} alt="" width={64} height={52} className="h-[46px] w-auto self-start object-contain" />}
@@ -172,6 +174,7 @@ export function AgencyProfile({ a }: { a: Agency }) {
             </div>
           </div>
         </div>
+        <AgencyAbout slug={agencyPath(a).split("/").pop()!} name={a.name} />
         {!a.verified && <NotVerifiedNotice what="agency" id={agencyPath(a).split("/").pop()!} />}
       </Wrap>
 

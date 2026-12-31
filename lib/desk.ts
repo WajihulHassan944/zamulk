@@ -1,5 +1,7 @@
 /** Demo data for the Broker Desk CRM (agency: Enclave Properties, Bahria Town Phase 8). */
 
+import type { Message } from "./messages";
+
 export type Member = { id: string; name: string; role: "Owner" | "Manager" | "Agent"; photo: string; deals: number; replyMins: number; leads: number };
 export const TEAM: Member[] = [
   { id: "ali", name: "Ali Raza", role: "Owner", photo: "/img/broker-4.jpg", deals: 6, replyMins: 8, leads: 18 },
@@ -153,3 +155,14 @@ export const COMMISSION_DAILY = [12, 18, 9, 24, 30, 22, 41, 38, 26, 52, 47, 35, 
 export const fmtPKR = (n: number) => "PKR " + Math.round(n).toLocaleString("en-IN");
 export const fmtShort = (n: number) => (n >= 10_000_000 ? `${(n / 10_000_000).toFixed(2).replace(/\.?0+$/, "")} Cr` : n >= 100_000 ? `${(n / 100_000).toFixed(2).replace(/\.?0+$/, "")} Lakh` : `${Math.round(n / 1000)}K`);
 export const regById = (id?: string) => REGISTER.find((r) => r.id === id);
+
+/** How the example leads started, minutes before now. */
+export const leadTalk = (l: Lead, now: number): Message[] => {
+  const n = /^(\d+) (min|h) ago/.exec(l.last);
+  const at = now - (n ? Number(n[1]) * (n[2] === "h" ? 60 : 1) : 26 * 60) * 60_000;
+  const need = l.need.replace(/^./, (c) => (/\d/.test(c) ? c : c.toLowerCase()));
+  return [
+    { at: l.stage === "New" ? at : at - 55 * 60_000, from: "buyer", text: `Assalam o Alaikum. I am looking for: ${need}. My budget is ${l.budget}.`, via: l.source === "WhatsApp" ? "WhatsApp" : undefined },
+    ...(l.stage === "New" ? [] : [{ at: at - 50 * 60_000, from: "seller" as const, text: `Wa alaikum assalam, ${l.name.split(" ")[0]}. I have a few in that range. When would you like to see them?` }, { at, from: "buyer" as const, text: "This week suits me. Please share the photos first." }]),
+  ];
+};

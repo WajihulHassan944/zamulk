@@ -4,10 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Briefcase, Building2, Check, ChevronRight, Heart, House, ImagePlus, Search, User as Person } from "lucide-react";
+import { Briefcase, Building2, Check, ChevronRight, Globe, Heart, House, ImagePlus, Search, User as Person } from "lucide-react";
+import { Abroad } from "../ui/Abroad";
+import { PapersPicker } from "../ui/Papers";
 import { TownSelect } from "../ui/TownSelect";
 import { AuthFrame, Chips, CodeStep, Labelled, PhoneField, Problem, Swap, Title, bigBtn, field, phoneOf, type PhoneValue } from "./kit";
-import { ALERTS, account, homeOf, isEmail, safeNext, showPhone, useAccount, type Role } from "@/lib/account";
+import { ALERTS, account, homeOf, isEmail, safeNext, showPhone, useAccount, type Paper, type Role } from "@/lib/account";
 import { shrink } from "@/lib/photo";
 import { BUY } from "@/lib/routes";
 import { areasIn } from "@/lib/search";
@@ -44,6 +46,7 @@ export function SignUpPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState<PhoneValue>({ country: "92", typed: "" });
   const [agreed, setAgreed] = useState(false);
+  const [abroad, setAbroad] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const full = confirmed ?? phoneOf(phone);
 
@@ -66,7 +69,7 @@ export function SignUpPage() {
       account.signIn(full);
       return router.replace(next ?? homeOf(account.find(full)!.role));
     }
-    account.signUp({ name: name.trim(), phone: full, role, email: email.trim() || undefined, alerts: ALERTS });
+    account.signUp({ name: name.trim(), phone: full, role, email: email.trim() || undefined, overseas: abroad ?? "", alerts: ALERTS });
     // So contacting an agent never asks for the same details again
     shortlist.saveLead({ name: name.trim(), phone: showPhone(full).replace(/\s/g, "") });
     go("about");
@@ -78,6 +81,7 @@ export function SignUpPage() {
   return (
     <AuthFrame
       side={role !== "member" || upgrading ? "agent" : "member"}
+      onBack={shown === "code" ? () => go("details") : shown === "details" && !upgrading ? () => go("type") : shown === "type" || upgrading ? undefined : null}
       aside={
         !user && (
           <Swap ask="Already have an account?" href={`/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`}>
@@ -88,11 +92,6 @@ export function SignUpPage() {
     >
       {at >= 0 && !upgrading && (
         <div className="mb-[28px] flex items-center gap-[12px]">
-          {(shown === "details" || shown === "code") && (
-            <button type="button" onClick={() => go(shown === "code" ? "details" : "type")} aria-label="Back" className="-ml-[8px] grid size-[34px] shrink-0 place-items-center rounded-full text-ink transition hover:bg-page">
-              <ArrowLeft className="size-[18px]" />
-            </button>
-          )}
           <div className="flex flex-1 gap-[6px]" aria-hidden>
             {ORDER.map((s, i) => (
               <span key={s} className={`h-[4px] flex-1 rounded-full transition-colors duration-300 ${i <= at ? "bg-brand-600" : "bg-line"}`} />
@@ -130,7 +129,7 @@ export function SignUpPage() {
           onSubmit={(e) => {
             e.preventDefault();
             setTried(true);
-            if (okName && okEmail && full && agreed) {
+            if (okName && okEmail && full && agreed && abroad !== null) {
               if (confirmed) create();
               else go("code");
             }
@@ -160,6 +159,10 @@ export function SignUpPage() {
             <Labelled label="Email" optional error={tried && !okEmail && "Check your email address, like name@example.com."}>
               <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" aria-invalid={(tried && !okEmail) || undefined} className={field} />
             </Labelled>
+            <div>
+              <Abroad value={abroad} onChange={setAbroad} buttonClass={select} />
+              {tried && abroad === null && <Problem>Tell us where you live, so we can help the right way.</Problem>}
+            </div>
             <div>
               <label className="flex cursor-pointer items-start gap-[10px] text-[13.5px] leading-relaxed text-ink">
                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-[2px] size-[18px] shrink-0 accent-brand-600" />
@@ -216,7 +219,7 @@ function AboutYou({ onDone }: { onDone: () => void }) {
 
 /** The business behind the account: an agency, or a developer's company. */
 function AboutAgency({ developer, onDone }: { developer?: boolean; onDone: () => void }) {
-  const [f, setF] = useState({ name: "", city: "", office: "", areas: [] as string[], team: "Just me", photo: "" });
+  const [f, setF] = useState({ name: "", city: "", office: "", areas: [] as string[], team: "Just me", photo: "", papers: [] as Paper[] });
   const [tried, setTried] = useState(false);
   const [photoBad, setPhotoBad] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -228,7 +231,7 @@ function AboutAgency({ developer, onDone }: { developer?: boolean; onDone: () =>
     setTried(true);
     if (!ok.name || !ok.city || !ok.office) return;
     const city = townName(f.city)!;
-    const same = { name: f.name.trim(), city, office: f.office.trim(), photo: f.photo || undefined, verified: false };
+    const same = { name: f.name.trim(), city, office: f.office.trim(), photo: f.photo || undefined, papers: f.papers, verified: false };
     account.update(developer ? { role: "developer", city: f.city, company: same } : { role: "agent", city: f.city, agency: { ...same, areas: f.areas, team: f.team } });
     onDone();
   };
@@ -298,6 +301,13 @@ function AboutAgency({ developer, onDone }: { developer?: boolean; onDone: () =>
             <Chips label="People in your team" options={TEAM} value={[f.team]} onChange={(team) => setF({ ...f, team })} />
           </div>
         )}
+        <div>
+          <div className="text-[13.5px] font-medium text-ink">
+            {developer ? "Company" : "Agency"} papers <span className="font-normal text-muted">(optional)</span>
+          </div>
+          <p className="mt-[2px] mb-[8px] text-[13px] text-muted">Our team checks you against these. Add them now and it goes faster.</p>
+          <PapersPicker value={f.papers} onChange={(papers) => setF({ ...f, papers })} />
+        </div>
       </div>
       <button className={`${bigBtn} mt-[24px]`}>Send for checking</button>
     </form>
@@ -310,7 +320,8 @@ function Welcome({ next }: { next: string | null }) {
   const to = next ?? (selling ? "/add-property" : "/account");
   const links = [
     { icon: Search, label: "Find a home", sub: "Search by area, size or price", href: BUY },
-    { icon: House, label: "List a property", sub: "Three short steps", href: "/add-property" },
+    { icon: House, label: "List a property", sub: "Four short steps", href: "/add-property" },
+    ...(user.overseas ? [{ icon: Globe, label: "Help for people abroad", sub: "Video visits, papers and money transfer", href: "/overseas" }] : []),
     { icon: Heart, label: "Open your dashboard", sub: "Saved homes, visits and enquiries", href: "/account" },
   ].filter((l) => l.href !== to);
   return (

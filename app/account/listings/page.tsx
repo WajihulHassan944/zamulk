@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MyProperties } from "@/components/account/AccountPages";
+import { MyProperties } from "@/components/account/MyProperties";
 
 export const metadata: Metadata = { title: "My properties" };
 

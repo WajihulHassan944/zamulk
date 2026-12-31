@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, Calculator, CheckCircle2, Coins, CornerDownLeft, Gavel, Handshake, House, ImageIcon, Layers, Plus, Search, Settings, Target, UserPlus, Users, UsersRound } from "lucide-react";
+import { BarChart3, Calculator, CheckCircle2, Coins, CornerDownLeft, Gavel, Handshake, House, ImageIcon, Layers, Plus, Search, Settings, Store, Target, UserPlus, Users, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DashShell, type DashLink } from "../dash/DashShell";
 import { DeskProvider, useDesk } from "./store";
@@ -22,6 +22,7 @@ const MORE: DashLink[] = [
   { href: "/desk/wanted", label: "Wanted matches", icon: Target },
   { href: "/desk/auction", label: "Auction room", icon: Gavel },
   { href: "/desk/calculators", label: "Calculators", icon: Calculator },
+  { href: "/desk/agency", label: "Agency page", icon: Store },
   { href: "/desk/team", label: "Team", icon: UsersRound },
   { href: "/desk/reports", label: "Reports", icon: BarChart3 },
   { href: "/desk/settings", label: "Settings", icon: Settings },

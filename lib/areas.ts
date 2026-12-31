@@ -7,7 +7,7 @@ import { townName } from "./towns";
 
 export const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export type Area = { slug: string; name: string; city: string; cityName: string; lat: number; lng: number; blocks: string[] };
+export type Area = { slug: string; name: string; city: string; cityName: string; lat: number; lng: number; blocks: string[]; /** the admin took it off the search */ hidden?: boolean };
 
 const BLOCKS: Record<string, string[]> = {
   "rawalpindi/Bahria Town Phase 8": ["Overseas A", "Sector E", "Sector F", "Rafi Block", "Usman Block", "Ali Block", "Umer Block", "Safari Valley"],

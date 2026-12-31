@@ -1,108 +1,27 @@
 "use client";
 
 /** Every admin page that is a list of things to look at and decide on. They share one layout, `Module`. */
-import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Building2, ChevronRight, House, MessageCircle, Search } from "lucide-react";
+import { BadgeCheck, Building2, ChevronRight, House, MessageCircle } from "lucide-react";
 import { useState } from "react";
-import { Card, Initials, Kpi, Nothing, PERIODS, PageTitle, Pills, Ranking, SampleNote, Split, Stats, Status, TrendChart, series, total, type Period } from "../dash/kit";
+import { Card, Initials, Kpi, PERIODS, PageTitle, Pills, Ranking, SampleNote, Split, Stats, TrendChart, series, total, type Period } from "../dash/kit";
 import { Dropdown } from "../ui/Dropdown";
-import { mark, useMarks } from "./data";
-import { account, showPhone, useAccount } from "@/lib/account";
+import { mark, useAgents, useMarks, verify } from "./data";
+import { Module, type Act, type Line } from "./Module";
+import { account, showPhone, useAccount, type User } from "@/lib/account";
+import { areaLabel, brokers } from "@/lib/agents";
 import { AREAS } from "@/lib/areas";
 import { BUILDERS } from "@/lib/builders";
 import { ARTICLES, KIND_META, articlePath } from "@/lib/content";
 import { developer, useDeveloper } from "@/lib/developer";
-import { listings } from "@/lib/listings";
-import { makerOf } from "@/lib/makers";
+import { formatPKR, listings } from "@/lib/listings";
 import { LOTS, bidPrice } from "@/lib/market";
 import { pkr, projects } from "@/lib/projects";
 import { REQUEST_KINDS, setRequest, useRequests, type SiteRequest } from "@/lib/requests";
-import { useShortlist } from "@/lib/shortlist";
+import { photosFor } from "@/lib/photoSets";
+import { useChanges } from "@/lib/changes";
+import { detailRows } from "@/lib/details";
 import { requests as wanted } from "@/lib/wanted";
-
-type Act = { label: string; to: string; main?: boolean };
-type Line = { id: string; title: string; sub: string; more?: string; img?: string; person?: boolean; href?: string; status: string; group?: string; phone?: string };
-const ALL = "All";
-
-/** Search, one row of tabs, and the list. `acts` says what can be done with a row in each status. */
-function Module({ title, sub, hint, rows, tabs, by = "status", acts, onAct, empty = "Nothing here right now.", children }: { title: string; sub?: string; hint: string; rows: Line[]; tabs: readonly string[]; by?: "status" | "group"; acts?: Record<string, Act[]>; onAct?: (l: Line, to: string) => void; empty?: string; children?: React.ReactNode }) {
-  const [tab, setTab] = useState(ALL);
-  const [text, setText] = useState("");
-  const [most, setMost] = useState(25);
-  const q = text.toLowerCase().trim();
-  const list = rows.filter((l) => (tab === ALL || l[by] === tab) && (!q || `${l.title} ${l.sub} ${l.more ?? ""}`.toLowerCase().includes(q)));
-  return (
-    <>
-      <PageTitle title={title} sub={sub} />
-      {children}
-      <Card>
-        <div className="mb-[16px] flex flex-wrap items-center gap-[10px]">
-          <label className="flex h-[42px] w-full items-center gap-[9px] rounded-full bg-page px-[15px] focus-within:ring-2 focus-within:ring-brand-400 sm:w-[270px]">
-            <Search className="size-[16px] shrink-0 text-muted" />
-            <input value={text} onChange={(e) => (setText(e.target.value), setMost(25))} aria-label={hint} placeholder={hint} className="w-full min-w-0 bg-transparent text-[14px] text-ink outline-none placeholder:text-muted" />
-          </label>
-          <div role="group" aria-label="Show" className="swipe-row -mx-[18px] flex max-w-[calc(100%+36px)] gap-[6px] overflow-x-auto px-[18px] py-[2px] sm:mx-0 sm:max-w-full sm:flex-wrap sm:px-0">
-            {[ALL, ...tabs].map((t) => {
-              const n = t === ALL ? rows.length : rows.filter((l) => l[by] === t).length;
-              return (
-                <button key={t} type="button" aria-pressed={tab === t} onClick={() => (setTab(t), setMost(25))} className={`h-[36px] shrink-0 rounded-full px-[14px] text-[13.5px] whitespace-nowrap transition ${tab === t ? "bg-navy-800 font-medium text-white" : "text-ink/75 ring-1 ring-line hover:ring-brand-400"}`}>
-                  {t} <span className={tab === t ? "text-white/70" : "text-muted"}>{n}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        {list.length ? (
-          <ul>
-            {list.slice(0, most).map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center gap-x-[14px] gap-y-[10px] border-t border-line py-[13px] last:pb-0">
-                {l.img ? (
-                  <span className={`relative shrink-0 overflow-hidden bg-page ${l.person ? "size-[42px] rounded-full" : "h-[54px] w-[74px] rounded-[10px]"}`}>
-                    <Image src={l.img} alt="" fill sizes="74px" unoptimized={l.img.startsWith("data:")} className="object-cover" />
-                  </span>
-                ) : (
-                  l.person && <Initials name={l.title} className="size-[42px] text-[14px]" />
-                )}
-                <span className="min-w-0 flex-1 basis-[180px]">
-                  {l.href ? (
-                    <Link href={l.href} prefetch={false} className="block truncate text-[14.5px] font-semibold text-ink hover:text-brand-600">
-                      {l.title}
-                    </Link>
-                  ) : (
-                    <span className="block truncate text-[14.5px] font-semibold text-ink">{l.title}</span>
-                  )}
-                  <span className="block text-[13px] leading-snug text-muted">{l.sub}</span>
-                  {l.more && <span className="block text-[13px] text-ink">{l.more}</span>}
-                </span>
-                <Status>{l.status}</Status>
-                <span className="flex flex-wrap gap-[8px]">
-                  {l.phone && (
-                    <a href={`https://wa.me/${l.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="grid h-[36px] place-items-center rounded-full bg-white px-[15px] text-[13.5px] text-ink ring-1 ring-line hover:ring-brand-400">
-                      WhatsApp
-                    </a>
-                  )}
-                  {acts?.[l.status]?.map((a) => (
-                    <button key={a.to} type="button" onClick={() => onAct?.(l, a.to)} aria-label={`${a.label}: ${l.title}`} className={`h-[36px] rounded-full px-[15px] text-[13.5px] ${a.main ? "btn-primary font-medium" : "bg-white text-ink ring-1 ring-line hover:ring-brand-400"}`}>
-                      {a.label}
-                    </button>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Nothing text={q ? `Nothing found for “${text}”.` : empty} />
-        )}
-        {list.length > most && (
-          <button type="button" onClick={() => setMost(most + 50)} className="mt-[14px] h-[38px] rounded-full px-[16px] text-[13.5px] text-ink ring-1 ring-line hover:ring-brand-400">
-            Show more ({list.length - most})
-          </button>
-        )}
-      </Card>
-    </>
-  );
-}
 
 const day = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const ROLE = { member: "Customer", agent: "Agent", developer: "Developer" } as const;
@@ -111,7 +30,7 @@ const PEOPLE: Line[] = (
     ["Hamza Sheikh", "Rawalpindi", "Customer", "24 Dec"], ["Nadia Iqbal", "Lahore", "Customer", "23 Dec"], ["Usman Tariq", "Islamabad", "Agent", "21 Dec"], ["Ayesha Noor", "Karachi", "Customer", "20 Dec"],
     ["Omar Farooq", "Lahore", "Developer", "18 Dec"], ["Sadia Rauf", "Faisalabad", "Customer", "16 Dec"], ["Imran Qureshi", "Multan", "Customer", "12 Dec"], ["Bilal Aslam", "Peshawar", "Agent", "9 Dec"],
   ] as const
-).map(([title, city, group, at], i) => ({ id: `p${i}`, title, sub: `${group}, ${city}. Joined ${at}`, person: true, status: "Active", group }));
+).map(([title, city, group, at], i) => ({ id: `p${i}`, title, sub: `${group}, ${city}. Joined ${at}`, person: true, status: "Active", group, facts: [["Account", group], ["City", city], ["Joined", `${at} 2026`], ["Lives in", "Pakistan"], ["Listings", String((i * 3) % 4)], ["Visits booked", String((i * 5) % 3)], ["Enquiries sent", String((i * 7) % 6)]] }));
 
 /* ---- What still needs someone, for the sidebar and the dashboard ---- */
 const BIDS = [
@@ -135,7 +54,9 @@ export function useWaiting() {
   const all = useRequests().filter((r) => r.status === "New");
   const { accounts, visits } = useAccount().everyone;
   const dev = useDeveloper().projects;
+  const changes = useChanges().filter((c) => c.status === "Waiting").length;
   return {
+    changes,
     requests: all.filter((r) => r.kind !== "bid").length,
     bids: all.filter((r) => r.kind === "bid").length + BIDS.filter((b) => at(marks, `bid:${b.id}`, "New") === "New").length,
     visits: [...BOOKED.map((v) => v.id), ...visits.map((v) => `${v.owner}-${v.id}`)].filter((id) => at(marks, `visit:${id}`, "Waiting") === "Waiting").length,
@@ -147,7 +68,7 @@ export function useWaiting() {
 
 export function Waiting() {
   const w = useWaiting();
-  const rows = ([["Requests from the site", w.requests, "requests"], ["Auction bids", w.bids, "auctions"], ["Visits to confirm", w.visits, "visits"], ["Reported listings", w.reports, "reports"], ["New projects", w.projects, "projects"], ["Developers to check", w.developers, "developers"]] as const).filter(([, n]) => n > 0);
+  const rows = ([["Requests from the site", w.requests, "requests"], ["Auction bids", w.bids, "auctions"], ["Visits to confirm", w.visits, "visits"], ["Reported listings", w.reports, "reports"], ["Changes to approve", w.changes, "changes"], ["New projects", w.projects, "projects"], ["Developers to check", w.developers, "developers"]] as const).filter(([, n]) => n > 0);
   if (!rows.length) return <p className="text-[14px] text-muted">Nothing else is waiting.</p>;
   return (
     <ul className="-my-[4px]">
@@ -166,27 +87,11 @@ export function Waiting() {
 
 /* ---- The pages ---- */
 const STEPS: Record<string, Act[]> = { New: [{ label: "Contacted", to: "Contacted" }, { label: "Done", to: "Done", main: true }], Contacted: [{ label: "Done", to: "Done", main: true }], Done: [{ label: "Open again", to: "New" }] };
-const requestLine = (r: SiteRequest): Line => ({ id: r.id, title: r.name, sub: `${REQUEST_KINDS[r.kind]}, ${day(r.at)}. ${showPhone(r.phone)}`, more: r.about, person: true, status: r.status, group: REQUEST_KINDS[r.kind], phone: r.phone });
+const requestLine = (r: SiteRequest): Line => ({ id: r.id, title: r.name, sub: `${REQUEST_KINDS[r.kind]}, ${day(r.at)}. ${showPhone(r.phone)}`, more: r.about, person: true, status: r.status, group: REQUEST_KINDS[r.kind], phone: r.phone, facts: [["What", REQUEST_KINDS[r.kind]], ["Name", r.name], ["Mobile", showPhone(r.phone)], ["Sent", new Date(r.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })], ["They wrote", r.about]] });
 
 export function AdminRequests() {
   const rows = useRequests().filter((r) => r.kind !== "bid").map(requestLine);
   return <Module title="Requests" sub="Forms people sent for 360 tours, overseas help and investment plans." hint="Search requests" rows={rows} tabs={[REQUEST_KINDS.tour, REQUEST_KINDS.overseas, REQUEST_KINDS.plan]} by="group" acts={STEPS} onAct={(l, to) => setRequest(l.id, to as SiteRequest["status"])} empty="No requests yet. They appear here when someone sends a form on the site." />;
-}
-
-export function AdminEnquiries() {
-  const marks = useMarks();
-  const { leads, lead } = useShortlist();
-  const real = leads.flatMap((e, i): Line[] => {
-    const l = listings.find((x) => x.id === e.id);
-    return l ? [{ id: `${e.id}-${e.at}`, title: lead?.name || `Buyer ${i + 1}`, sub: `${e.via === "whatsapp" ? "WhatsApp" : "Call"} to ${l.agency}, ${day(e.at)}`, more: `${l.title}, ${l.society}`, person: true, status: "New", group: e.via === "whatsapp" ? "WhatsApp" : "Call" }] : [];
-  });
-  const sample = ["Nadia Iqbal", "Tariq Mehmood", "Ayesha Noor", "Imran Qureshi", "Rabia Anwar", "Junaid Akhtar"].map((title, i): Line => {
-    const l = listings[(i * 11 + 3) % listings.length];
-    const via = i % 3 === 1 ? "Call" : "WhatsApp";
-    return { id: `se${i}`, title, sub: `${via} to ${l.agency}, ${26 - i} Dec`, more: `${l.title}, ${l.society}`, person: true, status: i > 3 ? "Contacted" : "New", group: via };
-  });
-  const rows = [...real, ...sample].map((l) => ({ ...l, status: at(marks, `enquiry:${l.id}`, l.status) }));
-  return <Module title="Enquiries" sub="Every call and WhatsApp message buyers send agents through the site." hint="Search by name, agency or property" rows={rows} tabs={["WhatsApp", "Call"]} by="group" acts={STEPS} onAct={(l, to) => mark(`enquiry:${l.id}`, to)} />;
 }
 
 export function AdminVisits() {
@@ -198,27 +103,66 @@ export function AdminVisits() {
       return home ? [{ id: `${v.owner}-${v.id}`, who: accounts.find((u) => u.phone === v.owner)?.name ?? "Visitor", home, when: `${v.day}, ${v.time}` }] : [];
     }),
     ...BOOKED,
-  ].map(({ id, who, home, when }): Line => ({ id, title: `${who}, ${when}`, sub: `${home.title}, ${home.society}, ${home.city}`, more: home.agency, img: home.img, href: home.path, status: at(marks, `visit:${id}`, "Waiting") }));
+  ].map(({ id, who, home, when }): Line => ({ id, title: `${who}, ${when}`, sub: `${home.title}, ${home.society}, ${home.city}`, more: home.agency, img: home.img, photos: photosFor(home.kind, home.img), href: home.path, status: at(marks, `visit:${id}`, "Waiting"), facts: [["Visitor", who], ["When", when], ["Agency", home.agency], ["Price", formatPKR(home.price)], ["Size", home.area], ...detailRows(home).slice(0, 5)] }));
   return <Module title="Visits" hint="Search visits" rows={rows} tabs={["Waiting", "Confirmed", "Cancelled"]} acts={{ Waiting: [{ label: "Cancel", to: "Cancelled" }, { label: "Confirm", to: "Confirmed", main: true }], Confirmed: [{ label: "Cancel", to: "Cancelled" }], Cancelled: [{ label: "Bring back", to: "Waiting" }] }} onAct={(l, to) => mark(`visit:${l.id}`, to)} />;
 }
 
 export function AdminReported() {
   const marks = useMarks();
-  return <Module title="Reported listings" sub="Buyers tell us when a listing is sold, wrong or repeated." hint="Search reports" rows={REPORTED.map((r) => ({ ...r, status: at(marks, `report:${r.id}`, r.status) }))} tabs={["New", "Hidden", "Done"]} acts={{ New: [{ label: "Hide listing", to: "Hidden" }, { label: "It’s fine", to: "Done", main: true }], Hidden: [{ label: "Show again", to: "Done" }], Done: [{ label: "Open again", to: "New" }] }} onAct={(l, to) => mark(`report:${l.id}`, to)} />;
+  return <Module title="Reported listings" sub="Buyers tell us when a listing is sold, wrong or repeated." hint="Search reports" rows={REPORTED.map((r) => ({ ...r, photos: photosFor(r.title, r.img!), status: at(marks, `report:${r.id}`, r.status) }))} tabs={["New", "Hidden", "Done"]} acts={{ New: [{ label: "Hide listing", to: "Hidden" }, { label: "It’s fine", to: "Done", main: true }], Hidden: [{ label: "Show again", to: "Done" }], Done: [{ label: "Open again", to: "New" }] }} onAct={(l, to) => mark(`report:${l.id}`, to)} />;
+}
+
+const COMPANY_FACTS = (u: User): [string, string][] =>
+  u.agency
+    ? [["Agency", u.agency.name], ["Agency city", u.agency.city], ["Office", u.agency.office], ["Areas", u.agency.areas.join(", ") || "None yet"], ["Team", u.agency.team], ["Agency checked", u.agency.verified ? "Yes" : "Not yet"]]
+    : u.company
+      ? [["Company", u.company.name], ["Company city", u.company.city], ["Office", u.company.office], ["Company checked", u.company.verified ? "Yes" : "Not yet"]]
+      : [];
+/** Everything a person told us, and what they have done here. */
+function usePerson() {
+  const { listings: sent, visits } = useAccount().everyone;
+  return (u: User): [string, string][] => {
+    const theirs = sent.filter((l) => l.owner === u.phone);
+    const seen = visits.filter((v) => v.owner === u.phone);
+    return [
+      ["Name", u.name], ["Mobile", showPhone(u.phone)], ["Email", u.email || "Not given"], ["Account", ROLE[u.role]], ["City", u.city || "Not given"],
+      ["Lives in", u.overseas === undefined ? "Not asked" : u.overseas || "Pakistan"], ["Looking to", u.wants?.join(", ") || "Not said"],
+      ...COMPANY_FACTS(u),
+      ["Listings", theirs.length ? theirs.map((l) => `${l.title} (${l.status.toLowerCase()})`).join(", ") : "None"], ["Visits booked", seen.length ? seen.map((v) => `${v.day}, ${v.time}`).join("; ") : "None"],
+    ];
+  };
 }
 
 export function AdminUsers() {
   const marks = useMarks();
-  const mine = useAccount().everyone.accounts.map((u): Line => ({ id: u.phone, title: u.name, sub: `${ROLE[u.role]}. ${showPhone(u.phone)}`, img: u.agency?.photo ?? u.company?.photo, person: true, status: "Active", group: ROLE[u.role], phone: u.phone }));
-  return <Module title="Users" sub="Everyone with an account." hint="Search by name, city or number" rows={[...mine, ...PEOPLE].map((l) => ({ ...l, status: at(marks, `user:${l.id}`, l.status) }))} tabs={["Customer", "Agent", "Developer"]} by="group" acts={{ Active: [{ label: "Block", to: "Blocked" }], Blocked: [{ label: "Unblock", to: "Active", main: true }] }} onAct={(l, to) => mark(`user:${l.id}`, to)} />;
+  const person = usePerson();
+  const mine = useAccount().everyone.accounts.map((u): Line => ({ id: u.phone, title: u.name, sub: `${ROLE[u.role]}${u.overseas ? `, lives in ${u.overseas}` : ""}. ${showPhone(u.phone)}`, img: u.agency?.photo ?? u.company?.photo, person: true, status: "Active", group: ROLE[u.role], phone: u.phone, facts: person(u), papers: u.agency || u.company ? (u.agency?.papers ?? u.company?.papers ?? []) : undefined }));
+  return <Module title="Users" sub="Everyone with an account. Open a person to see all they told us." hint="Search by name, city or number" rows={[...mine, ...PEOPLE].map((l) => ({ ...l, status: at(marks, `user:${l.id}`, l.status) }))} tabs={["Customer", "Agent", "Developer"]} by="group" acts={{ Active: [{ label: "Block", to: "Blocked" }], Blocked: [{ label: "Unblock", to: "Active", main: true }] }} onAct={(l, to) => mark(`user:${l.id}`, to)} />;
+}
+
+export function AdminAgents() {
+  const { accounts } = useAccount().everyone;
+  const person = usePerson();
+  const rows = useAgents().map((a): Line => {
+    const u = accounts.find((x) => x.phone === a.id);
+    const b = brokers.find((x) => x.id === a.id);
+    return {
+      id: a.id, title: a.name, sub: a.agency, more: b?.deals ? `${b.deals} deals this year` : u ? "Signed up here" : undefined, img: a.photo || undefined, person: true, status: a.verified ? "Verified" : "Waiting", phone: u?.phone,
+      facts: u ? person(u) : b && [["Agency", b.agency], ["Covers", b.areas.map(areaLabel).join(", ")], ["Deals this year", String(b.deals)], ["Rating", b.rating ? `${b.rating} from ${b.reviews} people` : "None yet"], ["Replies in", `${b.replyMins} min`], ["Speaks", b.langs.join(", ")], ["Works with", b.needs.join(", ")], ["Usual budget", `${b.budget[0]} to ${b.budget[1]} crore`]],
+      papers: u ? (u.agency?.papers ?? []) : b?.verified ? [{ kind: "Registration or licence", name: "Registration.pdf" }, { kind: "Proof of office address", name: "Office.pdf" }] : [],
+      href: b && `/agents/${b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    };
+  });
+  return <Module title="Agents" sub="Check the papers before you give the green tick." hint="Search by name or agency" rows={rows} tabs={["Waiting", "Verified"]} acts={{ Waiting: [{ label: "Verify", to: "Verified", main: true }], Verified: [{ label: "Remove badge", to: "Waiting" }] }} onAct={(l, to) => verify(l.id, to === "Verified")} />;
 }
 
 export function AdminDevelopers() {
   const marks = useMarks();
-  const signedUp = useAccount().everyone.accounts.flatMap((u): Line[] => (u.company ? [{ id: `own-${u.phone}`, title: u.company.name, sub: `${u.name}. ${u.company.office}`, img: u.company.photo, person: true, status: u.company.verified ? "Verified" : "Waiting", group: "Signed up", phone: u.phone }] : []));
+  const person = usePerson();
+  const signedUp = useAccount().everyone.accounts.flatMap((u): Line[] => (u.company ? [{ id: `own-${u.phone}`, title: u.company.name, sub: `${u.name}. ${u.company.office}`, img: u.company.photo, person: true, status: u.company.verified ? "Verified" : "Waiting", group: "Signed up", phone: u.phone, facts: person(u), papers: u.company.papers ?? [] }] : []));
   const rows = [
     ...signedUp,
-    ...BUILDERS.map((b): Line => ({ id: b.slug, title: b.name, sub: `${b.kind}. ${b.cities.join(", ")}`, more: b.societies.length ? `${b.societies.length} ${b.societies.length === 1 ? "society" : "societies"}` : `${b.projects.length} ${b.projects.length === 1 ? "project" : "projects"}`, person: true, href: `/developers/${b.slug}`, status: at(marks, `developer:${b.slug}`, b.projects.length ? "Verified" : "Published"), group: b.societies.length ? "Societies" : "Projects" })),
+    ...BUILDERS.map((b): Line => ({ id: b.slug, title: b.name, sub: `${b.kind}. ${b.cities.join(", ")}`, more: b.societies.length ? `${b.societies.length} ${b.societies.length === 1 ? "society" : "societies"}` : `${b.projects.length} ${b.projects.length === 1 ? "project" : "projects"}`, person: true, href: `/developers/${b.slug}`, status: at(marks, `developer:${b.slug}`, b.projects.length ? "Verified" : "Published"), group: b.societies.length ? "Societies" : "Projects", text: b.about, facts: [["Full name", b.full], ["Kind", b.kind], ["Cities", b.cities.join(", ")], ...(b.societies.length ? [["Societies", b.societies.map((a) => a.name).join(", ")] as [string, string]] : []), ...(b.projects.length ? [["Projects", b.projects.map((p) => p.name).join(", ")] as [string, string]] : [])] })),
   ];
   return (
     <Module
@@ -235,10 +179,16 @@ export function AdminDevelopers() {
 
 export function AdminProjects() {
   const marks = useMarks();
-  const added = useDeveloper().projects.filter((p) => !projects.some((x) => x.id === p.id));
+  const mine = useDeveloper();
+  const added = mine.projects.filter((p) => !projects.some((x) => x.id === p.id));
+  const unitsOf = (id: string): [string, string][] => {
+    const all = mine.units.filter((u) => u.project === id);
+    return all.length ? [["Units", `${all.length}, ${all.filter((u) => u.state === "Available").length} still free`]] : [];
+  };
+  const priced = (plans: { unit: string; price: number }[]) => plans.map((u) => `${u.unit} ${pkr(u.price)}`).join(", ");
   const rows = [
-    ...added.map((p): Line => ({ id: p.id, title: p.name, sub: `${p.place}. Sent by a developer`, more: p.plans.map((u) => `${u.unit} ${pkr(u.price)}`).join(", "), img: p.img, status: p.status === "Live" ? at(marks, `project:${p.id}`, "Live") : "In review" })),
-    ...projects.map((p): Line => ({ id: p.id, title: p.name, sub: `${p.location}. ${p.developer}`, more: `From ${pkr(p.from)}, ${p.progress}% built`, img: p.img, href: `/projects/${p.id}`, status: at(marks, `project:${p.id}`, "Live") })),
+    ...added.map((p): Line => ({ id: p.id, title: p.name, sub: `${p.place}. Sent by a developer`, more: p.plans.map((u) => `${u.unit} ${pkr(u.price)}`).join(", "), img: p.img, photos: photosFor(p.plans[0]?.unit ?? "", p.img), facts: [["City", p.city], ["Place", p.place], ["Built so far", `${p.built}%`], ["Keys", p.keys], ["On booking", `${p.downPct}%`], ["Instalments", `${p.years} years`], ["Prices", priced(p.plans)], ...unitsOf(p.id)], status: p.status === "Live" ? at(marks, `project:${p.id}`, "Live") : "In review" })),
+    ...projects.map((p): Line => ({ id: p.id, title: p.name, sub: `${p.location}. ${p.developer}`, more: `From ${pkr(p.from)}, ${p.progress}% built`, img: p.img, photos: photosFor(p.plans[0]?.unit ?? "", p.img), facts: [["Developer", p.developer], ["City", p.city], ["Place", p.location], ["Approval (NOC)", p.approved ? p.noc : "Not issued yet"], ["Kinds", p.types.join(", ")], ["Built so far", `${p.progress}%`], ["Keys", p.keys.label], ["On booking", `${p.downPct}%`], ["Instalments", `${p.years} years`], ["Prices", priced(p.plans)], ...unitsOf(p.id)], href: `/projects/${p.id}`, status: at(marks, `project:${p.id}`, "Live") })),
   ];
   return (
     <Module
@@ -258,19 +208,10 @@ export function AdminProjects() {
 
 const HOMES = new Map<string, number>();
 for (const l of listings) HOMES.set(`${l.city}/${l.society}`, (HOMES.get(`${l.city}/${l.society}`) ?? 0) + 1);
-const SOCIETY_ROWS = AREAS.map((a): Line => {
-  const n = HOMES.get(`${a.cityName}/${a.name}`) ?? 0;
-  return { id: `${a.city}/${a.slug}`, title: a.name, sub: `${a.cityName}${makerOf(a) ? `. Made by ${makerOf(a)!.name}` : ""}`, more: `${n} ${n === 1 ? "listing" : "listings"}`, status: "Published", group: a.cityName };
-}).sort((a, b) => parseInt(b.more!) - parseInt(a.more!));
-const SOCIETY_CITIES = [...new Set(SOCIETY_ROWS.map((l) => l.group!))];
-export function AdminSocieties() {
-  const marks = useMarks();
-  return <Module title="Societies" sub="Hidden societies don’t show in search or on the map." hint="Search societies" rows={SOCIETY_ROWS.map((l) => ({ ...l, status: at(marks, `society:${l.id}`, l.status) }))} tabs={SOCIETY_CITIES} by="group" acts={{ Published: [{ label: "Hide", to: "Hidden" }], Hidden: [{ label: "Show again", to: "Published", main: true }] }} onAct={(l, to) => mark(`society:${l.id}`, to)} />;
-}
-
+const TOP_SOCIETIES = AREAS.map((a) => ({ id: `${a.city}/${a.slug}`, name: a.name, sub: a.cityName, value: HOMES.get(`${a.cityName}/${a.name}`) ?? 0 })).sort((a, b) => b.value - a.value).slice(0, 6);
 export function AdminWanted() {
   const marks = useMarks();
-  const rows = wanted.map((r): Line => ({ id: r.id, title: r.title, sub: `${r.purpose === "BUY" ? "Buy" : "Rent"}, ${r.budget}. ${r.ago}`, more: `${r.responses} agents replied`, status: at(marks, `wanted:${r.id}`, "Open"), group: r.purpose === "BUY" ? "Buy" : "Rent" }));
+  const rows = wanted.map((r): Line => ({ id: r.id, title: r.title, sub: `${r.purpose === "BUY" ? "Buy" : "Rent"}, ${r.budget}. ${r.ago}`, more: `${r.responses} agents replied`, facts: [["Wants to", r.purpose === "BUY" ? "Buy" : "Rent"], ["Place", r.place], ["Budget", r.budget], ["Needs", r.tags.join(", ") || "Nothing special"], ["Posted", r.ago], ["Agents who replied", String(r.responses)]], status: at(marks, `wanted:${r.id}`, "Open"), group: r.purpose === "BUY" ? "Buy" : "Rent" }));
   return <Module title="Wanted" sub="What buyers and tenants posted for agents to answer." hint="Search wanted posts" rows={rows} tabs={["Open", "Hidden", "Done"]} acts={{ Open: [{ label: "Hide", to: "Hidden" }, { label: "Found a home", to: "Done" }], Hidden: [{ label: "Show again", to: "Open", main: true }], Done: [{ label: "Open again", to: "Open" }] }} onAct={(l, to) => mark(`wanted:${l.id}`, to)} />;
 }
 
@@ -282,7 +223,7 @@ export function AdminAuctions() {
     ...sent.map((r): Line => ({ id: r.id, title: `${r.name}, ${bidPrice(r.amount ?? 0)}`, sub: `${r.about}. ${showPhone(r.phone)}, ${day(r.at)}`, status: r.status, phone: r.phone })),
     ...BIDS.map((b): Line => ({ id: b.id, title: `${b.name}, ${bidPrice(b.amount)}`, sub: `${lot(b.lot)?.title}, ${lot(b.lot)?.society}. ${b.ago}`, status: at(marks, `bid:${b.id}`, "New") })),
   ];
-  const lots = LOTS.map((l): Line => ({ id: l.id, title: l.title, sub: `${l.society}, ${l.city}. Starts at ${bidPrice(l.reserve)}`, more: `${l.bids} bids, highest ${bidPrice(l.current)}`, img: l.img, status: at(marks, `lot:${l.id}`, "Live") }));
+  const lots = LOTS.map((l): Line => ({ id: l.id, title: l.title, sub: `${l.society}, ${l.city}. Starts at ${bidPrice(l.reserve)}`, more: `${l.bids} bids, highest ${bidPrice(l.current)}`, img: l.img, photos: photosFor(l.kind, l.img), facts: [["Lot", l.id], ["Posted by", `${l.by.name} (${l.by.as.toLowerCase()})`], ["Papers seen", l.verified ? "Yes" : "Not yet"], ["Place", `${l.place}, ${l.society}`], ["Size", l.area], ["Started at", bidPrice(l.reserve)], ["Highest offer", bidPrice(l.current)], ["Owner hopes for", bidPrice(l.demand)], ["Bids", String(l.bids)], ["Smallest raise", bidPrice(l.step)]], status: at(marks, `lot:${l.id}`, "Live") }));
   return (
     <div className="space-y-[30px]">
       <div>
@@ -297,7 +238,7 @@ export function AdminAuctions() {
 
 export function AdminBlog() {
   const marks = useMarks();
-  const rows = ARTICLES.map((a): Line => ({ id: a.slug, title: a.title, sub: `${a.author}, ${a.date}`, img: a.img, href: articlePath(a), status: at(marks, `post:${a.slug}`, "Published"), group: KIND_META[a.kind].label }));
+  const rows = ARTICLES.map((a): Line => ({ id: a.slug, title: a.title, sub: `${a.author}, ${a.date}`, img: a.img, href: articlePath(a), status: at(marks, `post:${a.slug}`, "Published"), group: KIND_META[a.kind].label, facts: [["Writer", a.author], ["Date", a.date], ["Kind", KIND_META[a.kind].label]] }));
   return <Module title="Blog and news" hint="Search posts" rows={rows} tabs={Object.values(KIND_META).map((k) => k.label)} by="group" acts={{ Published: [{ label: "Take down", to: "Draft" }], Draft: [{ label: "Publish", to: "Published", main: true }] }} onAct={(l, to) => mark(`post:${l.id}`, to)} />;
 }
 
@@ -313,14 +254,13 @@ export function AdminPayments() {
   const sum = (s: string) => `PKR ${rows.filter((r) => r.status === s).reduce((t, r) => t + r.amount, 0).toLocaleString("en-US")}`;
   return (
     <>
-      <Module title="Payments" sub={`December: ${sum("Paid")} received, ${sum("Due")} due, ${sum("Overdue")} overdue`} hint="Search by name or number" rows={rows.map((p): Line => ({ id: p.id, title: p.title, sub: `${p.what}. ${p.id}, ${p.at}`, more: `PKR ${p.amount.toLocaleString("en-US")}`, status: p.status }))} tabs={["Paid", "Due", "Overdue"]} acts={{ Due: [{ label: "Mark as paid", to: "Paid", main: true }], Overdue: [{ label: "Mark as paid", to: "Paid", main: true }] }} onAct={(l, to) => mark(`pay:${l.id}`, to)} />
+      <Module title="Payments" sub={`December: ${sum("Paid")} received, ${sum("Due")} due, ${sum("Overdue")} overdue`} hint="Search by name or number" rows={rows.map((p): Line => ({ id: p.id, title: p.title, sub: `${p.what}. ${p.id}, ${p.at}`, more: `PKR ${p.amount.toLocaleString("en-US")}`, status: p.status, facts: [["Bill", p.id], ["Customer", p.title], ["For", p.what], ["Date", p.at], ["Amount", `PKR ${p.amount.toLocaleString("en-US")}`]] }))} tabs={["Paid", "Due", "Overdue"]} acts={{ Due: [{ label: "Mark as paid", to: "Paid", main: true }], Overdue: [{ label: "Mark as paid", to: "Paid", main: true }] }} onAct={(l, to) => mark(`pay:${l.id}`, to)} />
       <SampleNote />
     </>
   );
 }
 
 const CITY_COUNT = Object.entries(listings.reduce<Record<string, number>>((m, l) => ({ ...m, [l.city]: (m[l.city] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
-const TOP_SOCIETIES = SOCIETY_ROWS.slice(0, 6).map((l) => ({ id: l.id, name: l.title, sub: l.group!, value: parseInt(l.more!) }));
 export function AdminFigures() {
   const [period, setPeriod] = useState<Period>("Month");
   const views = series(period, 420, 9);

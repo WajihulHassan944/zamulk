@@ -85,22 +85,31 @@ export const BUSINESSES: Business[] = [
 /** Bids sit close together, so they are written out in full: PKR 1.185 Crore. */
 export const bidPrice = (n: number) => (n >= 10_000_000 ? `PKR ${+(n / 10_000_000).toFixed(4)} Crore` : `PKR ${+(n / 100_000).toFixed(2)} Lakh`);
 
+export type LotKind = "house" | "flat" | "plot" | "commercial";
 export type Lot = {
-  id: string; title: string; place: string; society: string; city: string; img: string; area: string;
-  reserve: number; current: number; market: number; bids: number; endsInMin: number; step: number;
-  tag?: string; source?: "assessment" | "agency" | "bank";
+  id: string; title: string; place: string; society: string; city: string; img: string; area: string; kind: LotKind; marla: number;
+  /** what the bidding started at, the highest offer now, and what the owner hopes for */
+  reserve: number; current: number; demand: number;
+  bids: number; endsInMin: number; step: number;
+  /** Zamulk has seen the papers */
+  verified: boolean;
+  by: { name: string; as: "Owner" | "Agency" | "Bank"; verified?: boolean };
 };
 
-/** Live lots. `market` is Zamulk's assessed market value, so investors see the discount at a glance. */
+/** Live lots (samples until there is a server). */
 export const LOTS: Lot[] = [
-  { id: "A-114", title: "10 Marla corner plot", place: "Sector F", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/locality-bahria.jpg", area: "10 Marla", reserve: 11_000_000, current: 11_850_000, market: 14_200_000, bids: 17, endsInMin: 42, step: 50_000, tag: "Corner", source: "assessment" },
-  { id: "A-115", title: "5 Marla house, ready to move", place: "Usman Block", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/listing-3.jpg", area: "5 Marla", reserve: 15_500_000, current: 16_250_000, market: 19_000_000, bids: 23, endsInMin: 95, step: 50_000 },
-  { id: "A-116", title: "Commercial shop, ground floor", place: "Sector A", society: "DHA Phase 2", city: "Islamabad", img: "/img/project-2.jpg", area: "420 sq ft", reserve: 24_000_000, current: 24_400_000, market: 29_500_000, bids: 9, endsInMin: 185, step: 100_000, tag: "Rented", source: "agency" },
-  { id: "A-117", title: "1 Kanal residential plot", place: "Block A", society: "Gulberg Greens", city: "Islamabad", img: "/img/insp-aerial.jpg", area: "1 Kanal", reserve: 29_000_000, current: 30_100_000, market: 36_000_000, bids: 12, endsInMin: 300, step: 100_000, source: "assessment" },
-  { id: "A-118", title: "8 Marla double-storey house", place: "Sector J", society: "DHA Phase 6", city: "Lahore", img: "/img/listing-1.jpg", area: "8 Marla", reserve: 27_000_000, current: 27_650_000, market: 33_800_000, bids: 14, endsInMin: 68, step: 50_000, source: "bank" },
-  { id: "A-119", title: "2-bed apartment, 7th floor", place: "Tower 3", society: "DHA City", city: "Karachi", img: "/img/project-tower.jpg", area: "1,150 sq ft", reserve: 13_500_000, current: 13_900_000, market: 16_400_000, bids: 8, endsInMin: 240, step: 50_000, tag: "Sea view" },
-  { id: "A-120", title: "1 Kanal house with basement", place: "Overseas B", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/listing-2.jpg", area: "1 Kanal", reserve: 41_000_000, current: 42_300_000, market: 52_000_000, bids: 19, endsInMin: 130, step: 100_000, source: "assessment" },
-  { id: "A-121", title: "4 Marla commercial plot", place: "Main Boulevard", society: "B-17 Multi Gardens", city: "Islamabad", img: "/img/project-1.jpg", area: "4 Marla", reserve: 18_000_000, current: 18_450_000, market: 22_500_000, bids: 11, endsInMin: 410, step: 50_000, tag: "Boulevard" },
+  { id: "A-114", title: "10 Marla corner plot", place: "Sector F", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/px/plot-1.webp", area: "10 Marla", kind: "plot", marla: 10, reserve: 11_000_000, current: 11_850_000, demand: 14_200_000, bids: 17, endsInMin: 42, step: 50_000, verified: true, by: { name: "Enclave Properties", as: "Agency", verified: true } },
+  { id: "A-115", title: "5 Marla house, ready to move", place: "Usman Block", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/px/house-3.webp", area: "5 Marla", kind: "house", marla: 5, reserve: 15_500_000, current: 16_250_000, demand: 19_000_000, bids: 23, endsInMin: 95, step: 50_000, verified: true, by: { name: "Tariq Mehmood", as: "Owner", verified: true } },
+  { id: "A-116", title: "Commercial shop, ground floor", place: "Sector A", society: "DHA Phase 2", city: "Islamabad", img: "/img/px/shop-1.webp", area: "420 sq ft", kind: "commercial", marla: 1.9, reserve: 24_000_000, current: 24_400_000, demand: 29_500_000, bids: 9, endsInMin: 185, step: 100_000, verified: true, by: { name: "Sapphire Estate", as: "Agency", verified: true } },
+  { id: "A-117", title: "1 Kanal residential plot", place: "Block A", society: "Gulberg Greens", city: "Islamabad", img: "/img/px/plot-2.webp", area: "1 Kanal", kind: "plot", marla: 20, reserve: 29_000_000, current: 30_100_000, demand: 36_000_000, bids: 12, endsInMin: 300, step: 100_000, verified: true, by: { name: "Grand Associates", as: "Agency", verified: true } },
+  { id: "A-118", title: "8 Marla double-storey house", place: "Sector J", society: "DHA Phase 6", city: "Lahore", img: "/img/px/house-7.webp", area: "8 Marla", kind: "house", marla: 8, reserve: 27_000_000, current: 27_650_000, demand: 33_800_000, bids: 14, endsInMin: 68, step: 50_000, verified: true, by: { name: "A bank, through Zamulk", as: "Bank", verified: true } },
+  { id: "A-119", title: "2-bed apartment, 7th floor", place: "Tower 3", society: "DHA City", city: "Karachi", img: "/img/px/flat-4.webp", area: "1,150 sq ft", kind: "flat", marla: 5.1, reserve: 13_500_000, current: 13_900_000, demand: 16_400_000, bids: 8, endsInMin: 240, step: 50_000, verified: false, by: { name: "New Homes Marketing", as: "Agency" } },
+  { id: "A-120", title: "1 Kanal house with basement", place: "Overseas B", society: "Bahria Town Phase 8", city: "Rawalpindi", img: "/img/px/house-9.webp", area: "1 Kanal", kind: "house", marla: 20, reserve: 41_000_000, current: 42_300_000, demand: 52_000_000, bids: 19, endsInMin: 130, step: 100_000, verified: true, by: { name: "Saima Akhtar", as: "Owner", verified: true } },
+  { id: "A-121", title: "4 Marla commercial plot", place: "Main Boulevard", society: "B-17 Multi Gardens", city: "Islamabad", img: "/img/px/plot-3.webp", area: "4 Marla", kind: "commercial", marla: 4, reserve: 18_000_000, current: 18_450_000, demand: 22_500_000, bids: 11, endsInMin: 410, step: 50_000, verified: false, by: { name: "City Star Estate", as: "Agency" } },
+  { id: "A-122", title: "5 Marla plot, balloted", place: "Block C", society: "Bahria Town", city: "Lahore", img: "/img/locality-bahria.jpg", area: "5 Marla", kind: "plot", marla: 5, reserve: 6_200_000, current: 6_550_000, demand: 7_900_000, bids: 13, endsInMin: 155, step: 25_000, verified: true, by: { name: "Zenith Links", as: "Agency", verified: true } },
+  { id: "A-123", title: "3-bed flat near the park", place: "Block 13", society: "Gulshan-e-Iqbal", city: "Karachi", img: "/img/px/flat-2.webp", area: "1,600 sq ft", kind: "flat", marla: 7.1, reserve: 21_000_000, current: 21_400_000, demand: 25_500_000, bids: 6, endsInMin: 350, step: 50_000, verified: true, by: { name: "Farhan Qureshi", as: "Agency", verified: true } },
+  { id: "A-124", title: "5 Marla house, one owner", place: "Block B", society: "Citi Housing", city: "Faisalabad", img: "/img/px/house-12.webp", area: "5 Marla", kind: "house", marla: 5, reserve: 9_800_000, current: 10_150_000, demand: 12_400_000, bids: 7, endsInMin: 215, step: 25_000, verified: false, by: { name: "Nadeem Akram", as: "Owner" } },
+  { id: "A-125", title: "Shop on the main road", place: "Main Market", society: "Johar Town", city: "Lahore", img: "/img/px/shop-2.webp", area: "300 sq ft", kind: "commercial", marla: 1.3, reserve: 12_500_000, current: 12_900_000, demand: 15_800_000, bids: 10, endsInMin: 270, step: 50_000, verified: true, by: { name: "Usman Ghani", as: "Agency", verified: true } },
 ];
 
 export type V360 = { slug: string; title: string; icon: string; tagline: string; points: string[]; img: string };

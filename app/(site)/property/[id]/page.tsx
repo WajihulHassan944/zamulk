@@ -8,8 +8,9 @@ import { kindOf } from "@/lib/kinds";
 import { formatPKR, getListing, listings, pickedListings, type Listing } from "@/lib/listings";
 import { BUY, RENT } from "@/lib/routes";
 import { mapHref, searchHref, slugify } from "@/lib/search";
-import { ContactButtons } from "@/components/LeadGate";
+import { ContactRow } from "@/components/LeadGate";
 import { Gallery } from "@/components/property/Gallery";
+import { photosFor } from "@/lib/photoSets";
 import { PriceCheck, SimilarHomes, TopActions, Verified } from "@/components/property/Details";
 import { ContactCard } from "@/components/property/ContactCard";
 import { Affordability } from "@/components/property/Affordability";
@@ -98,7 +99,7 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
   const home = !plot && l.type !== "Commercial";
   const kind = kindOf(l.kind)!;
   const rooms = home ? HOME : l.kind === "shop" ? SHOP : l.kind === "office" ? OFFICE : [];
-  const photos = [l.img, ...(plot ? ["/img/px/plot-1.webp", "/img/px/plot-2.webp", "/img/px/plot-3.webp"].filter((x) => x !== l.img) : rooms.map((r) => r.img).filter((x) => x !== l.img))];
+  const photos = photosFor(l.kind, l.img);
   const place = { city: slugify(l.city), area: slugify(l.society) };
   // Same kind nearby, checked ones first, closest in size.
   const near = (x: Listing) => (x.society === l.society && x.city === l.city ? 0 : x.city === l.city ? 1 : 2) * 1000 + (x.verified ? 0 : 500) + Math.min(400, Math.abs(x.marla - l.marla));
@@ -202,7 +203,7 @@ async function PropertyContent({ params }: { params: Promise<{ id: string }> }) 
       <div className="mobile-contact fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-[14px] pt-[10px] pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-[640px] items-center gap-[12px]">
           <div className="min-w-0 flex-1 truncate text-[16px] font-semibold text-ink">{formatPKR(l.price)}</div>
-          <ContactButtons id={l.id} agency={l.agency} title={l.title} className="w-[220px]" />
+          <ContactRow icons id={l.id} agency={l.agency} title={l.title} className="w-[232px]" />
         </div>
       </div>
       <MotionRoot />

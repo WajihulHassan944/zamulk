@@ -6,7 +6,6 @@ import {
   ArrowDownToLine,
   CalendarDays,
   Check,
-  CheckCheck,
   Columns3,
   FileText,
   Flame,
@@ -22,7 +21,11 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { STAGES, TEAM, fmtShort, member, type Lead, type Stage } from "@/lib/desk";
+import { Chat } from "../dash/Chat";
+import { useAccount } from "@/lib/account";
+import { dayName } from "@/lib/enquiries";
+import { say, type Thread } from "@/lib/messages";
+import { STAGES, TEAM, fmtShort, leadTalk, member, type Lead, type Stage } from "@/lib/desk";
 import { FacebookIcon, WhatsAppIcon } from "../icons";
 import { Dropdown } from "../ui/Dropdown";
 import { SMALL_BTN } from "./store";
@@ -381,20 +384,19 @@ function LeadCard({ l, now, active, dragging, landed, ghost, onOpen, onPointerDo
   );
 }
 
-type Msg = { id: number; me: boolean; text: string; time: string; kind?: "listing" | "pdf" };
-const TABS = ["Conversation", "Details", "Notes", "Activity"] as const;
+const TABS = ["Messages", "Details", "Notes", "Activity"] as const;
 
 function LeadDrawer({ l, onClose }: { l: Lead; onClose: () => void }) {
   const { moveLead, toast, register } = useDesk();
   const m = member(l.agent);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Conversation");
-  const [msgs, setMsgs] = useState<Msg[]>(() => [
-    { id: 1, me: false, text: `Hi, I’m looking for a ${l.need.toLowerCase()}. My budget is around ${l.budget}.`, time: "10:24 AM" },
-    { id: 2, me: true, text: `Thanks, ${l.name.split(" ")[0]}. I have a few good options within your budget. Would you like to see them this week?`, time: "10:28 AM" },
-    ...(l.stage !== "New" ? [{ id: 3, me: false, text: "Yes, please. Can we do a viewing on Tuesday afternoon?", time: "10:31 AM" }] : []),
-  ]);
-  const [draft, setDraft] = useState("");
-  const [typing, setTyping] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Messages");
+  const { user } = useAccount();
+  const agency = user?.agency?.name ?? "Enclave Properties";
+  const [now] = useState(() => Date.now());
+  // Someone who wrote from the website already has a conversation; the others are examples
+  const own = l.id.startsWith("ask-");
+  const t: Thread = { id: own ? l.id : `lead-${l.id}`, buyer: l.name, seller: agency, as: "Agency", about: l.need };
+  const seed = own ? [] : leadTalk(l, now);
   const [sent, setSent] = useState<string[]>([]);
   const [notes, setNotes] = useState<string[]>(l.note ? [l.note] : []);
   const [note, setNote] = useState("");
@@ -403,43 +405,31 @@ function LeadDrawer({ l, onClose }: { l: Lead; onClose: () => void }) {
     { text: `Assigned to ${m.name}`, time: "Today, 10:25 AM" },
     ...(l.stage !== "New" ? [{ text: `Called by ${m.name.split(" ")[0]}`, time: "Today, 10:26 AM" }] : []),
   ]);
-  const thread = useRef<HTMLDivElement>(null);
   const stageIdx = STAGES.indexOf(l.stage);
   const sizeWord = l.need.match(/\d+\s*(Marla|Kanal)|\d bed/i)?.[0].toLowerCase() ?? "";
   const matches = register.filter((r) => r.status !== "Sold" && r.status !== "Rented" && (r.id === l.property || (sizeWord && r.name.toLowerCase().includes(sizeWord)))).slice(0, 3);
 
-  useEffect(() => {
-    thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, typing]);
-
   const clock = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  const send = (text: string, kind?: Msg["kind"], reply = "Great, thank you! 👍") => {
-    setMsgs((ms) => [...ms, { id: Date.now(), me: true, text, time: clock(), kind }]);
-    setTimeout(() => setTyping(true), 700);
-    setTimeout(() => {
-      setTyping(false);
-      setMsgs((ms) => [...ms, { id: Date.now() + 1, me: false, text: reply, time: clock() }]);
-    }, 2300);
-  };
   const addLog = (text: string) => setLog((g) => [...g, { text, time: `Today, ${clock()}` }]);
 
   const quick = (k: "listing" | "viewing" | "plan") => {
     const p = matches[0];
     if (k === "listing" && p) {
-      send(`${p.name} · Plot ${p.plot}, ${p.sector} — PKR ${fmtShort(p.price)}. Verified on Zamulk.`, "listing", "This looks good. Is the price negotiable?");
+      say(t, "seller", `${p.name}, ${p.sector}. PKR ${fmtShort(p.price)}. Would you like to see it?`);
       addLog(`Shared ${p.name}, Plot ${p.plot}`);
     }
     if (k === "viewing") {
-      send("Viewing booked for Tue, 15 Dec at 4:00 PM. I’ll share the location pin an hour before.", undefined, "Perfect, see you then.");
-      addLog("Viewing booked: Tue, 15 Dec, 4:00 PM");
+      const day = dayName(new Date(now + 2 * 86_400_000));
+      say(t, "seller", `Can you visit on ${day} at 4:00 PM? I will share the location before you come.`);
+      addLog(`Visit offered: ${day}, 4:00 PM`);
       if (stageIdx < 2) {
         moveLead(l.id, "Viewing");
         toast(`${l.name} moved to Viewing`);
       }
     }
-    if (k === "plan") {
-      send("Payment plan.pdf", "pdf", "Thanks, I’ll go through it tonight.");
-      addLog("Sent the payment plan");
+    if (k === "plan" && p) {
+      say(t, "seller", `${p.name}: PKR ${fmtShort(p.price * 0.25)} on booking, then PKR ${fmtShort((p.price * 0.75) / 24)} a month for 24 months.`);
+      addLog("Sent a payment plan");
     }
   };
 
@@ -454,10 +444,10 @@ function LeadDrawer({ l, onClose }: { l: Lead; onClose: () => void }) {
               {l.hot && <Flame className="size-[16px] shrink-0 text-[#ef4444]" />}
             </div>
             <div className="flex items-center gap-[8px] text-[12.5px] text-muted">
-              {l.phone}
-              <button onClick={() => toast(`Calling ${l.name}…`, "info")} aria-label="Call" className="text-brand-600 hover:text-brand-700">
+              {l.phone || "Number shared after they agree"}
+              {l.phone && <button onClick={() => toast(`Calling ${l.name}…`, "info")} aria-label="Call" className="text-brand-600 hover:text-brand-700">
                 <Phone className="size-[13px]" />
-              </button>
+              </button>}
             </div>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid size-[30px] place-items-center rounded-[8px] text-muted hover:bg-page">
@@ -506,66 +496,22 @@ function LeadDrawer({ l, onClose }: { l: Lead; onClose: () => void }) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-[14px]">
-        {tab === "Conversation" && (
+        {tab === "Messages" && (
           <>
-            <div ref={thread} className="wa-thread max-h-[260px] space-y-[8px] overflow-y-auto rounded-[12px] p-[10px]">
-              {msgs.map((g) => (
-                <div key={g.id} className={`tick-in flex ${g.me ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[82%] rounded-[12px] px-[10px] py-[6px] text-[12.5px] leading-[1.45] shadow-[0_1px_1px_rgb(0_0_0/0.06)] ${g.me ? "rounded-tr-[3px] bg-[#d9fdd3]" : "rounded-tl-[3px] bg-white"}`}>
-                    {g.kind === "pdf" ? (
-                      <span className="flex items-center gap-[8px] font-semibold text-ink">
-                        <span className="grid size-[30px] place-items-center rounded-[7px] bg-[#fdecec] text-[#dc2626]">
-                          <FileText className="size-[16px]" />
-                        </span>
-                        {g.text}
-                      </span>
-                    ) : g.kind === "listing" ? (
-                      <span className="block">
-                        <span className="relative mb-[5px] block h-[70px] overflow-hidden rounded-[8px]">
-                          <Image src={matches[0]?.img ?? "/img/hero-villa.jpg"} alt="" fill sizes="240px" className="object-cover" />
-                        </span>
-                        {g.text}
-                      </span>
-                    ) : (
-                      g.text
-                    )}
-                    <span className="mt-[2px] flex items-center justify-end gap-[3px] text-[10px] text-ink/45">
-                      {g.time}
-                      {g.me && <CheckCheck className="size-[12px] text-[#53bdeb]" />}
-                    </span>
-                  </div>
-                </div>
-              ))}
-              {typing && (
-                <div className="tick-in flex">
-                  <span className="wa-typing rounded-[12px] rounded-tl-[3px] bg-white px-[12px] py-[9px]">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </div>
-              )}
-            </div>
-            <div className="mt-[8px] flex flex-wrap gap-[6px]">
-              <Quick icon={Send} label="Share listing" onClick={() => quick("listing")} />
-              <Quick icon={CalendarDays} label="Book viewing" onClick={() => quick("viewing")} />
-              <Quick icon={FileText} label="Send payment plan" onClick={() => quick("plan")} />
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!draft.trim()) return;
-                send(draft.trim());
-                setDraft("");
-              }}
-              className="mt-[8px] flex items-center gap-[6px] rounded-[11px] border border-line px-[6px] py-[4px] focus-within:border-brand-400"
-            >
-              <WhatsAppIcon className="ml-[4px] size-[16px] text-[#1faa53]" />
-              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Reply on WhatsApp…" className="h-[30px] flex-1 bg-transparent text-[13px] outline-none" />
-              <button disabled={!draft.trim()} aria-label="Send" className="grid size-[30px] place-items-center rounded-[8px] bg-[#1faa53] text-white transition disabled:opacity-40">
-                <Send className="size-[14px]" />
-              </button>
-            </form>
+            <Chat
+              t={t}
+              seed={seed}
+              side="seller"
+              now={now}
+              tools={
+                <>
+                  {matches.length > 0 && <Quick icon={Send} label="Share listing" onClick={() => quick("listing")} />}
+                  <Quick icon={CalendarDays} label="Offer a visit" onClick={() => quick("viewing")} />
+                  {matches.length > 0 && <Quick icon={FileText} label="Send payment plan" onClick={() => quick("plan")} />}
+                </>
+              }
+              onSent={() => l.stage === "New" && (moveLead(l.id, "Contacted"), addLog("Replied on Zamulk"))}
+            />
 
             <div className="mt-[14px] mb-[8px] flex items-center text-[14px] font-bold text-ink">Matching properties ({matches.length})</div>
             <div className="grid grid-cols-3 gap-[8px]">
@@ -587,11 +533,12 @@ function LeadDrawer({ l, onClose }: { l: Lead; onClose: () => void }) {
                         onClick={() => {
                           setSent((s) => [...s, p.id]);
                           addLog(`Shared ${p.name}, Plot ${p.plot}`);
-                          toast(`${p.name} sent to ${l.name.split(" ")[0]} on WhatsApp`);
+                          say(t, "seller", `${p.name}, ${p.sector}. PKR ${fmtShort(p.price)}. Would you like to see it?`);
+                          toast(`${p.name} sent to ${l.name.split(" ")[0]}`);
                         }}
-                        className="flex h-[26px] w-full items-center justify-center gap-[4px] rounded-[7px] border border-[#bfe6cd] text-[11.5px] font-semibold text-[#15803d] hover:bg-[#eefaf3]"
+                        className="flex h-[26px] w-full items-center justify-center gap-[4px] rounded-[7px] border border-line text-[11.5px] font-semibold text-brand-700 hover:border-brand-400"
                       >
-                        <WhatsAppIcon className="size-[12px]" /> Send
+                        <Send className="size-[12px]" /> Send
                       </button>
                     )}
                   </span>

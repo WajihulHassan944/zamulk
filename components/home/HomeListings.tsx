@@ -5,14 +5,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { BadgeCheck, Heart, Scale } from "lucide-react";
 import { Face } from "../agents/Face";
+import { CitySelect } from "../search/Places";
 import { VerifiedMark } from "../VerifiedMark";
 import { HomeHead, SEC } from "./Discover";
 import { agentFor } from "@/lib/agents";
 import { kindOf } from "@/lib/kinds";
 import { formatPKR, pickedListings, whenOf, type Listing } from "@/lib/listings";
-import { EMPTY, search, searchHref } from "@/lib/search";
+import { useLocations } from "@/lib/locations";
+import { EMPTY, closestTo, search, searchHref } from "@/lib/search";
 import { CITY_RATES } from "@/lib/rates";
 import { shortlist, useShortlist } from "@/lib/shortlist";
+import { townName } from "@/lib/towns";
 
 /** Photo, price, place, size and the agent. Used by the homepage and the saved list in the dashboard. */
 export function HomeCard({ l }: { l: Listing; i?: number }) {
@@ -73,8 +76,10 @@ export function HomeListings() {
   const [purpose, setPurpose] = useState<"buy" | "rent">("buy");
   const [city, setCity] = useState("");
   // Checked homes only, the ones we picked by hand first.
+  useLocations();
   const all = search(purpose, { ...EMPTY, city, status: "verified" });
   const list = [...all.filter((l) => pickedListings.includes(l)), ...all.filter((l) => !pickedListings.includes(l))];
+  const other = !!city && !CITY_RATES.some((c) => c.slug === city);
   const chip = (on: boolean) => `h-[36px] shrink-0 rounded-full border px-[15px] text-[13.5px] transition ${on ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-line bg-white text-ink/80 hover:border-brand-400"}`;
   return (
     <section id="buy" className={`${SEC} pt-[20px] lg:pt-[28px]`}>
@@ -94,7 +99,22 @@ export function HomeListings() {
             </button>
           ))}
         </div>
+        {/* Every other city, by typing its name */}
+        <CitySelect value={other ? city : ""} onChange={setCity} names={{ "": "Other city" }} className="max-sm:w-full sm:w-[176px] sm:shrink-0" buttonClass={`flex h-[40px] w-full items-center gap-[8px] rounded-full border px-[15px] text-left text-[13.5px] transition sm:h-[36px] ${other ? "border-brand-600 bg-brand-50 font-medium text-brand-700" : "border-line bg-white text-ink/80 hover:border-brand-400"}`} menuClass="sm:right-0 sm:left-auto" />
       </div>
+      {!list.length && (
+        <div className="pop-in mt-[16px] rounded-[16px] bg-page px-[20px] py-[26px] text-center">
+          <p className="text-[15px] font-semibold text-ink">No verified homes for {purpose === "buy" ? "sale" : "rent"} in {townName(city)} yet</p>
+          <p className="mt-[4px] text-[14px] text-muted">The closest cities that have some:</p>
+          <div className="mt-[12px] flex flex-wrap justify-center gap-[8px]">
+            {closestTo(city).map((c) => (
+              <button key={c.slug} type="button" onClick={() => setCity(c.slug)} className={chip(false)}>
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div key={`${purpose}-${city}`} className="pop-in mt-[16px] swipe-row -mx-[16px] flex gap-[12px] overflow-x-auto px-[16px] [scroll-padding-inline:16px] pb-[4px] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-[18px]">
         {list.slice(0, SHOWN).map((l, i) => (
           <div key={l.id} className={`max-sm:w-[80%] max-sm:shrink-0 ${i > 3 ? "max-sm:hidden" : ""}`}>

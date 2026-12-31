@@ -1,30 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Images, Maximize2 } from "lucide-react";
+import { useState } from "react";
+import { PhotoViewer } from "../ui/Photos";
 import { VerifiedMark } from "../VerifiedMark";
 
-/** Bento gallery with a keyboard-friendly lightbox. */
+/** The photos at the top of a property page. Any of them opens the viewer. */
 export function Gallery({ photos, title, verified }: { photos: string[]; title: string; verified: boolean }) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<{ at: number; grid?: boolean } | null>(null);
   const n = photos.length;
-  const go = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + n) % n)), [n]);
-
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open, go]);
 
   return (
     <div className="relative">
@@ -32,7 +17,7 @@ export function Gallery({ photos, title, verified }: { photos: string[]; title: 
         {photos.slice(0, 5).map((src, i) => (
           <button
             key={src}
-            onClick={() => setOpen(i)}
+            onClick={() => setOpen({ at: i })}
             className={`gallery-tile img-zoom relative overflow-hidden ${i === 0 ? "sm:row-span-2" : i > 2 ? "hidden lg:block" : "hidden sm:block"} ${n === 4 && i === 3 ? "lg:col-span-2" : n === 3 && i > 0 ? "lg:col-span-2" : n === 2 && i === 1 ? "sm:row-span-2 lg:col-span-2" : ""}`}
             aria-label={`Open photo ${i + 1} of ${n}`}
           >
@@ -44,46 +29,16 @@ export function Gallery({ photos, title, verified }: { photos: string[]; title: 
       <div className="hero-rise pointer-events-none absolute inset-0">
         <VerifiedMark verified={verified} className="absolute top-[14px] left-[14px] !h-[31px] !text-[13px]" />
         <div className="pointer-events-auto absolute bottom-[12px] left-[12px] flex gap-[8px] lg:bottom-[16px] lg:left-[16px] lg:gap-[10px]">
-          <button onClick={() => setOpen(0)} className="gallery-pill">
-            <Images className="size-[16px]" /> {n} photos
+          <button onClick={() => setOpen({ at: 0, grid: true })} className="gallery-pill">
+            <Images className="size-[16px]" /> View all {n} photos
+          </button>
+          <button onClick={() => setOpen({ at: 0 })} className="gallery-pill" aria-label="Enlarge the photos">
+            <Maximize2 className="size-[15px]" /> <span className="max-sm:hidden">Enlarge</span>
           </button>
         </div>
       </div>
 
-      {open !== null && (
-        <div role="dialog" aria-modal="true" aria-label="Photo gallery" className="lightbox fixed inset-0 z-[100] flex flex-col bg-[#070f1d]/95 backdrop-blur-sm">
-          <div className="flex h-[64px] items-center px-[16px] text-white lg:px-[28px]">
-            <span className="text-[14px] font-semibold tabular-nums">
-              {open + 1} / {n}
-            </span>
-            <span className="ml-[14px] truncate text-[14px] text-white/70">{title}</span>
-            <button onClick={() => setOpen(null)} aria-label="Close gallery" autoFocus className="ml-auto grid size-[40px] place-items-center rounded-full bg-white/10 transition hover:bg-white/20">
-              <X className="size-[20px]" />
-            </button>
-          </div>
-          <div className="relative flex-1">
-            <Image key={photos[open]} src={photos[open]} alt="" fill sizes="100vw" className="lightbox-img object-contain" />
-            <button onClick={() => go(-1)} aria-label="Previous photo" className="lightbox-nav left-[10px] lg:left-[24px]">
-              <ChevronLeft className="size-[24px]" />
-            </button>
-            <button onClick={() => go(1)} aria-label="Next photo" className="lightbox-nav right-[10px] lg:right-[24px]">
-              <ChevronRight className="size-[24px]" />
-            </button>
-          </div>
-          <div className="swipe-row flex gap-[8px] overflow-x-auto px-[16px] py-[14px] sm:justify-center lg:gap-[10px] lg:py-[18px]">
-            {photos.map((src, i) => (
-              <button
-                key={src}
-                onClick={() => setOpen(i)}
-                aria-label={`Photo ${i + 1}`}
-                className={`relative h-[48px] w-[72px] shrink-0 overflow-hidden lg:h-[56px] lg:w-[84px] rounded-[8px] transition ${i === open ? "opacity-100 ring-2 ring-white" : "opacity-50 hover:opacity-80"}`}
-              >
-                <Image src={src} alt="" fill sizes="84px" className="object-cover" />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {open && <PhotoViewer photos={photos} title={title} start={open.at} grid={open.grid} onClose={() => setOpen(null)} />}
     </div>
   );
 }

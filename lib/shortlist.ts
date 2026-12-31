@@ -87,6 +87,11 @@ export const shortlist = {
     load();
     set({ lead });
   },
+  /** Counts as one enquiry however many messages follow. */
+  messaged(id: string) {
+    load();
+    if (!state.leads.some((l) => l.id === id && l.via === "message")) this.logLead(id, "message");
+  },
   logLead(id: string, via: string, ask?: string) {
     load();
     set({ leads: [{ id, via, at: Date.now(), ask }, ...state.leads].slice(0, 50) });

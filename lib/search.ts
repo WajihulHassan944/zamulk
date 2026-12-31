@@ -5,13 +5,13 @@
 import { SIZES } from "./sizes";
 import { AREAS, areaOf, slugify, type Area } from "./areas";
 import { AGES, FLOORS, NEARBY, ROOMS, SAFETY, SUPPLY, detailsOf } from "./details";
-import { groupOf, kindOf, typeLabel, type Kind } from "./kinds";
+import { KINDS, groupOf, kindOf, typeLabel, type Kind } from "./kinds";
 import { byPurpose, listings, type Listing, type Purpose } from "./listings";
 import { FAMILIES, MAKERS, familyOf, familyWith, makerOf, type Family } from "./makers";
 import { CITIES } from "./places";
 import { pkr } from "./rates";
 import { BUY, RENT } from "./routes";
-import { ALSO_CALLED, TOWNS, kmBetween, townName, townOf } from "./towns";
+import { ALSO_CALLED, TOWNS, TOWN_OPTIONS, kmBetween, onPlaces, townName, townOf } from "./towns";
 
 export { slugify };
 
@@ -21,6 +21,8 @@ export type Query = {
   /** a society ("dha-phase-6"), or all of one maker's societies ("dha") */
   area: string;
   block: string;
+  /** a street number, "12" */
+  street: string;
   /** a group ("homes", "plots", "commercial") or one kind in it ("house", "shop") */
   type: string;
   min: number;
@@ -67,7 +69,7 @@ export type Query = {
   q: string;
   sort: string;
 };
-export const EMPTY: Query = { city: "", area: "", block: "", type: "", min: 0, max: 0, amin: 0, amax: 0, size: "", beds: "", baths: "", status: "", tags: "", ballot: "", poss: "", pay: "", down: 0, monthly: 0, rmin: 0, rmax: 0, face: "", road: 0, age: "", floor: "", has: "", maker: "", days: 0, tour: "", agency: "", q: "", sort: "" };
+export const EMPTY: Query = { city: "", area: "", block: "", street: "", type: "", min: 0, max: 0, amin: 0, amax: 0, size: "", beds: "", baths: "", status: "", tags: "", ballot: "", poss: "", pay: "", down: 0, monthly: 0, rmin: 0, rmax: 0, face: "", road: 0, age: "", floor: "", has: "", maker: "", days: 0, tour: "", agency: "", q: "", sort: "" };
 const NUMBERS = ["min", "max", "amin", "amax", "days", "down", "monthly", "rmin", "rmax", "road"];
 
 /** The short list of types used by the simple forms (add a property, post a request). */
@@ -147,25 +149,30 @@ const INDEX = listings.map((l) => ({
   d: detailsOf(l),
   has: detailsOf(l).has.map(slugify),
   maker: makerOf({ city: CITY_SLUG.get(l.city) ?? "", name: l.society })?.slug ?? "",
-  text: `${l.title} ${l.block} ${l.society} ${l.city} ${l.agency} ${l.tags.join(" ")}`.toLowerCase(),
+  text: `${l.title} ${l.block} ${l.society} ${l.city} ${l.agency} ${l.tags.join(" ")}${detailsOf(l).street ? ` street ${detailsOf(l).street}` : ""}${l.type === "Plot" && detailsOf(l).no ? ` plot ${detailsOf(l).no}` : ""}`.toLowerCase(),
 }));
 
 /** Societies you can pick in a city, A to Z. */
 export function areasIn(city: string): { value: string; label: string }[] {
-  return AREAS.filter((a) => a.city === city)
+  return AREAS.filter((a) => a.city === city && !a.hidden)
     .map((a) => ({ value: a.slug, label: a.name }))
     .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
 }
 
 /** What you can type for: a city, all of one maker's societies in a city, or one society. */
-export type Place = { kind: "city" | "family" | "area"; value: string; label: string; city: string; /** the city, or for a city its province */ cityName: string; /** "8 phases" */ note?: string };
+export type Place = { kind: "city" | "family" | "area" | "block"; value: string; /** one block of the society */ block?: string; label: string; city: string; /** the city, for a city its province, for a block its society */ cityName: string; /** "8 phases" */ note?: string };
 export const phasesOf = (f: Family) => `${f.areas.length} ${f.areas.every((a) => /Phase|City/.test(a.name)) ? "phases" : f.slug === "cda" ? "sectors" : "societies"}`;
-const PLACES: Place[] = [
-  ...TOWNS.map((t) => ({ kind: "city" as const, value: "", label: t.name, city: t.slug, cityName: t.province })),
+const offeredTowns = () => {
+  const on = new Set(TOWN_OPTIONS.map((t) => t.value));
+  return TOWNS.filter((t) => on.has(t.slug));
+};
+const placesNow = (areas = AREAS.filter((a) => !a.hidden)): Place[] => [
+  ...offeredTowns().map((t) => ({ kind: "city" as const, value: "", label: t.name, city: t.slug, cityName: t.province })),
   ...FAMILIES.map((f) => ({ kind: "family" as const, value: f.slug, label: f.name, city: f.city, cityName: f.cityName, note: phasesOf(f) })),
-  ...AREAS.map((a) => ({ kind: "area" as const, value: a.slug, label: a.name, city: a.city, cityName: a.cityName })),
+  ...areas.map((a) => ({ kind: "area" as const, value: a.slug, label: a.name, city: a.city, cityName: a.cityName })),
+  ...areas.flatMap((a) => a.blocks.map((b) => ({ kind: "block" as const, value: a.slug, block: slugify(b), label: b, city: a.city, cityName: `${a.name}, ${a.cityName}` }))),
 ];
-export const placeKey = (p: Pick<Place, "city" | "value">) => `${p.city}/${p.value}`;
+export const placeKey = (p: Pick<Place, "city" | "value" | "block">) => `${p.city}/${p.value}${p.block ? `/${p.block}` : ""}`;
 
 /** The society or group of societies a search is about. A maker without a city ("dha") means all of its societies. */
 export function placeAt(city: string, slug: string): { name: string; cityName: string; area?: Area; family?: Family; areas: Area[] } | undefined {
@@ -198,9 +205,11 @@ export function writeQuery(q: Partial<Query>) {
 }
 
 export const searchHref = (purpose: Purpose, q: Partial<Query>) => `${purpose === "rent" ? RENT : BUY}${writeQuery(q)}`;
-export function mapHref(purpose: Purpose, q: Partial<Query>) {
+/** `pencil` opens the map with the pencil already in hand. */
+export function mapHref(purpose: Purpose, q: Partial<Query>, pencil = false) {
   const s = writeQuery({ ...q, sort: "" });
-  return `/search-on-maps${s}${purpose === "rent" ? `${s ? "&" : "?"}for=rent` : ""}`;
+  const more = [purpose === "rent" && "for=rent", pencil && "pencil=1"].filter(Boolean).join("&");
+  return `/search-on-maps${s}${more ? `${s ? "&" : "?"}${more}` : ""}`;
 }
 
 const list = (s: string) => (s ? s.split(",").filter(Boolean) : []);
@@ -209,6 +218,12 @@ export const toggle = (s: string, v: string) => (list(s).includes(v) ? list(s).f
 export const picks = list;
 
 const counted = (chosen: string[], n: number, most: string) => !chosen.length || chosen.some((c) => (c === most ? n >= +c : n === +c));
+
+/** Cities, societies ("lahore/dha-phase-6") and homes (by id) the admin took off the search: see lib/locations.ts */
+let off = new Set<string>();
+export const takeOff = (keys: string[]) => {
+  off = new Set(keys);
+};
 
 type By = "city" | "area" | "block" | "type" | "status";
 /** Everything that matches, before sorting. `skip` leaves one filter out, for the counts beside its choices. */
@@ -226,9 +241,11 @@ function matching(purpose: Purpose, q: Query, skip?: By) {
   return INDEX.filter(
     ({ l, city, area, family, block, agency, tags: marks, d, has, maker, text }) =>
       l.purpose === purpose &&
+      (!off.size || !(off.has(l.id) || off.has(city) || off.has(`${city}/${area}`))) &&
       (skip === "city" || !q.city || city === q.city) &&
       (skip === "city" || skip === "area" || !q.area || area === q.area || family === q.area) &&
       (skip === "city" || skip === "area" || skip === "block" || !q.block || block === q.block) &&
+      (!q.street || String(d.street ?? "") === q.street) &&
       (skip === "type" || !q.type || (group ? kindOf(l.kind)!.group === group : l.kind === q.type)) &&
       (!q.min || l.price >= q.min) &&
       (!q.max || l.price <= q.max) &&
@@ -271,6 +288,13 @@ const OFFERED = { buy: new Set(byPurpose("buy").map((l) => l.kind)), rent: new S
 /** Nobody sells a single room or rents out a plot file, so those kinds stay out of the way. */
 export const offered = (purpose: Purpose, kind: Kind) => OFFERED[purpose].has(kind);
 
+/** The same search for the other purpose. Prices and payment never carry over, nor does a type nobody offers there: there are no plots to rent. */
+export function carry(purpose: Purpose, q: Query): Query {
+  const next = { ...q, min: 0, max: 0, rmin: 0, rmax: 0, pay: "", down: 0, monthly: 0, sort: "" };
+  const fits = !q.type || KINDS.some((k) => (k.value === q.type || k.group === q.type) && offered(purpose, k.value));
+  return fits ? next : { ...next, type: "", ballot: "", poss: "" };
+}
+
 /** How many homes each choice would show, keeping every other filter as it is. */
 export function countBy(purpose: Purpose, q: Query, by: By): Map<string, number> {
   const out = new Map<string, number>();
@@ -284,6 +308,7 @@ export function countBy(purpose: Purpose, q: Query, by: By): Map<string, number>
     else if (by === "area") {
       add(`${x.city}/${x.area}`);
       if (x.family) add(`${x.city}/${x.family}`);
+      add(`${x.city}/${x.area}/${x.block}`);
       add(`${x.city}/`);
     }
     else add(x.block);
@@ -295,9 +320,9 @@ export function countBy(purpose: Purpose, q: Query, by: By): Map<string, number>
 export function titleOf(purpose: Purpose, q: Query) {
   const type = q.type === "homes" ? "Homes" : q.type === "commercial" ? "Commercial property" : (typeLabel(q.type) ?? "Property");
   const place = placeAt(q.city, q.area);
-  const block = place?.area?.blocks.find((b) => slugify(b) === q.block);
+  const at = [q.street && `Street ${q.street}`, place?.area?.blocks.find((b) => slugify(b) === q.block)].filter(Boolean).join(", ");
   const named = place && (place.name.includes(place.cityName) ? place.name : `${place.name}, ${place.cityName}`);
-  return `${type} for ${purpose === "rent" ? "rent" : "sale"} in ${named ? `${block ? `${block}, ` : ""}${named}` : (townName(q.city) ?? "Pakistan")}`;
+  return `${type} for ${purpose === "rent" ? "rent" : "sale"} in ${at ? `${at}, ` : ""}${named ?? townName(q.city) ?? "Pakistan"}`;
 }
 
 /** "5 – 10 Marla", "1 Kanal +" */
@@ -324,8 +349,9 @@ export function active(q: Query, base: Partial<Query> = {}): { label: string; of
     if (label && (Object.keys(off) as (keyof Query)[]).some((k) => q[k] !== (base[k] ?? EMPTY[k]))) out.push({ label, off });
   };
   const place = placeAt(q.city, q.area);
-  add(place?.name ?? townName(q.city), place ? { area: "", block: "" } : { city: "", area: "", block: "" });
+  add(place?.name ?? townName(q.city), place ? { area: "", block: "", street: "" } : { city: "", area: "", block: "", street: "" });
   add(place?.area?.blocks.find((b) => slugify(b) === q.block), { block: "" });
+  add(q.street && `Street ${q.street}`, { street: "" });
   add(typeLabel(q.type), { type: "" });
   add(priceText(q), { min: 0, max: 0 });
   add(sizeText(q), { amin: 0, amax: 0 });
@@ -378,10 +404,23 @@ const WORDS: [string, string[]][] = [
 /** Lower case, one space between words, "ph 8" as "phase 8" and "f6" as "f 6". */
 export const plain = (t: string) =>
   ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\bph(?:ase)? ?(\d)/g, "phase $1").replace(/\b([b-i])(\d{1,2})\b/g, "$1 $2").trim()} `;
-const KNOWN = PLACES.map((p) => ({ p, name: plain(p.label), full: plain(`${p.label} ${p.kind === "city" ? (ALSO_CALLED[p.city] ?? "") : p.cityName}`) }));
-const CITY_WORDS = TOWNS.map((t) => ({ slug: t.slug, words: [t.name, ...(ALSO_CALLED[t.slug]?.split(" ").filter((w) => w.length > 2) ?? [])].map(plain) }));
+const knownNow = () => placesNow().map((p) => ({ p, name: plain(p.label), full: plain(`${p.label} ${p.kind === "city" ? (ALSO_CALLED[p.city] ?? "") : p.cityName}`) }));
+let KNOWN = knownNow();
+const cityWords = () => offeredTowns().map((t) => ({ slug: t.slug, words: [t.name, ...(ALSO_CALLED[t.slug]?.split(" ").filter((w) => w.length > 2) ?? [])].map(plain) }));
+let CITY_WORDS = cityWords();
+onPlaces.push(() => {
+  KNOWN = knownNow();
+  CITY_WORDS = cityWords();
+});
 /** How people say a whole group. */
 const SAID: [string, string[]][] = [["bahria-town", ["bahria"]], ["dha", ["dha", "defence"]], ["askari", ["askari"]]];
+
+const STREET = /\b(?:street|str|st|gali|gully)\.?\s*(?:number|no\.?|#)?\s*(\d{1,3})\b/i;
+/** "street 12 bahria phase 8" is street 12, and "bahria phase 8" is still to be looked up. */
+export function readStreet(text: string) {
+  const hit = text.match(STREET);
+  return hit ? { street: String(+hit[1]), rest: text.replace(hit[0], " ").replace(/^[\s,]+|[\s,]+$/g, "").replace(/\s+/g, " ") } : { street: "", rest: text };
+}
 
 /** Turns a sentence into filters. */
 export function parse(text: string): Partial<Query> & { rent?: boolean } {
@@ -389,12 +428,16 @@ export function parse(text: string): Partial<Query> & { rent?: boolean } {
   const out: Partial<Query> & { rent?: boolean } = {};
   // Largest city first; a three-letter town ("Hub") only counts when it is all that was typed.
   const city = CITY_WORDS.find((c) => c.words.some((w) => t.includes(w) && (w.length > 5 || t === w || hasHomes(c.slug))));
-  const place = KNOWN.filter((k) => k.p.kind !== "city" && t.includes(k.name) && (!city || k.p.city === city.slug)).sort((a, b) => b.name.length - a.name.length)[0]?.p;
+  const place = KNOWN.filter((k) => (k.p.kind === "area" || k.p.kind === "family") && t.includes(k.name) && (!city || k.p.city === city.slug)).sort((a, b) => b.name.length - a.name.length)[0]?.p;
   const said = SAID.find(([, words]) => words.some((w) => t.includes(` ${w} `)))?.[0];
   if (place?.kind === "area") Object.assign(out, { city: place.city, area: place.value });
   else if (said && (!city || familyOf(city.slug, said))) Object.assign(out, { city: city?.slug ?? "", area: said });
   else if (place) Object.assign(out, { city: place.city, area: place.value });
   else if (city) out.city = city.slug;
+  const block = place?.kind === "area" && KNOWN.find((k) => k.p.kind === "block" && k.p.city === place.city && k.p.value === place.value && t.includes(k.name));
+  if (block) out.block = block.p.block;
+  const { street } = readStreet(text);
+  if (street) out.street = street;
   const type = WORDS.find(([, ws]) => ws.some((w) => t.includes(` ${w}`)))?.[0];
   if (type) out.type = type;
   const size = t.match(/(\d+) (marla|kanal)/);
@@ -420,24 +463,25 @@ export function parse(text: string): Partial<Query> & { rent?: boolean } {
 }
 
 const POPULAR = ["islamabad/", "lahore/", "karachi/", "rawalpindi/", "rawalpindi/bahria-town", "lahore/dha", "rawalpindi/bahria-town-phase-8", "lahore/dha-phase-6", "islamabad/cda", "karachi/clifton"];
-const ORDER = { city: 0, family: 1, area: 2 };
+const ORDER = { city: 0, family: 1, area: 2, block: 3 };
 
 /**
  * Cities, groups and societies for what has been typed so far. Looks at the end of the sentence, so "5 marla house in bah"
  * still finds Bahria. Inside a chosen city it offers that city's groups and societies.
  */
 export function findPlaces(text: string, city = "", most = 7): Place[] {
-  const pool = KNOWN.filter((k) => (city ? k.p.city === city && k.p.kind !== "city" : true));
+  let pool = KNOWN.filter((k) => (city ? k.p.city === city && k.p.kind !== "city" : true));
   const words = plain(text).trim().split(" ").filter(Boolean);
   if (!words.length) {
-    if (!city) return POPULAR.map((key) => pool.find((k) => placeKey(k.p) === key)!.p).slice(0, most);
+    pool = pool.filter((k) => k.p.kind !== "block");
+    if (!city) return POPULAR.flatMap((key) => pool.find((k) => placeKey(k.p) === key)?.p ?? []).slice(0, most);
     return pool.map((k) => k.p).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.label.localeCompare(b.label, undefined, { numeric: true })).slice(0, most);
   }
   for (let n = Math.min(5, words.length); n > 0; n--) {
     const tail = ` ${words.slice(-n).join(" ")}`;
     const hit = pool.filter((k) => k.full.includes(tail));
     if (!hit.length) continue;
-    const near = (k: (typeof KNOWN)[number]) => (k.name.trim() === tail.trim() ? 0 : k.name.startsWith(tail) ? 1 : 2);
+    const near = (k: (typeof pool)[number]) => (k.name.trim() === tail.trim() ? 0 : k.name.startsWith(tail) ? 1 : 2);
     // Towns are already largest first, so their own order stands.
     const sorted = hit.map((k, i) => ({ k, i })).sort((a, b) => near(a.k) - near(b.k) || ORDER[a.k.p.kind] - ORDER[b.k.p.kind] || (a.k.p.kind === "city" ? a.i - b.i : a.k.p.label.localeCompare(b.k.p.label, undefined, { numeric: true }))).map((x) => x.k.p);
     const towns = sorted.filter((p) => p.kind === "city");

@@ -8,6 +8,7 @@ import { Dropdown } from "../ui/Dropdown";
 import { HomeHead, SEC } from "./Discover";
 import { CITY_RATES, RATES_NOTE, cityRate, pkr } from "@/lib/rates";
 import { searchHref } from "@/lib/search";
+import { TOWN_OPTIONS, kmBetween, townOf } from "@/lib/towns";
 
 const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) }, (_, i) => from + i * by);
 /** 5 Lakh steps up to 50 Lakh, 10 Lakh up to 2 Crore, 25 Lakh up to 5 Crore, then 1 Crore. */
@@ -19,13 +20,23 @@ const SIZES = [
   { marla: 20, label: "1 Kanal", size: "20", w: 669, h: 446 },
 ];
 
+/** Our own prices where we have them; anywhere else, the closest city that has some, and the page says so. */
+function pricesFor(slug: string) {
+  const own = cityRate(slug);
+  if (own) return own;
+  const t = townOf(slug)!;
+  return [...CITY_RATES].sort((a, b) => kmBetween(t, townOf(a.slug)!) - kmBetween(t, townOf(b.slug)!))[0];
+}
+
 /** Three choices (city, house or plot, budget) and a plain answer for each size. */
 export function BudgetExplorer() {
   const [i, setI] = useState(STOPS.indexOf(4e7));
   const [kind, setKind] = useState<"homes" | "plots">("homes");
   const [slug, setSlug] = useState("lahore");
   const budget = STOPS[i];
-  const city = cityRate(slug)!;
+  const city = pricesFor(slug);
+  const town = townOf(slug)!;
+  const own = city.slug === slug;
   const per = city[kind].v;
   const noun = kind === "homes" ? "house" : "plot";
   const fits = SIZES.filter((s) => s.marla * per <= budget);
@@ -40,7 +51,7 @@ export function BudgetExplorer() {
           <div className="grid grid-cols-2 gap-[10px] lg:grid-cols-1">
             <div>
               <div className="mb-[6px] text-[13px] font-medium text-ink">City</div>
-              <Dropdown label="City" value={slug} onChange={setSlug} icon={<MapPin className="size-[16px]" />} options={CITY_RATES.map((c) => ({ value: c.slug, label: c.name }))} />
+              <Dropdown label="City" value={slug} onChange={setSlug} icon={<MapPin className="size-[16px]" />} find="Type a city or town" menuClass="w-[272px]" options={TOWN_OPTIONS} />
             </div>
             <div>
               <div className="mb-[6px] text-[13px] font-medium text-ink">I want a</div>
@@ -64,8 +75,13 @@ export function BudgetExplorer() {
             </div>
           </div>
           <p className="text-[14px] leading-relaxed text-ink" aria-live="polite">
-            {best ? <>A typical <b className="font-semibold">{best.label} {noun}</b> in {city.name} fits your budget.</> : <>The smallest typical {noun} in {city.name} is about <b className="font-semibold">{pkr(SIZES[0].marla * per)}</b>.</>}
+            {best ? <>A typical <b className="font-semibold">{best.label} {noun}</b> in {town.name} fits your budget.</> : <>The smallest typical {noun} in {town.name} is about <b className="font-semibold">{pkr(SIZES[0].marla * per)}</b>.</>}
           </p>
+          {!own && (
+            <p className="rounded-[10px] bg-[#FFF6EA] px-[12px] py-[9px] text-[13px] leading-relaxed text-[#5e3a04]">
+              We don’t have enough listings in {town.name} yet, so these are prices from {city.name}, the closest city we have them for.
+            </p>
+          )}
         </div>
 
         <div>
@@ -81,8 +97,8 @@ export function BudgetExplorer() {
                   <span className={`text-[13.5px] tabular-nums ${ok ? "text-ink" : "text-muted"}`}>{pkr(s.marla * per).replace("PKR ", "about ")}</span>
                   <span className="mt-[8px] text-[12.5px]">
                     {ok ? (
-                      <Link href={searchHref("buy", { city: slug, type: kind === "homes" ? "house" : "plot", size: s.size, max: budget })} className="font-semibold text-brand-600 hover:underline">
-                        See {noun}s
+                      <Link href={searchHref("buy", { city: city.slug, type: kind === "homes" ? "house" : "plot", size: s.size, max: budget })} className="font-semibold text-brand-600 hover:underline">
+                        See {noun}s{own ? "" : ` in ${city.name}`}
                       </Link>
                     ) : (
                       <span className="text-muted">Over budget</span>
@@ -94,8 +110,8 @@ export function BudgetExplorer() {
           </ul>
           <div className="mt-[14px] flex flex-wrap items-center justify-between gap-[10px]">
             <p className="text-[12px] text-muted">{RATES_NOTE}</p>
-            <Link href={searchHref("buy", { city: slug, type: kind === "homes" ? "house" : "plot", max: budget })} className="inline-flex items-center gap-[6px] text-[13.5px] font-semibold text-brand-600 hover:underline">
-              Everything under {pkr(budget)} <ArrowRight className="size-[15px]" />
+            <Link href={searchHref("buy", { city: city.slug, type: kind === "homes" ? "house" : "plot", max: budget })} className="inline-flex items-center gap-[6px] text-[13.5px] font-semibold text-brand-600 hover:underline">
+              Everything {own ? "" : `in ${city.name} `}under {pkr(budget)} <ArrowRight className="size-[15px]" />
             </Link>
           </div>
         </div>

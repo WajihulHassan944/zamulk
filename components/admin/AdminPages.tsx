@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { BadgeCheck, Clock3, Flag, House, UserPlus, Users, UsersRound } from "lucide-react";
 import { Card, Goal, Greeting, Initials, Kpi, MoreLink, PERIODS, Pills, Ranking, SampleNote, Split, Stats, Status, Timeline, TrendChart, series, total, type Period } from "../dash/kit";
@@ -29,7 +28,7 @@ function Listing({ l }: { l: Item }) {
         <Image src={l.img} alt="" fill sizes="80px" unoptimized={l.img.startsWith("data:")} className="object-cover" />
       </span>
       <span className="min-w-0 flex-1 basis-[180px]">
-        <span className="block truncate text-[15px] font-medium text-ink">{l.title}, {formatPKR(l.price)}{l.purpose === "Rent" && " a month"}</span>
+        <Link href={`/admin/listings?q=${l.id}`} className="block truncate text-[15px] font-medium text-ink hover:text-brand-600">{l.title}, {formatPKR(l.price)}{l.purpose === "Rent" && " a month"}</Link>
         <span className="block truncate text-[13px] text-muted">{l.place} · {l.by} · {l.added}</span>
       </span>
       {l.status === "In review" ? (
@@ -129,44 +128,6 @@ export function AdminDashboard() {
         </div>
       </div>
       <SampleNote />
-    </div>
-  );
-}
-
-const TABS = ["In review", "Live", "Rejected"] as const;
-export function AdminListings() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("In review");
-  const q = useSearchParams().get("q")?.toLowerCase() ?? "";
-  const found = useQueue().filter((l) => `${l.title} ${l.place} ${l.by} ${l.id}`.toLowerCase().includes(q));
-  const list = found.filter((l) => l.status === tab);
-  return (
-    <div className="space-y-[18px]">
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
-        <div>
-          <h1 className="font-display text-[26px] font-bold text-ink lg:text-[32px]">Listings</h1>
-          {q && (
-            <p className="mt-[4px] text-[14px] text-muted">
-              {found.length} found for “{q}” ({TABS.map((t) => `${found.filter((l) => l.status === t).length} ${t.toLowerCase()}`).join(", ")}) ·{" "}
-              <Link href="/admin/listings" className="font-medium text-brand-600 hover:underline">
-                Clear
-              </Link>
-            </p>
-          )}
-        </div>
-        <Pills label="Status" value={tab} options={TABS} onChange={setTab} />
-      </div>
-      <Card>{list.length ? <ul>{list.map((l) => <Listing key={l.id} l={l} />)}</ul> : <p className="py-[14px] text-center text-[14px] text-muted">Nothing here right now.</p>}</Card>
-    </div>
-  );
-}
-
-export function AdminAgents() {
-  return (
-    <div className="space-y-[18px]">
-      <h1 className="font-display text-[26px] font-bold text-ink lg:text-[32px]">Agents</h1>
-      <Card>
-        <Agents />
-      </Card>
     </div>
   );
 }

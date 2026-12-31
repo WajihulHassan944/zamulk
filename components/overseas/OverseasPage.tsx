@@ -47,7 +47,7 @@ export function OverseasPage() {
   return (
     <main className="pb-[44px] lg:pb-[64px]">
       <Wrap className="pt-[24px] lg:pt-[40px]">
-        <div className="grid overflow-hidden rounded-[22px] bg-[#EAF4FF] lg:grid-cols-2">
+        <div className="grid overflow-hidden rounded-[22px] bg-[#EAF4FF] lg:grid-cols-[1.35fr_1fr]">
           <div className="self-center p-[20px] lg:p-[44px]">
             <h1 className="font-display text-[30px] leading-[1.1] font-bold text-ink lg:text-[46px]">Living abroad? We look after your property</h1>
             <p className="mt-[12px] text-[15px] text-ink/75 lg:text-[16.5px]">Visits, rent, bills and repairs in Pakistan, with a dated photo report on WhatsApp.</p>
@@ -56,8 +56,8 @@ export function OverseasPage() {
               <a href="#start" className="grid h-[48px] place-items-center rounded-[12px] border border-line bg-white px-[22px] text-[15px] font-semibold text-ink transition hover:border-brand-400">Tell us about your property</a>
             </div>
           </div>
-          <div className="relative min-h-[230px] lg:min-h-[400px]">
-            <Image src="/img/px/overseas.webp" alt="Checking on a property at home by video call" fill priority sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
+          <div className="relative min-h-[260px] lg:min-h-[460px]">
+            <Image src="/img/px/abroad.webp" alt="A man walking through an airport with his suitcase" fill priority sizes="(min-width: 1024px) 580px, 100vw" className="object-cover object-[50%_42%]" />
           </div>
         </div>
       </Wrap>

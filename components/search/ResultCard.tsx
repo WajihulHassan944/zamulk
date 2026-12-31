@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Scale } from "lucide-react";
-import { ContactButtons } from "../LeadGate";
+import { Heart, Images, Scale } from "lucide-react";
+import { useState } from "react";
+import { ContactRow } from "../LeadGate";
+import { PhotoViewer } from "../ui/Photos";
 import { VerifiedMark } from "../VerifiedMark";
 import { shortlist, useShortlist } from "@/lib/shortlist";
 import { formatPKR, whenOf, type Listing } from "@/lib/listings";
+import { photosFor } from "@/lib/photoSets";
 
 export function ResultCard({
   l,
@@ -20,14 +23,22 @@ export function ResultCard({
   const compared = useShortlist().compare.includes(l.id);
   const specs = [l.beds > 0 && `${l.beds} ${l.beds === 1 ? "bed" : "beds"}`, l.baths > 0 && `${l.baths} ${l.baths === 1 ? "bath" : "baths"}`, l.area].filter(Boolean).join(" · ");
   const open = l.balloted !== undefined && [l.balloted ? "Balloted" : "Not balloted", l.tags.includes("Possession") ? "possession given" : "no possession yet"].join(", ");
+  const [look, setLook] = useState(false);
+  const photos = photosFor(l.kind, l.img);
   const icon = "grid size-[34px] place-items-center rounded-full transition";
 
   return (
     <article className="result-card card img-zoom flex flex-col gap-[12px] p-[8px] sm:flex-row sm:gap-[20px]">
-      <Link href={l.path} className="relative block h-[196px] w-full shrink-0 overflow-hidden rounded-[12px] sm:h-auto sm:min-h-[172px] sm:w-[262px]" aria-label={l.title}>
-        <Image src={l.img} alt={`${l.title}, ${l.block}, ${l.society}`} fill sizes="(min-width: 640px) 262px, 100vw" className="object-cover" />
-        <VerifiedMark verified={l.verified} className="absolute top-[10px] left-[10px]" />
-      </Link>
+      <div className="relative h-[196px] w-full shrink-0 overflow-hidden rounded-[12px] sm:h-auto sm:min-h-[172px] sm:w-[262px]">
+        <Link href={l.path} className="absolute inset-0" aria-label={l.title}>
+          <Image src={l.img} alt={`${l.title}, ${l.block}, ${l.society}`} fill sizes="(min-width: 640px) 262px, 100vw" className="object-cover" />
+          <VerifiedMark verified={l.verified} className="absolute top-[10px] left-[10px]" />
+        </Link>
+        <button type="button" onClick={() => setLook(true)} aria-label={`View all ${photos.length} photos of ${l.title}`} title="View all photos" className="absolute right-[10px] bottom-[10px] flex h-[30px] items-center gap-[6px] rounded-full bg-[#0b1f44]/75 px-[11px] text-[12.5px] font-medium text-white tabular-nums transition hover:bg-[#0b1f44]">
+          <Images className="size-[14px]" strokeWidth={2} /> {photos.length}
+        </button>
+      </div>
+      {look && <PhotoViewer photos={photos} title={l.title} onClose={() => setLook(false)} />}
 
       <div className="flex min-w-0 flex-1 flex-col px-[8px] pb-[6px] sm:py-[8px] sm:pr-[10px] sm:pl-0">
         <div className="flex items-start justify-between gap-[12px]">
@@ -66,7 +77,7 @@ export function ResultCard({
           <p className="min-w-0 truncate text-[12.5px] text-muted">
             {whenOf(l)} · {l.agency}
           </p>
-          <ContactButtons id={l.id} agency={l.agency} title={l.title} size="sm" className="w-full sm:w-auto" />
+          <ContactRow id={l.id} agency={l.agency} title={l.title} className="w-full sm:w-auto" />
         </div>
       </div>
     </article>

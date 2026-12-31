@@ -257,8 +257,8 @@ export function Several({ label, all, value, onChange }: { label: string; all: r
 }
 
 /** A list too long for buttons, with a box to type in. Long names wrap instead of running out of the panel. */
-export function Pick({ label, find, value, onChange, options }: { label: string; find: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string; also?: string }[] }) {
-  return <Dropdown label={label} find={find} value={value} onChange={onChange} options={options} buttonClass={`${box} flex items-center gap-[8px] text-left hover:border-brand-400`} menuClass="w-full [&_[role=option]]:whitespace-normal" />;
+export function Pick({ label, find, value, onChange, options, small }: { /** as tall as the other filters in a bar */ small?: boolean; label: string; find: string; value: string; onChange: (v: string) => void; options: { value: string; label: string; hint?: string; also?: string }[] }) {
+  return <Dropdown label={label} find={find} value={value} onChange={onChange} options={options} buttonClass={small ? `flex h-[42px] w-full items-center gap-[8px] rounded-[10px] border px-[13px] text-left text-[13.5px] transition ${value ? "border-brand-400 bg-brand-50 font-medium text-brand-700" : "border-[#d9e1ec] bg-white text-ink hover:border-brand-400"}` : `${box} flex items-center gap-[8px] text-left hover:border-brand-400`} menuClass={`${small ? "w-[272px]" : "w-full"} [&_[role=option]]:whitespace-normal`} />;
 }
 
 /** For people who know exactly what they want. Folded away until asked for. */
@@ -385,7 +385,7 @@ export function AllFilters({ onClose, onDone = onClose, ...p }: FilterProps & { 
   return (
     <Sheet title="Filters" onClose={onClose} footer={<SheetFoot {...p} onDone={onDone} />}>
       <Part title="City and society">
-        <LocationBox {...p} inSheet />
+        <LocationBox {...p} inSheet street />
       </Part>
       <Part title="Property type">
         <TypePanel {...p} />
@@ -411,7 +411,8 @@ export function AllFilters({ onClose, onDone = onClose, ...p }: FilterProps & { 
   );
 }
 
-function Pop({ label, value, icon, width = 340, align = "left", onReset, children, className = "" }: { label: string; value: string; icon: ReactNode; width?: number; align?: "left" | "right"; onReset: () => void; children: ReactNode; className?: string }) {
+/** One filter in a bar: a button that opens its choices. */
+export function Pop({ label, value, icon, width = 340, align = "left", onReset, children, className = "" }: { label: string; value: string; icon: ReactNode; width?: number; align?: "left" | "right"; onReset: () => void; children: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
   // A floating panel is wider than its button, so phones get the same choices in a sheet.
   const [sheet, setSheet] = useState(false);

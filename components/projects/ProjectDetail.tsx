@@ -4,10 +4,12 @@ import Image from "next/image";
 import { ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons";
-import { requestContact } from "@/components/LeadGate";
+import { MessageButton, requestContact } from "@/components/LeadGate";
 import { Crumbs, SectionHead, Wrap } from "@/components/site/kit";
 import { PROJECT_NOTES, pkr, planOf, projects, type Project } from "@/lib/projects";
 import { MotionRoot } from "../Motion";
+import { PhotoSet } from "../ui/Photos";
+import { photosFor } from "@/lib/photoSets";
 import { PaymentPlan } from "./PaymentPlan";
 import { Approved, ProjectCard } from "./ProjectCard";
 import { ProjectChecks } from "./ProjectChecks";
@@ -31,9 +33,7 @@ export function ProjectDetail({ p }: { p: Project }) {
       <Wrap className="pt-[22px]">
         <Crumbs items={[["Projects", "/projects"], [p.name]]} />
         <div className="mt-[18px] grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-[44px]">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-page">
-            <Image src={p.img} alt={p.name} fill priority sizes="(min-width: 1024px) 740px, 100vw" className="object-cover" />
-          </div>
+          <PhotoSet photos={photosFor(p.types.includes("Plots") ? "plot" : p.beds.length ? "flat" : unit, p.img)} title={p.name} ratio="aspect-[16/10]" />
           <div className="flex flex-col justify-center">
             <h1 className="font-display text-[32px] leading-[1.1] font-extrabold text-ink sm:text-[40px]">{p.name}</h1>
             <p className="mt-[8px] text-[14px] text-muted">
@@ -63,7 +63,8 @@ export function ProjectDetail({ p }: { p: Project }) {
             </dl>
 
             <div className="mt-[20px] flex flex-wrap gap-[10px]">
-              <button type="button" onClick={() => ask("whatsapp")} className="btn-primary flex h-[46px] items-center gap-[8px] rounded-[11px] px-[20px] text-[14px] font-medium">
+              <MessageButton id={p.id} agency={p.developer} title={`${unit}, ${p.name}`} as="Developer" href={`/projects/${p.id}`} img={p.img} className="h-[46px] rounded-[11px] px-[20px] text-[14px]" />
+              <button type="button" onClick={() => ask("whatsapp")} className="border border-[#bfe6cd] bg-[#e9f8ef] text-ink transition hover:bg-[#dbf4e5] flex h-[46px] items-center gap-[8px] rounded-[11px] px-[20px] text-[14px] font-medium">
                 <WhatsAppIcon className="size-[18px]" /> Ask about this project
               </button>
               <button type="button" onClick={() => ask("call")} className="h-[46px] rounded-[11px] border border-brand-600 px-[20px] text-[14px] font-medium text-brand-600 transition-colors hover:bg-brand-50">

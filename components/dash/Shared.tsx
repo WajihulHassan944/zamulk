@@ -47,7 +47,7 @@ export function DashAuction() {
   const bids = useRequests().filter((r) => r.kind === "bid" && r.phone === user?.phone);
   return (
     <>
-      <PageTitle title="Auction room" sub="The highest bid wins when the time runs out." />
+      <PageTitle title="Auction room" sub="The highest offer wins when the time runs out." />
       {bids.length > 0 && (
         <Card title="Your bids" className="mb-[18px]">
           <ul>

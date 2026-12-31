@@ -4,7 +4,8 @@ import Link from "next/link";
 import { BadgeCheck, CalendarDays, CheckCircle2, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "../icons";
-import { requestContact } from "../LeadGate";
+import { SafeNote } from "../dash/SafeNote";
+import { MessageButton, requestContact } from "../LeadGate";
 import { account, VISIT_TIMES as TIMES } from "@/lib/account";
 import { agentFor, agentPath } from "@/lib/agents";
 import { Face } from "../agents/Face";
@@ -50,12 +51,14 @@ export function ContactCard({ id, title, agency, city, replyMins }: { id: string
           </span>
         </Link>
         <div className="grid grid-cols-[1.4fr_1fr] gap-[10px] px-[18px] pt-[16px] pb-[18px]">
-          <button onClick={() => requestContact({ id, agency, title, via: "whatsapp" })} className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] bg-[#1faa53] text-[14.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(31_170_83/0.9)] transition hover:brightness-105 active:scale-[0.98]">
-            <WhatsAppIcon className="size-[19px]" /> WhatsApp
+          <MessageButton id={id} agency={agency} title={title} label="Message on Zamulk" className="col-span-2 h-[46px] rounded-[11px] text-[14.5px]" />
+          <button onClick={() => requestContact({ id, agency, title, via: "whatsapp" })} className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] border border-[#bfe6cd] bg-[#e9f8ef] text-[14.5px] font-semibold text-ink transition hover:bg-[#dbf4e5]">
+            <WhatsAppIcon className="size-[19px] text-[#1faa53]" /> WhatsApp
           </button>
           <button onClick={() => requestContact({ id, agency, title, via: "call" })} className="flex h-[44px] items-center justify-center gap-[8px] rounded-[11px] border border-[#d9e1ec] bg-white text-[14.5px] font-semibold text-ink transition hover:border-brand-400">
             <Phone className="size-[16px] fill-ink" strokeWidth={1.5} /> Call
           </button>
+          <SafeNote className="col-span-2 mt-[4px]" />
         </div>
       </div>
 

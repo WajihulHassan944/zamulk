@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, ChevronUp, Hand, PencilLine, X } from "lucide-react";
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, startTransition, useCallback, useMemo, useState } from "react";
 import { AREAS } from "@/lib/areas";
 import { areaBox, boxOf, inside, outlineOf, readRing, spotOf, tidy, writeRing, type Box, type Pt, type Ring } from "@/lib/geo";
 import { formatPKR, type Listing, type Purpose } from "@/lib/listings";
 import { familyWith, shortName } from "@/lib/makers";
-import { EMPTY, SEARCH_CITIES, active, closestTo, countBy, hasHomes, phasesOf, placeAt, readQuery, search, titleOf, writeQuery, type Query } from "@/lib/search";
+import { useLocations } from "@/lib/locations";
+import { EMPTY, SEARCH_CITIES, active, carry, closestTo, countBy, hasHomes, phasesOf, placeAt, readQuery, search, titleOf, writeQuery, type Query } from "@/lib/search";
 import { TOWNS, townOf } from "@/lib/towns";
 import { FilterButtons, FiltersButton } from "../search/Filters";
 import { LocationBox } from "../search/LocationBox";
@@ -39,7 +40,7 @@ const hrefOf = (purpose: Purpose, q: Partial<Query>, ring: Ring | null) => {
 /** Find a society, draw round the streets you like, and see what is for sale or rent inside. */
 export function MapSearch() {
   return (
-    <Suspense fallback={<Screen purpose="buy" q={EMPTY} ring={null} />}>
+    <Suspense fallback={<Screen purpose="buy" q={EMPTY} ring={null} pencil={false} />}>
       <FromUrl />
     </Suspense>
   );
@@ -49,11 +50,11 @@ function FromUrl() {
   const p = useSearchParams();
   const ring = useMemo(() => readRing(p.get("draw")), [p]);
   const q = useMemo(() => readQuery(p), [p]);
-  return <Screen purpose={p.get("for") === "rent" ? "rent" : "buy"} q={q} ring={ring} />;
+  return <Screen purpose={p.get("for") === "rent" ? "rent" : "buy"} q={q} ring={ring} pencil={p.get("pencil") === "1"} />;
 }
 
-function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring | null }) {
-  const [drawing, setDrawing] = useState(false);
+function Screen({ purpose, q, ring, pencil }: { purpose: Purpose; q: Query; ring: Ring | null; /** arrived to draw */ pencil: boolean }) {
+  const [drawing, setDrawing] = useState(pencil);
   const [hover, setHover] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [seen, setSeen] = useState<{ zoom: number; box: Box } | null>(null);
@@ -67,12 +68,14 @@ function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring |
   const set = (next: Partial<Query>) => {
     const moved = "city" in next || "area" in next;
     setChosen(null);
-    if (moved) setDrawing(false);
-    go({ ...q, ...next }, moved ? null : ring);
+    // Choosing a place while the pencil is out only brings that place closer
+    go({ ...q, ...(moved ? { street: "" } : {}), ...next }, moved ? null : ring);
   };
   const filters = { purpose, q, set };
 
-  const found = useMemo(() => search(purpose, q), [purpose, q]);
+  const places = useLocations();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- what the admin hid changes the search
+  const found = useMemo(() => search(purpose, q), [purpose, q, places]);
   const list = useMemo(() => (ring ? found.filter((l) => inside(spotOf(l), ring)) : found), [found, ring]);
   const close = !!seen && seen.zoom >= STREETS;
 
@@ -93,7 +96,9 @@ function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring |
       if (here.length) return homes(here.slice(0, MOST_PINS));
     }
     if (nothing) {
-      const t = townOf(q.city)!;
+      const t = townOf(q.city);
+      // A city the admin added is only known in the browser, not while the server draws the page
+      if (!t) return [];
       return [{ id: `city:${t.slug}`, at: [t.lng, t.lat], text: t.name, look: "place", title: `${t.name}, no homes yet` }];
     }
     if (ring || q.city || place) {
@@ -141,7 +146,8 @@ function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring |
     setChosen(id);
     document.getElementById(`near-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
-  const onMove = useCallback((zoom: number, box: Box) => setSeen({ zoom, box }), []);
+  // Far out, nothing on the page depends on where exactly the map is
+  const onMove = useCallback((zoom: number, box: Box) => startTransition(() => setSeen((was) => (zoom < STREETS && (!was || was.zoom < STREETS) ? was : { zoom, box }))), []);
 
   const key = `${purpose}${JSON.stringify(q)}${ring ? writeRing(ring) : ""}`;
   const shown = more.key === key ? more.n : LIST_PAGE;
@@ -149,8 +155,7 @@ function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring |
   const ordered = picked && list.indexOf(picked) >= shown ? [picked, ...list.filter((l) => l !== picked)] : list;
   const status = useMemo(() => countBy(purpose, q, "status"), [purpose, q]);
   const count = `${list.length.toLocaleString("en-US")} ${list.length === 1 ? "property" : "properties"}`;
-  const across = { ...q, min: 0, max: 0, sort: "" };
-  const hint = drawing ? "Draw around the streets you want, then let go." : nothing ? null : !q.city && !place ? "Tap any city, or search for one above." : !area && place ? `Tap a ${place.family?.slug === "cda" ? "sector" : "phase"}, or draw around the streets you like.` : !area && !ring ? "Tap a society to open it, or draw around the streets you like." : null;
+  const hint = drawing ? (q.city || place ? "Draw around the streets you want, then let go." : "Draw around any part of Pakistan, then let go.") : nothing ? null : !q.city && !place ? "Tap any city, or search for one above." : !area && place ? `Tap a ${place.family?.slug === "cda" ? "sector" : "phase"}, or draw around the streets you like.` : !area && !ring ? "Tap a society to open it, or draw around the streets you like." : null;
   const edges = useMemo(() => (area ? (outlineOf(area) ?? null) : place ? place.areas.map((a) => outlineOf(a)).filter((r) => !!r) : null), [area, place]);
   /* Pakistan › Rawalpindi › Bahria Town › Phase 8 */
   const trail: [string, Partial<Query>][] = [["Pakistan", { city: "", area: "", block: "" }]];
@@ -162,11 +167,11 @@ function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring |
     <div className="flex flex-wrap items-center gap-[8px]">
       {drawing ? (
         <button type="button" onClick={() => setDrawing(false)} className="flex h-[44px] items-center gap-[8px] rounded-full bg-[#0b1f44] px-[18px] text-[14px] font-semibold text-white shadow-float">
-          <X className="size-[17px]" /> Cancel
+          <X className="size-[17px]" /> Stop drawing
         </button>
       ) : (
         <button type="button" onClick={() => (setDrawing(true), setChosen(null), setOpen(false))} className="btn-primary flex h-[44px] items-center gap-[8px] rounded-full px-[18px] text-[14px] font-semibold shadow-float">
-          <PencilLine className="size-[17px]" strokeWidth={2} /> {ring ? "Draw again" : "Draw an area"}
+          <PencilLine className="size-[17px]" strokeWidth={2} /> {ring ? "Draw again" : "Draw on map"}
         </button>
       )}
       {ring && !drawing && (
@@ -181,7 +186,7 @@ function Screen({ purpose, q, ring }: { purpose: Purpose; q: Query; ring: Ring |
     <main className="map-page flex h-[calc(100dvh-63px)] min-h-[480px] flex-col lg:h-[calc(100dvh-77px)] xl:h-[calc(100dvh-89px)]">
       <h1 className="sr-only">{titleOf(purpose, q)}, on the map</h1>
       <section aria-label="Filters" className="relative z-20 grid grid-cols-[1fr_auto] gap-[8px] border-b border-line bg-white px-[12px] py-[10px] sm:px-[24px] lg:flex lg:flex-wrap xl:px-[44px]">
-        <BuyOrRent rent={purpose === "rent"} buyHref={hrefOf("buy", across, ring)} rentHref={hrefOf("rent", across, ring)} className="lg:w-[132px]" />
+        <BuyOrRent rent={purpose === "rent"} buyHref={hrefOf("buy", carry("buy", q), ring)} rentHref={hrefOf("rent", carry("rent", q), ring)} className="lg:w-[132px]" />
         <LocationBox {...filters} className="max-lg:order-first max-lg:col-span-2 lg:max-xl:flex-1 xl:min-w-[260px] xl:flex-1" />
         <div className="hidden gap-[8px] lg:flex lg:max-xl:w-full">
           <FilterButtons {...filters} className="lg:max-xl:flex-1 xl:w-[160px]" />

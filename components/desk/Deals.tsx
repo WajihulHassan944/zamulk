@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Check, CircleDollarSign, FileSignature, Handshake, KeyRound, Landmark, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, CircleDollarSign, FileSignature, Handshake, Images, KeyRound, Landmark, MapPin, Maximize2, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { DEAL_STEPS, fmtPKR, fmtShort, member, regById, splitOf, type Deal } from "@/lib/desk";
 import { useDesk } from "./store";
+import { PhotoViewer } from "../ui/Photos";
+import { photosFor } from "@/lib/photoSets";
 
 const STEP_ICONS = [CircleDollarSign, FileSignature, ShieldCheck, KeyRound, Landmark];
 const CHECKLIST: string[][] = [
@@ -30,9 +32,11 @@ export function Deals() {
   const active = deals.filter((d) => d.step < 4);
   const done = deals.filter((d) => d.step === 4 && d.month === "2026-12");
   const [sel, setSel] = useState(active[0]?.id ?? deals[0].id);
+  const [look, setLook] = useState<{ at: number; grid?: boolean } | null>(null);
   const [checks, setChecks] = useState<Record<string, boolean[][]>>({});
   const d = deals.find((x) => x.id === sel) ?? deals[0];
   const c = checks[d.id] ?? startChecks(d);
+  const photos = photosFor(d.title, d.img);
   const pipeline = active.reduce((a, x) => a + x.value, 0);
 
   const toggle = (step: number, j: number) => setChecks((all) => ({ ...all, [d.id]: c.map((row, i) => (i === step ? row.map((v, k) => (k === j ? !v : v)) : row)) }));
@@ -66,10 +70,20 @@ export function Deals() {
         </div>
 
         <section key={d.id} className="desk-card tick-in overflow-hidden">
-          <div className="relative h-[150px]">
-            <Image src={d.img} alt="" fill sizes="900px" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0b1f3a]/85 via-[#0b1f3a]/30 to-transparent" />
-            <div className="absolute right-[18px] bottom-[14px] left-[18px] flex items-end text-white">
+          <div className="relative h-[190px] sm:h-[230px]">
+            <button type="button" onClick={() => setLook({ at: 0 })} aria-label={`Enlarge the photo of ${d.title}`} className="absolute inset-0 cursor-zoom-in">
+              <Image src={d.img} alt="" fill sizes="900px" className="object-cover" />
+            </button>
+            <span className="absolute top-[14px] right-[14px] z-[1] flex gap-[8px]">
+              <button type="button" onClick={() => setLook({ at: 0 })} className="flex h-[34px] items-center gap-[6px] rounded-full bg-white/94 px-[12px] text-[13px] font-medium text-ink shadow-soft transition hover:text-brand-700">
+                <Maximize2 className="size-[14px]" strokeWidth={2} /> Enlarge
+              </button>
+              <button type="button" onClick={() => setLook({ at: 0, grid: true })} className="flex h-[34px] items-center gap-[6px] rounded-full bg-white/94 px-[12px] text-[13px] font-medium text-ink shadow-soft transition hover:text-brand-700">
+                <Images className="size-[14px]" strokeWidth={2} /> View all {photos.length}
+              </button>
+            </span>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1f3a]/85 via-[#0b1f3a]/30 to-transparent" />
+            <div className="pointer-events-none absolute right-[18px] bottom-[14px] left-[18px] flex items-end text-white">
               <div>
                 <div className="text-[12px] font-semibold tracking-wide text-white/70 uppercase">
                   {d.id} · {d.kind}
@@ -85,6 +99,15 @@ export function Deals() {
               </div>
             </div>
           </div>
+
+          <div className="grid grid-cols-4 gap-[8px] px-[14px] pt-[12px] sm:px-[22px]">
+            {photos.slice(1, 5).map((p, i) => (
+              <button key={p} type="button" onClick={() => setLook({ at: i + 1 })} aria-label={`Open photo ${i + 2}`} className="img-zoom relative aspect-[16/10] overflow-hidden rounded-[10px] bg-page">
+                <Image src={p} alt="" fill sizes="200px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+          {look && <PhotoViewer photos={photos} title={`${d.title}, ${d.place}`} start={look.at} grid={look.grid} onClose={() => setLook(null)} />}
 
           {/* Transfer tracker */}
           <div className="px-[22px] pt-[20px]">

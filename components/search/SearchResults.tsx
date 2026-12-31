@@ -1,15 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Map as MapIcon, Search, X } from "lucide-react";
+import { ArrowRight, Map as MapIcon, Search, X } from "lucide-react";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { slugify } from "@/lib/areas";
 import { groupOf } from "@/lib/kinds";
 import type { Purpose } from "@/lib/listings";
 import { pkr, rateFor, RATES_NOTE } from "@/lib/rates";
 import { shortName } from "@/lib/makers";
-import { EMPTY, SEARCH_CITIES, active, closestTo, countBy, findPlaces, hasHomes, mapHref, placeAt, readQuery, search, searchHref, titleOf, writeQuery, type Query } from "@/lib/search";
+import { useLocations } from "@/lib/locations";
+import { EMPTY, SEARCH_CITIES, active, carry, closestTo, countBy, findPlaces, hasHomes, mapHref, placeAt, readQuery, search, searchHref, titleOf, writeQuery, type Query } from "@/lib/search";
 import { shortlist, useShortlist } from "@/lib/shortlist";
 import { townName } from "@/lib/towns";
 import { Dropdown } from "../ui/Dropdown";
@@ -70,20 +72,28 @@ function Results({ purpose, base = {}, heading, q, touched }: Props & { q: Query
   const shown = more.key === key ? more.n : PAGE;
 
   const set = (next: Partial<Query>) => {
-    const merged = { ...q, ...next };
+    // A street belongs to its society
+    const merged = { ...q, ...("city" in next || "area" in next ? { street: "" } : {}), ...next };
     // On a page that is already about a city or type, a different choice moves to the plain search page.
     const leaves = (Object.keys(base) as (keyof Query)[]).some((k) => base[k] && base[k] !== merged[k]);
     const own = Object.fromEntries(Object.entries(merged).filter(([k, v]) => leaves || base[k as keyof Query] !== v));
     window.history.replaceState(null, "", leaves ? searchHref(purpose, own) : path + writeQuery(own));
   };
 
-  const list = useMemo(() => search(purpose, q), [purpose, q]);
-  const status = useMemo(() => countBy(purpose, q, "status"), [purpose, q]);
+  // What the admin added or hid changes every search below
+  const places = useLocations();
+  /* eslint-disable react-hooks/exhaustive-deps */
+  const list = useMemo(() => search(purpose, q), [purpose, q, places]);
+  const status = useMemo(() => countBy(purpose, q, "status"), [purpose, q, places]);
+  /* eslint-enable react-hooks/exhaustive-deps */
   // The place already shows in the search box, so it gets no chip of its own.
   const on = active(q, { ...base, city: q.city, area: q.area });
   const filters = { purpose, q, set };
   // Buy and rent keep the place and the kind of property; a price makes no sense across the two.
-  const across = { city: q.city, area: q.area, block: q.block, type: q.type, amin: q.amin, amax: q.amax, beds: q.beds, baths: q.baths };
+  const across = (to: Purpose) => {
+    const c = carry(to, q);
+    return { city: c.city, area: c.area, block: c.block, street: c.street, type: c.type, amin: c.amin, amax: c.amax, beds: c.beds, baths: c.baths, status: c.status };
+  };
   const nearest = useMemo(
     () => (list.length > 2 || (q.city && !hasHomes(q.city)) ? [] : [{ ...EMPTY, type: q.type, city: q.city }, { ...EMPTY, city: q.city }, { ...EMPTY, type: q.type }].flatMap((x) => search(purpose, x)).filter((l, i, a) => a.indexOf(l) === i && !list.includes(l)).slice(0, 4)),
     [list, purpose, q.city, q.type],
@@ -92,10 +102,10 @@ function Results({ purpose, base = {}, heading, q, touched }: Props & { q: Query
   return (
     <div className="search-page mx-auto max-w-[1440px] px-[16px] pt-[16px] pb-[40px] sm:px-[24px] lg:px-[30px] lg:pt-[22px] xl:px-[44px]">
       <section aria-label="Filters" className="grid grid-cols-[1fr_auto] gap-[8px] lg:flex lg:flex-wrap">
-        <BuyOrRent rent={rent} buyHref={searchHref("buy", across)} rentHref={searchHref("rent", across)} className="lg:w-[132px]" />
-        <LocationBox {...filters} className="max-lg:order-first max-lg:col-span-2 lg:max-xl:flex-1 xl:min-w-[300px] xl:flex-1" />
-        <div className="hidden gap-[8px] lg:flex lg:max-xl:w-full">
-          <FilterButtons {...filters} className="lg:max-xl:flex-1 xl:w-[158px]" />
+        <BuyOrRent rent={rent} buyHref={searchHref("buy", across("buy"))} rentHref={searchHref("rent", across("rent"))} className="lg:w-[132px]" />
+        <LocationBox {...filters} street className="max-lg:order-first max-lg:col-span-2 lg:flex-1" />
+        <div className="hidden w-full gap-[8px] lg:flex">
+          <FilterButtons {...filters} className="flex-1" />
         </div>
         <FiltersButton {...filters} className="lg:hidden" />
       </section>
@@ -281,19 +291,36 @@ function PriceGuide({ purpose, q }: { purpose: Purpose; q: Query }) {
   const area = placeAt(q.city, q.area)?.area?.name;
   const r = !known || (plots && purpose === "rent") ? null : rateFor(q.city || "islamabad", area, purpose === "rent" ? "rent" : plots ? "plots" : "homes");
   if (!r) return null;
+  const kind = plots ? "plot" : "house";
   return (
-    <Aside title={`Typical ${purpose === "rent" ? "rents" : "prices"} in ${r.of}`}>
-      <dl className="mt-[10px] text-[14px]">
+    <section aria-label="Typical prices" className="overflow-hidden rounded-[20px] bg-white shadow-[0_2px_4px_rgb(15_42_82/0.05),0_24px_48px_-20px_rgb(15_42_82/0.28)] ring-1 ring-[#dbe6f5]">
+      <div className="bg-[linear-gradient(160deg,#e6f1ff_0%,#f4f9ff_70%,#ffffff_100%)] px-[20px] pt-[18px] pb-[16px]">
+        <h2 className="text-[14px] font-medium text-ink/70">
+          Typical {purpose === "rent" ? "rents" : "prices"} in <span className="font-semibold text-ink">{r.of}</span>
+        </h2>
+        <p className="font-display mt-[4px] text-[27px] leading-[1.15] font-bold text-ink tabular-nums">
+          {pkr(r.v)} <span className="text-[13.5px] font-sans font-medium tracking-normal text-muted">a marla{purpose === "rent" ? ", each month" : ""}</span>
+        </p>
+      </div>
+      <ul className="px-[10px] pt-[6px] pb-[4px]">
         {([["5 Marla", 5], ["10 Marla", 10], ["1 Kanal", 20]] as const).map(([l, m]) => (
-          <div key={l} className="flex justify-between border-t border-line py-[9px] first:border-0">
-            <dt className="text-muted">
-              {l} {plots ? "plot" : "house"}
-            </dt>
-            <dd className="font-semibold text-ink tabular-nums">{pkr(r.v * m)}</dd>
-          </div>
+          <li key={l}>
+            <Link href={searchHref(purpose, { ...q, city: q.city || "islamabad", type: kind, size: String(m), amin: 0, amax: 0, min: 0, max: 0 })} className="group flex items-center gap-[12px] rounded-[14px] px-[10px] py-[9px] transition hover:bg-brand-50/70">
+              <span className="relative block h-[46px] w-[50px] shrink-0">
+                <Image src={`/img/street/house-${m}${plots ? "-line" : ""}.webp`} alt="" fill sizes="60px" className="object-contain object-bottom" style={{ padding: `${m === 20 ? 0 : m === 10 ? 4 : 9}px ${m === 20 ? 0 : 4}px 0` }} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] text-muted">
+                  {l} {kind}
+                </span>
+                <span className="block text-[16px] font-semibold text-ink tabular-nums">{pkr(r.v * m)}</span>
+              </span>
+              <ArrowRight aria-hidden className="size-[16px] shrink-0 text-brand-600 opacity-45 transition group-hover:translate-x-[2px] group-hover:opacity-100" />
+            </Link>
+          </li>
         ))}
-      </dl>
-      <p className="mt-[6px] text-[12px] leading-relaxed text-muted">{RATES_NOTE}</p>
-    </Aside>
+      </ul>
+      <p className="px-[20px] pt-[6px] pb-[16px] text-[12px] leading-relaxed text-muted">{RATES_NOTE}</p>
+    </section>
   );
 }

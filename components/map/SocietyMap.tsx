@@ -30,8 +30,8 @@ export function SocietyMap({ area }: { area: Area }) {
     <div className="grid grid-cols-1 gap-[14px] lg:h-[540px] lg:grid-cols-[minmax(0,1fr)_390px]">
       <div className="relative">
         <StreetMap label={`Map of ${area.name}`} view={view} marks={marks} on={on} onMark={setOn} outline={outlineOf(area)} polite pad={{ top: 74 }} className="h-[420px] w-full rounded-[18px] border border-line lg:h-full" />
-        <Link href={mapHref(purpose, place)} className="btn-primary absolute top-[14px] left-[14px] z-[4] flex h-[42px] items-center gap-[8px] rounded-full px-[17px] text-[14px] font-semibold shadow-float">
-          <PencilLine className="size-[16px]" /> Draw an area
+        <Link href={mapHref(purpose, place, true)} className="btn-primary absolute top-[14px] left-[14px] z-[4] flex h-[42px] items-center gap-[8px] rounded-full px-[17px] text-[14px] font-semibold shadow-float">
+          <PencilLine className="size-[16px]" /> Draw on map
         </Link>
       </div>
       <div className="flex min-h-0 flex-col">

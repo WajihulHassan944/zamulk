@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Mic, Search, Square, X } from "lucide-react";
+import { Mic, Search, Square, X } from "lucide-react";
+import { DrawOnMap } from "./home/DrawOnMap";
 import { FilterButtons, FiltersButton } from "./search/Filters";
 import { useTypewriter } from "./ui/Typewriter";
 import { CitySelect, PlaceRow } from "./search/Places";
-import { EMPTY, countBy, findPlaces, mapHref, parse, placeAt, placeKey, plain, searchHref, type Place, type Query } from "@/lib/search";
+import { EMPTY, carry, countBy, findPlaces, mapHref, parse, placeAt, placeKey, plain, readStreet, searchHref, slugify, type Place, type Query } from "@/lib/search";
+import { useLocations } from "@/lib/locations";
 import { townName } from "@/lib/towns";
 
 /**
@@ -41,12 +42,26 @@ export function SmartSearch() {
   const homes = tab === "Buy" || tab === "Rent";
   const purpose = tab === "Rent" ? "rent" : "buy";
   const area = placeAt(q.city, q.area);
+  const block = area?.area?.blocks.find((b) => slugify(b) === q.block);
   // Phones have no city list beside the box, so a chosen city shows as a label there.
   const cityOnly = !area && homes ? townName(q.city) : undefined;
   const placeholder = useTypewriter(EXAMPLES[tab], { paused: focus || !!text || !!area });
-  const list = useMemo(() => (homes && focus ? (findPlaces(text, q.city, 7).length ? findPlaces(text, q.city, 7) : findPlaces(text, "", 7)) : []), [text, homes, focus, q.city]);
+  const places = useLocations();
+  const list = useMemo(() => {
+    if (!homes || !focus) return [];
+    const { rest } = readStreet(text);
+    const here = findPlaces(rest, q.city, 7);
+    return here.length ? here : findPlaces(rest, "", 7);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- what it finds changes with the admin's places
+  }, [text, homes, focus, q.city, places]);
   const counts = useMemo(() => (homes && focus ? countBy(purpose, { ...q, city: "" }, "area") : null), [homes, focus, purpose, q]);
   const set = (next: Partial<Query>) => setQ((was) => ({ ...was, ...next }));
+  /** Buy to Rent or back. What does not exist there, like a plot to rent, comes off; the rest stays. */
+  const open = (t: Tab) => {
+    setTab(t);
+    setHi(-1);
+    if (t !== tab && (t === "Buy" || t === "Rent")) setQ((was) => carry(t === "Rent" ? "rent" : "buy", was));
+  };
 
   useEffect(() => {
     const off = (e: PointerEvent) => !bar.current?.contains(e.target as Node) && setFocus(false);
@@ -65,7 +80,7 @@ export function SmartSearch() {
   /** What the words add to the filters. A city named aloud also drops a society picked in another one. */
   const heard = (words: string) => {
     const { rent, ...said } = parse(words);
-    const place = said.city ? { area: "", block: "", ...said } : said;
+    const place = said.city ? { area: "", block: "", street: "", ...said } : said;
     // Words we could not read as a filter still count, as a keyword.
     const known = Object.keys(said).length > 0 || !words.trim();
     return { rent, next: { ...q, ...place, ...(known ? {} : { q: words.trim() }) } };
@@ -74,12 +89,13 @@ export function SmartSearch() {
     if (tab === "Wanted") return router.push("/wanted#post");
     if (tab === "Projects") return router.push("/projects");
     const { rent, next } = heard(words);
-    router.push(searchHref(rent ? "rent" : purpose, next));
+    // "House for rent" said on the Buy tab
+    router.push(rent && purpose === "buy" ? searchHref("rent", { ...carry("rent", next), min: next.min, max: next.max }) : searchHref(purpose, next));
   };
   const pick = (p: Place) => {
     const { rent, ...said } = parse(text);
-    set({ ...said, city: p.city, area: p.value, block: "" });
-    if (rent) setTab("Rent");
+    set({ ...said, city: p.city, area: p.value, block: p.block ?? "" });
+    if (rent) open("Rent");
     setText("");
     setHi(-1);
     setFocus(false);
@@ -114,14 +130,14 @@ export function SmartSearch() {
       setFocus(true);
       setHi((h) => Math.max(-1, Math.min(list.length - 1, h + (e.key === "ArrowDown" ? 1 : -1))));
     } else if (e.key === "Escape") setFocus(false);
-    else if (e.key === "Backspace" && !text) set(area ? { area: "", block: "" } : { city: "" });
+    else if (e.key === "Backspace" && !text) set(area ? { area: "", block: "", street: "" } : { city: "" });
   };
 
   return (
     <div className="relative">
       <div role="tablist" aria-label="What are you looking for?" className="mx-auto grid max-w-[360px] grid-cols-4 sm:flex sm:max-w-none sm:justify-center sm:gap-[14px]">
         {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => (setTab(t), setHi(-1), set({ min: 0, max: 0 }))} className={`relative h-[44px] text-[15px] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:rounded-full after:bg-brand-600 after:transition-transform after:duration-300 sm:px-[20px] lg:text-[16.5px] ${tab === t ? "font-semibold text-brand-600 after:scale-x-100" : "text-navy-900 after:scale-x-0 hover:text-brand-600"}`}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => open(t)} className={`relative h-[44px] text-[15px] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:rounded-full after:bg-brand-600 after:transition-transform after:duration-300 sm:px-[20px] lg:text-[16.5px] ${tab === t ? "font-semibold text-brand-600 after:scale-x-100" : "text-navy-900 after:scale-x-0 hover:text-brand-600"}`}>
             {t}
           </button>
         ))}
@@ -141,7 +157,7 @@ export function SmartSearch() {
             <span onFocus={() => setFocus(false)} className="flex h-full shrink-0 items-center max-sm:hidden">
               <CitySelect
                 value={q.city}
-                onChange={(city) => set({ city, area: "", block: "" })}
+                onChange={(city) => set({ city, area: "", block: "", street: "" })}
                 className="flex h-full items-center"
                 buttonClass="flex h-[44px] max-w-[170px] cursor-pointer items-center gap-[8px] rounded-[8px] text-left text-[15px] font-medium text-ink lg:text-[15.5px]"
                 menuClass="-ml-[15px] lg:-ml-[19px]"
@@ -153,10 +169,10 @@ export function SmartSearch() {
           {area && homes && (
             <span className="flex h-[34px] max-w-[58%] min-w-0 shrink-0 items-center gap-[4px] rounded-[8px] bg-brand-50 pr-[5px] pl-[10px] text-[14px] font-medium text-brand-700">
               <span className="truncate">
-                {area.name}
+                {block ? `${block}, ${area.name}` : area.name}
                 <span className="font-normal sm:hidden">, {area.cityName}</span>
               </span>
-              <button type="button" onClick={() => set({ area: "", block: "" })} aria-label={`Remove ${area.name}`} className="grid size-[24px] shrink-0 place-items-center rounded-full hover:bg-brand-100">
+              <button type="button" onClick={() => set({ area: "", block: "", street: "" })} aria-label={`Remove ${area.name}`} className="grid size-[24px] shrink-0 place-items-center rounded-full hover:bg-brand-100">
                 <X className="size-[14px]" />
               </button>
             </span>
@@ -223,11 +239,9 @@ export function SmartSearch() {
         </div>
       )}
 
-      <div className="mt-[14px] flex items-center justify-center gap-[10px] lg:mt-[16px]">
-        {homes && <FiltersButton purpose={purpose} q={q} set={set} onDone={() => go()} className="flex-1 sm:flex-none lg:hidden" />}
-        <Link href={mapHref(purpose, q)} className="flex h-[44px] items-center justify-center gap-[8px] rounded-[10px] text-[14px] font-medium text-brand-600 transition-colors hover:text-brand-700 max-lg:flex-1 max-lg:border max-lg:border-[#d9e1ec] max-lg:bg-white max-lg:px-[15px] sm:max-lg:flex-none lg:h-[32px] lg:text-[15px]">
-          <MapPin className="size-[18px]" strokeWidth={1.8} /> <span className="whitespace-nowrap"><span className="max-sm:hidden">Search on the map</span><span className="sm:hidden">Map search</span></span>
-        </Link>
+      <div className="mx-auto mt-[12px] max-w-[560px] space-y-[10px] lg:mt-[14px]">
+        {homes && <FiltersButton purpose={purpose} q={q} set={set} onDone={() => go()} className="w-full lg:hidden" />}
+        <DrawOnMap href={mapHref(purpose, homes ? q : {}, true)} />
       </div>
 
       {note && (

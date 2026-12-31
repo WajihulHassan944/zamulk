@@ -12,9 +12,11 @@ export type Found = { key: string; name: string; sub: string; at: Pt; /** degree
 /** Societies and towns we know, straight away. */
 function known(text: string): Found[] {
   return findPlaces(text, "", 5).flatMap((p): Found[] => {
+    // Blocks have no spot of their own here; the street search below knows many of them
+    if (p.kind === "block") return [];
     if (p.kind === "city") {
-      const t = townOf(p.value);
-      return t ? [{ key: p.value, name: t.name, sub: t.province, at: [t.lng, t.lat], reach: 0.02 }] : [];
+      const t = townOf(p.city);
+      return t ? [{ key: p.city, name: t.name, sub: t.province, at: [t.lng, t.lat], reach: 0.02 }] : [];
     }
     const areas = placeAt(p.city, p.value)?.areas ?? [];
     if (!areas.length) return [];

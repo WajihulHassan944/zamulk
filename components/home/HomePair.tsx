@@ -11,9 +11,9 @@ const PAIR = [
     points: ["Our team visits the property", "Dated photos and video", "A short written report"],
     href: "/overseas",
     cta: "Book an inspection",
-    img: "/img/px/overseas.webp",
-    alt: "A man waving on a video call from home",
-    pos: "object-[60%_50%]",
+    img: "/img/px/abroad.webp",
+    alt: "A man walking through an airport with his suitcase",
+    pos: "object-[50%_50%]",
   },
   {
     id: "broker-desk",

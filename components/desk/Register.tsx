@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { PhotoSet } from "../ui/Photos";
+import { photosFor } from "@/lib/photoSets";
 import {
   ArrowLeftRight,
   Bath,
@@ -469,8 +471,6 @@ function AssignMenu({ onPick }: { onPick: (id: string) => void }) {
 const STEPS = ["Added", "Published", "Viewing", "Booked"] as const;
 function Drawer({ r, onClose }: { r: RegItem; onClose: () => void }) {
   const { setStatus, confirm, toast, isStale } = useDesk();
-  const photos = [r.img, "/img/interior-1.jpg", "/img/gallery-bedroom.jpg", "/img/gallery-terrace.jpg", "/img/gallery-kitchen.jpg"];
-  const [idx, setIdx] = useState(0);
   const [sent, setSent] = useState<string[]>([]);
   const stage = r.status === "Booked" || r.status === "Sold" || r.status === "Rented" ? 3 : r.published ? 2 : 0;
   const matches = LEADS.filter((l) => l.property === r.id || (l.need.includes(r.area.split(" ")[0]) && l.stage !== "Closed")).slice(0, 3);
@@ -487,25 +487,7 @@ function Drawer({ r, onClose }: { r: RegItem; onClose: () => void }) {
           <X className="size-[17px]" />
         </button>
       </div>
-      <div className="relative mt-[10px] h-[190px] overflow-hidden rounded-[12px]">
-        <Image key={idx} src={photos[idx]} alt="" fill sizes="400px" className="tick-in object-cover" />
-        <button onClick={() => setIdx((idx + photos.length - 1) % photos.length)} aria-label="Previous photo" className="absolute top-1/2 left-[8px] grid size-[30px] -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow">
-          <ChevronLeft className="size-[16px]" />
-        </button>
-        <button onClick={() => setIdx((idx + 1) % photos.length)} aria-label="Next photo" className="absolute top-1/2 right-[8px] grid size-[30px] -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow">
-          <ChevronRight className="size-[16px]" />
-        </button>
-        <span className="absolute right-[8px] bottom-[8px] rounded-[6px] bg-black/55 px-[7px] py-[1px] text-[11.5px] text-white">
-          {idx + 1} / {photos.length}
-        </span>
-      </div>
-      <div className="mt-[8px] grid grid-cols-5 gap-[6px]">
-        {photos.map((p, i) => (
-          <button key={p} onClick={() => setIdx(i)} className={`relative h-[40px] overflow-hidden rounded-[7px] ring-2 transition ${i === idx ? "ring-brand-600" : "ring-transparent opacity-75 hover:opacity-100"}`}>
-            <Image src={p} alt="" fill sizes="80px" className="object-cover" />
-          </button>
-        ))}
-      </div>
+      <PhotoSet photos={photosFor(r.type, r.img)} title={`${r.name}, ${r.society} ${r.phase}`} ratio="aspect-[16/10]" className="mt-[10px]" />
 
       <div className="mt-[12px] flex items-start">
         <div>

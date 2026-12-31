@@ -18,7 +18,7 @@ export const SUPPLY = ["Gas", "Electricity", "Water supply", "Own water bore", "
 export const SAFETY = ["Gated community", "Security guards", "CCTV"] as const;
 export const NEARBY = ["Mosque nearby", "School nearby", "Park nearby", "Market nearby", "Hospital nearby", "Public transport"] as const;
 
-export type Details = { facing?: (typeof FACINGS)[number]; /** feet */ road?: number; /** years, 0 = new */ age?: number; /** which floor a flat, shop or office is on */ floor?: number; /** storeys of a house */ storeys?: number; has: string[] };
+export type Details = { facing?: (typeof FACINGS)[number]; /** feet */ road?: number; /** years, 0 = new */ age?: number; /** which floor a flat, shop or office is on */ floor?: number; /** storeys of a house */ storeys?: number; /** the street it is on, as people say it: "12" */ street?: number; /** the plot or house number, once there is one */ no?: number; has: string[] };
 
 const held = new Map<number, Details>();
 export function detailsOf(l: Listing): Details {
@@ -49,6 +49,12 @@ export function detailsOf(l: Listing): Details {
   else if (l.tags.includes("Possession")) out.has.push("Electricity", ...some(["Gas", "Water supply", "Sewerage"], 0.6));
   if (l.kind !== "land" && l.kind !== "file") out.has.push(...some(SAFETY, 0.45));
   out.has.push(...some(NEARBY, 0.45));
+  // Its own dice, so adding the address did not change anything above
+  const place = dice(l.num + 700_000);
+  if (l.kind !== "file" && l.kind !== "land" && l.balloted !== false) {
+    out.street = 1 + Math.floor(place() * 40);
+    out.no = 1 + Math.floor(place() * 480);
+  }
   held.set(l.num, out);
   return out;
 }
@@ -58,6 +64,8 @@ const nth = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "r
 export function detailRows(l: Listing): [string, string][] {
   const d = detailsOf(l);
   return [
+    d.street && ["Street", `Street ${d.street}`],
+    l.type === "Plot" && d.no && ["Plot number", String(d.no)],
     l.balloted !== undefined && ["Balloting", l.balloted ? "Done, plot number given" : "Not done yet"],
     l.balloted !== undefined && ["Possession", l.tags.includes("Possession") ? "Given, ready to build" : "Not given yet"],
     d.facing && ["Facing", d.facing],

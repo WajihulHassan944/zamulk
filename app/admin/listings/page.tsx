@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AdminListings } from "@/components/admin/AdminPages";
+import { AdminListings } from "@/components/admin/Listings";
 
 export const metadata: Metadata = { title: "Listings" };
 

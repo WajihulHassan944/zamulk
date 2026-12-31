@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Phone, X } from "lucide-react";
+import { ArrowRight, Phone, Volume2, VolumeX, X } from "lucide-react";
 import { WhatsAppIcon } from "./icons";
 import { CONTACT } from "@/lib/site";
+import { closeSound, hoverSound, openSound, pressSound, setSound, useSoundOn } from "@/lib/sound";
 import { TONE } from "./home/tones";
 import { IconAssessment, IconBroker, IconGavel, IconHome, IconKey, IconOverseas, IconProjects, IconTour } from "./home/ToolIcons";
 
@@ -16,7 +17,7 @@ const SERVICES: Service[] = [
   { id: "buy", label: "Buy or rent", title: "Buy or rent", desc: "Verified homes, plots and shops.", cta: "Browse homes", href: "/properties/buy", icon: IconHome, tone: TONE.sky },
   { id: "sell", label: "Sell", title: "Sell your property", desc: "List it free and hear from buyers.", cta: "Add property", href: "/add-property", icon: IconKey, tone: TONE.mint },
   { id: "projects", label: "New projects", title: "New projects", desc: "Approved launches with payment plans.", cta: "See projects", href: "/projects", icon: IconProjects, tone: TONE.lilac },
-  { id: "auction", label: "Auction", title: "Auction room", desc: "Bid online on checked properties.", cta: "See the lots", href: "/auction-room", icon: IconGavel, tone: TONE.sand },
+  { id: "auction", label: "Auction", title: "Auction room", desc: "Bid online. The highest offer wins.", cta: "See the lots", href: "/auction-room", icon: IconGavel, tone: TONE.sand },
   { id: "value", label: "Price check", title: "Price check", desc: "What a property is worth today.", cta: "Check a price", href: "/property-assessment", icon: IconAssessment, tone: TONE.mint },
   { id: "overseas", label: "Overseas", title: "Overseas inspections", desc: "We visit and send you a dated report.", cta: "Book a visit", href: "/overseas", icon: IconOverseas, tone: TONE.teal },
   { id: "agents", label: "Agents", title: "Find an agent", desc: "Verified agents who reply fast.", cta: "See agents", href: "/agents", icon: IconBroker, tone: TONE.rose },
@@ -39,6 +40,7 @@ export function UnderOneRoof() {
   const active = ((turn % N) + N) % N;
   const [hold, setHold] = useState(false);
   const [reduce, setReduce] = useState(false);
+  const sound = useSoundOn();
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -84,10 +86,10 @@ export function UnderOneRoof() {
             Pick a service, or call us and we’ll handle it for you.
           </p>
           <div className="mt-[22px] flex flex-wrap gap-[10px]">
-            <a href={tel} className="inline-flex h-[46px] items-center gap-[8px] rounded-[12px] bg-brand-600 px-[18px] text-[14px] font-semibold text-white transition hover:bg-brand-700">
+            <a href={tel} onPointerEnter={(e) => e.pointerType === "mouse" && hoverSound()} onClick={pressSound} className="inline-flex h-[46px] items-center gap-[8px] rounded-[12px] bg-brand-600 px-[18px] text-[14px] font-semibold text-white transition hover:bg-brand-700">
               <Phone className="size-[17px]" /> Call {CONTACT.phones[0]}
             </a>
-            <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="inline-flex h-[46px] items-center gap-[8px] rounded-[12px] bg-white px-[18px] text-[14px] font-semibold text-ink ring-1 ring-line transition hover:ring-[#25d366]">
+            <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" onPointerEnter={(e) => e.pointerType === "mouse" && hoverSound(2)} onClick={pressSound} className="inline-flex h-[46px] items-center gap-[8px] rounded-[12px] bg-white px-[18px] text-[14px] font-semibold text-ink ring-1 ring-line transition hover:ring-[#25d366]">
               <WhatsAppIcon className="size-[18px] text-[#25d366]" /> WhatsApp
             </a>
           </div>
@@ -139,8 +141,12 @@ export function UnderOneRoof() {
                   aria-selected={on}
                   aria-controls="orb-detail"
                   tabIndex={open ? 0 : -1}
-                  onClick={() => pick(i)}
-                  onPointerEnter={() => open && pick(i)}
+                  onClick={() => (pressSound(), pick(i))}
+                  onPointerEnter={(e) => {
+                    if (!open || e.pointerType !== "mouse") return;
+                    hoverSound(i);
+                    pick(i);
+                  }}
                   className="orb-tile group absolute flex flex-col items-center"
                   style={{ left: open ? `${q.x}%` : "50%", top: open ? `${q.y}%` : "50%", transitionDelay: open ? `${80 + (i % (N / 2)) * 55}ms` : "0ms" }}
                 >
@@ -157,10 +163,14 @@ export function UnderOneRoof() {
             })}
           </div>
 
+          <button type="button" aria-pressed={sound} onClick={() => (setSound(!sound), sound || pressSound())} title={sound ? "Turn sound off" : "Turn sound on"} aria-label="Sound" className="absolute right-0 bottom-0 z-[3] grid size-[38px] place-items-center rounded-full bg-white/90 text-ink/60 ring-1 ring-line transition hover:text-brand-600">
+            {sound ? <Volume2 className="size-[17px]" strokeWidth={1.9} /> : <VolumeX className="size-[17px]" strokeWidth={1.9} />}
+          </button>
+
           {/* centre: the mark, then the chosen service */}
           <div className="absolute top-1/2 left-1/2 grid aspect-square w-[50%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-center shadow-[0_24px_60px_-30px_rgb(24_117_229/0.45)] ring-1 ring-brand-600/10">
             {!open ? (
-              <button type="button" onClick={() => setOpen(true)} className="orb-invite group grid h-full w-full place-items-center rounded-full" aria-expanded={false} aria-controls="orb-detail">
+              <button type="button" onPointerEnter={(e) => e.pointerType === "mouse" && hoverSound(4)} onClick={() => (openSound(), setOpen(true))} className="orb-invite group grid h-full w-full place-items-center rounded-full" aria-expanded={false} aria-controls="orb-detail">
                 <span className="flex flex-col items-center">
                   <Image src="/brand/zamulk-logo.png" alt="Zamulk" width={120} height={110} className="h-auto w-[64px] sm:w-[92px]" />
                   <span className="mt-[10px] inline-flex items-center gap-[6px] rounded-full bg-brand-600 px-[14px] py-[7px] text-[12.5px] font-semibold text-white transition group-hover:bg-brand-700 sm:text-[13.5px]">
@@ -179,11 +189,11 @@ export function UnderOneRoof() {
                   </span>
                   <h3 className="mt-[8px] text-[14px] leading-tight font-semibold text-ink sm:mt-[12px] sm:text-[18px]">{s.title}</h3>
                   <p className="mt-[6px] hidden text-[13px] leading-snug text-muted sm:block">{s.desc}</p>
-                  <Link href={s.href} className="mt-[8px] inline-flex items-center gap-[5px] text-[12px] font-semibold text-brand-600 hover:underline sm:mt-[12px] sm:text-[13.5px]">
+                  <Link href={s.href} onClick={pressSound} className="mt-[8px] inline-flex items-center gap-[5px] text-[12px] font-semibold text-brand-600 hover:underline sm:mt-[12px] sm:text-[13.5px]">
                     {s.cta} <ArrowRight className="size-[14px]" strokeWidth={2.4} />
                   </Link>
                 </div>
-                <button type="button" onClick={() => setOpen(false)} aria-label="Close services" className="absolute top-[11%] right-[16%] grid size-[26px] place-items-center rounded-full text-muted transition hover:bg-page hover:text-ink">
+                <button type="button" onClick={() => (closeSound(), setOpen(false))} aria-label="Close services" className="absolute top-[11%] right-[16%] grid size-[26px] place-items-center rounded-full text-muted transition hover:bg-page hover:text-ink">
                   <X className="size-[15px]" />
                 </button>
               </div>

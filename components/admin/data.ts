@@ -23,9 +23,13 @@ export function useQueue() {
   const rest = useSyncExternalStore(sub, () => queue, () => queue);
   return [...listings.map((l) => ({ ...l, by: nameOf(accounts.find((u) => u.phone === l.owner)) })), ...rest];
 }
-export function decide(id: string, status: MyListing["status"]) {
-  account.setStatus(id, status);
-  queue = queue.map((l) => (l.id === id ? { ...l, status } : l));
+export function decide(id: string, status: MyListing["status"], why?: string) {
+  edit(id, { status, why });
+}
+/** Changes anything about a listing someone sent. */
+export function edit(id: string, patch: Partial<MyListing>) {
+  account.editListing(id, patch);
+  queue = queue.map((l) => (l.id === id ? { ...l, ...patch } : l));
   tell();
 }
 /** What the team decided about anything else (a user blocked, a post hidden), by "module:id". Kept in this browser. */

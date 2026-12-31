@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminAgents } from "@/components/admin/AdminPages";
+import { AdminAgents } from "@/components/admin/Modules";
 
 export const metadata: Metadata = { title: "Agents" };
 

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, Building2, CalendarDays, CreditCard, Flag, Gavel, HardHat, House, Inbox, LayoutGrid, MapPinned, Megaphone, MessageCircle, Newspaper, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, Building2, CalendarDays, CreditCard, FilePen, Flag, Gavel, HardHat, House, Inbox, LayoutGrid, MapPinned, Megaphone, MessageCircle, Newspaper, Settings, UserRound, Users } from "lucide-react";
 import { DashShell, TopSearch } from "../dash/DashShell";
 import { useAgents, useQueue } from "./data";
 import { useWaiting } from "./Modules";
@@ -20,13 +20,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <DashShell
       home="/admin"
       groups={[
-        { title: "Every day", links: [home, listings, requests, { href: "/admin/enquiries", label: "Enquiries", icon: MessageCircle }, { href: "/admin/visits", label: "Visits", icon: CalendarDays, count: more.visits }, { href: "/admin/reports", label: "Reported", icon: Flag, count: more.reports }] },
+        { title: "Every day", links: [home, listings, requests, { href: "/admin/changes", label: "Changes", icon: FilePen, count: more.changes }, { href: "/admin/enquiries", label: "Enquiries", icon: MessageCircle }, { href: "/admin/visits", label: "Visits", icon: CalendarDays, count: more.visits }, { href: "/admin/reports", label: "Reported", icon: Flag, count: more.reports }] },
         { title: "People", links: [{ href: "/admin/users", label: "Users", icon: UserRound }, people, { href: "/admin/developers", label: "Developers", icon: HardHat, count: more.developers }] },
         {
           title: "On the site",
           links: [
             { href: "/admin/projects", label: "Projects", icon: Building2, count: more.projects },
-            { href: "/admin/societies", label: "Societies", icon: MapPinned },
+            { href: "/admin/societies", label: "Locations", icon: MapPinned },
             { href: "/admin/wanted", label: "Wanted", icon: Megaphone },
             { href: "/admin/auctions", label: "Auctions", icon: Gavel, count: more.bids },
             { href: "/admin/blog", label: "Blog and news", icon: Newspaper },

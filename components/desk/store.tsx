@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useAccount } from "@/lib/account";
+import { useTalks } from "@/lib/messages";
 import { DEALS, LEADS, REGISTER, type Deal, type Lead, type RegItem, type RegStatus, type Stage } from "@/lib/desk";
 
 /** Stale listings outside the demo rows (the agency has 312 in total). Cleared by "Re-confirm all". */
@@ -34,7 +36,20 @@ const Ctx = createContext<Desk | null>(null);
 
 export function DeskProvider({ children }: { children: ReactNode }) {
   const [register, setRegister] = useState(REGISTER);
-  const [leads, setLeads] = useState(LEADS);
+  const [added, setLeads] = useState(LEADS);
+  const [moved, setMoved] = useState<Record<string, Stage>>({});
+  const talks = useTalks();
+  const agency = useAccount().user?.agency?.name ?? "Enclave Properties";
+  // People who wrote to this agency on the website are leads too
+  const leads = useMemo(
+    () => [
+      ...Object.values(talks)
+        .filter((x) => x.t.id.startsWith("ask-") && x.t.seller === agency)
+        .map((x): Lead => ({ id: x.t.id, name: x.t.buyer, phone: "", source: "Zamulk", need: x.t.about, budget: "Not said", stage: moved[x.t.id] ?? "New", agent: "ali", last: "Wrote to you" })),
+      ...added,
+    ],
+    [talks, agency, moved, added],
+  );
   const [deals, setDeals] = useState(DEALS);
   const [hidden, setHidden] = useState(HIDDEN_STALE);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -63,7 +78,7 @@ export function DeskProvider({ children }: { children: ReactNode }) {
       assign: (ids, agent) => setRegister((rs) => rs.map((r) => (ids.includes(r.id) ? { ...r, agent } : r))),
       publish: (ids) => setRegister((rs) => rs.map((r) => (ids.includes(r.id) && r.status !== "Sold" && r.status !== "Rented" ? { ...r, published: true } : r))),
       addProperty: (r) => setRegister((rs) => [r, ...rs]),
-      moveLead: (id, stage) => setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, stage, last: "Just now" } : l))),
+      moveLead: (id, stage) => id.startsWith("ask-") ? setMoved((m) => ({ ...m, [id]: stage })) : setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, stage, last: "Just now" } : l))),
       addLead: (l) => setLeads((ls) => [l, ...ls]),
       deals,
       markPaid: (id) => setDeals((ds) => ds.map((d) => (d.id === id ? { ...d, status: "Paid", step: 4, month: d.month ?? "2026-12" } : d))),

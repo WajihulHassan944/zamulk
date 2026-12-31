@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BadgeCheck, Clock3 } from "lucide-react";
 import { CodeStep, Labelled, PhoneField, Problem, field, phoneOf, type PhoneValue } from "../auth/kit";
 import { Card } from "../dash/kit";
+import { Abroad } from "../ui/Abroad";
 import { TownSelect } from "../ui/TownSelect";
 import { ALERTS, account, isEmail, showPhone, useAccount, type Alerts, type User } from "@/lib/account";
 
@@ -38,7 +39,7 @@ export function SettingsPage() {
 }
 
 function Details({ user }: { user: User }) {
-  const [f, setF] = useState({ name: user.name, email: user.email ?? "", city: user.city ?? "" });
+  const [f, setF] = useState({ name: user.name, email: user.email ?? "", city: user.city ?? "", overseas: user.overseas ?? "" });
   const [state, setState] = useState<"" | "bad" | "saved">("");
   const okName = f.name.trim().length > 1;
   const okEmail = !f.email.trim() || isEmail(f.email.trim());
@@ -50,7 +51,7 @@ function Details({ user }: { user: User }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!okName || !okEmail) return setState("bad");
-          account.update({ name: f.name.trim(), email: f.email.trim() || undefined, city: f.city || undefined });
+          account.update({ name: f.name.trim(), email: f.email.trim() || undefined, city: f.city || undefined, overseas: f.overseas });
           setState("saved");
         }}
         className="grid gap-[16px] sm:grid-cols-2"
@@ -65,6 +66,7 @@ function Details({ user }: { user: User }) {
           <div className="text-[13.5px] font-medium text-ink">City</div>
           <TownSelect className="mt-[6px]" buttonClass={`${field} flex items-center text-left`} first="Any city" value={f.city} onChange={(city) => edit({ city })} />
         </div>
+        <Abroad value={f.overseas} onChange={(overseas) => edit({ overseas })} buttonClass={`${field} flex items-center text-left`} />
         <div className="flex items-center gap-[14px] sm:col-span-2">
           <button className={`btn-primary ${small}`}>Save changes</button>
           <span role="status" className="text-[13.5px] text-verified-dark">

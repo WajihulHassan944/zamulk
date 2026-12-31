@@ -10,7 +10,10 @@ import { Dropdown } from "../ui/Dropdown";
 import { Choice, Field, Labelled } from "../ui/Field";
 import { Sheet } from "../ui/Sheet";
 import { TownSelect } from "../ui/TownSelect";
-import { account, useAccount } from "@/lib/account";
+import { ChangeNote } from "../ui/ChangeNote";
+import { PapersPicker } from "../ui/Papers";
+import { account, useAccount, type Paper } from "@/lib/account";
+import { lastOf, liveOf, propose, useChanges } from "@/lib/changes";
 import { SAMPLE_COMPANY, UNIT_STATES, developer, planFor, useDeveloper, type DevProject, type Unit, type UnitState } from "@/lib/developer";
 import { pkr } from "@/lib/projects";
 import { townName } from "@/lib/towns";
@@ -169,8 +172,8 @@ function EditProject({ p, onClose }: { p: DevProject; onClose: () => void }) {
   );
 }
 
-const KINDS = ["Plots", "Flats", "Houses", "Shops"] as const;
-const PHOTO: Record<(typeof KINDS)[number], string> = { Plots: "/img/px/plot-1.webp", Flats: "/img/px/flat-2.webp", Houses: "/img/px/house-5.webp", Shops: "/img/px/shop-1.webp" };
+const KINDS = ["Plots", "Flats", "Houses", "Shops", "Offices", "Commercial plots"] as const;
+const PHOTO: Record<(typeof KINDS)[number], string> = { Plots: "/img/px/plot-1.webp", Flats: "/img/px/flat-2.webp", Houses: "/img/px/house-5.webp", Shops: "/img/px/shop-1.webp", Offices: "/img/office-2.jpg", "Commercial plots": "/img/px/plot-4.webp" };
 function NewProject({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState({ name: "", city: "", place: "", kind: KINDS[0] as (typeof KINDS)[number], unit: "", price: "", many: "", down: "20", years: "3" });
   const [tried, setTried] = useState(false);
@@ -184,7 +187,7 @@ function NewProject({ onClose }: { onClose: () => void }) {
     const city = townName(f.city)!;
     const price = n(f.price);
     developer.addProject({ id, name: f.name.trim(), city, place: [f.place.trim(), city].filter(Boolean).join(", "), img: PHOTO[f.kind], built: 0, keys: "Not set", status: "In review", downPct: Math.min(100, n(f.down)), years: Math.max(1, n(f.years)), plans: [{ unit: f.unit.trim(), price }] });
-    developer.addUnits(Array.from({ length: Math.min(200, n(f.many)) }, (_, i): Unit => ({ id: `${id}-${i}`, project: id, no: `${f.kind === "Plots" ? "Plot" : "No."} ${i + 1}`, type: f.unit.trim(), price, state: "Available", paid: 0 })));
+    developer.addUnits(Array.from({ length: Math.min(200, n(f.many)) }, (_, i): Unit => ({ id: `${id}-${i}`, project: id, no: `${{ Plots: "Plot", "Commercial plots": "Plot", Shops: "Shop", Offices: "Office", Flats: "Flat", Houses: "House" }[f.kind]} ${i + 1}`, type: f.unit.trim(), price, state: "Available", paid: 0 })));
     onClose();
   };
   const plan = planFor({ downPct: n(f.down), years: n(f.years) || 1 }, n(f.price));
@@ -225,21 +228,96 @@ function NewProject({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Shops, offices and the like, going by what the unit is called. */
+const isShop = (type: string) => /shop|office|commercial|showroom|food|warehouse|plaza/i.test(type);
+const UNIT_KINDS = {
+  Residential: [["Plot", "Plot", "5 Marla"], ["Flat", "Flat", "2 bed"], ["House", "House", "10 Marla"]],
+  Commercial: [["Shop", "Shop", "250 sq ft"], ["Office", "Office", "600 sq ft"], ["Commercial plot", "Plot", "4 Marla"], ["Showroom", "Showroom", "2,000 sq ft"], ["Food court unit", "Unit", "180 sq ft"]],
+} as const;
+const stamp = () => Date.now().toString(36);
+/** Adds homes or commercial units to a project. A new kind joins the project's payment plan too. */
+function NewUnits({ first, onClose }: { first: string; onClose: () => void }) {
+  const { projects } = useDeveloper();
+  const [use, setUse] = useState<keyof typeof UNIT_KINDS>("Commercial");
+  const [kind, setKind] = useState("Shop");
+  const [f, setF] = useState({ project: first || (projects[0]?.id ?? ""), size: "", floor: "", price: "", many: "", from: "1" });
+  const [tried, setTried] = useState(false);
+  const set = (p: Partial<typeof f>) => setF({ ...f, ...p });
+  const n = (v: string) => Number(v.replace(/[^\d]/g, ""));
+  const one = (UNIT_KINDS[use] as readonly (readonly [string, string, string])[]).find(([k]) => k === kind)!;
+  const p = projects.find((x) => x.id === f.project);
+  const bad = { size: !f.size.trim(), price: !n(f.price), many: !n(f.many) };
+  const save = () => {
+    setTried(true);
+    if (!p || Object.values(bad).some(Boolean)) return;
+    // Floors sell at different prices, so each is a kind of its own in the payment plan
+    const type = `${f.size.trim()} ${kind.toLowerCase()}${f.floor.trim() ? `, ${f.floor.trim().toLowerCase()}` : ""}`;
+    const price = n(f.price);
+    const id = `${p.id}-${stamp()}`;
+    developer.addUnits(Array.from({ length: Math.min(300, n(f.many)) }, (_, i): Unit => ({ id: `${id}-${i}`, project: p.id, no: `${one[1]} ${(n(f.from) || 1) + i}`, type, price, state: "Available", paid: 0 })));
+    if (!p.plans.some((x) => x.unit === type)) developer.editProject(p.id, { plans: [...p.plans, { unit: type, price }] });
+    onClose();
+  };
+  const plan = p && planFor(p, n(f.price));
+  return (
+    <Sheet
+      title="Add units"
+      onClose={onClose}
+      footer={
+        <button type="button" onClick={save} className="btn-primary h-[46px] w-full rounded-[11px] text-[15px] font-semibold">
+          {n(f.many) ? `Add ${n(f.many)} ${n(f.many) === 1 ? "unit" : "units"}` : "Add units"}
+        </button>
+      }
+    >
+      <div className="grid gap-[16px] sm:grid-cols-2">
+        <Labelled label="Project" className="sm:col-span-2">
+          <Dropdown label="Project" value={f.project} onChange={(project) => set({ project })} options={projects.map((x) => ({ value: x.id, label: x.name }))} />
+        </Labelled>
+        <Labelled label="What are they for?" className="sm:col-span-2">
+          <Choice options={["Residential", "Commercial"] as const} value={use} onChange={(u) => (setUse(u), setKind(UNIT_KINDS[u][0][0]))} />
+        </Labelled>
+        <Labelled label="Kind" className="sm:col-span-2">
+          <Choice options={UNIT_KINDS[use].map(([k]) => k as string)} value={kind} onChange={setKind} />
+        </Labelled>
+        <Field label="Size" placeholder={one[2]} value={f.size} onChange={(e) => set({ size: e.target.value })} error={tried && bad.size ? `For example: ${one[2]}.` : undefined} />
+        <Field label="Floor (optional)" placeholder="Ground floor" value={f.floor} onChange={(e) => set({ floor: e.target.value })} />
+        <Field label="How many" inputMode="numeric" value={f.many} onChange={(e) => set({ many: e.target.value.replace(/\D/g, "") })} error={tried && bad.many ? "Enter how many." : undefined} />
+        <Field label="Numbers start from" inputMode="numeric" value={f.from} onChange={(e) => set({ from: e.target.value.replace(/\D/g, "") })} />
+        <Field className="sm:col-span-2" label="Price of one (PKR)" inputMode="numeric" value={n(f.price) ? n(f.price).toLocaleString("en-US") : ""} onChange={(e) => set({ price: e.target.value })} error={tried && bad.price ? "Enter the price." : undefined} />
+      </div>
+      {n(f.price) > 0 && plan && (
+        <p className="mt-[16px] rounded-[12px] bg-[#EAF4FF] px-[15px] py-[12px] text-[14px] text-ink">
+          On this project’s plan buyers pay <b className="font-semibold">{pkr(plan.down)}</b> on booking, then <b className="font-semibold">{pkr(plan.monthly)}</b> a month.
+        </p>
+      )}
+    </Sheet>
+  );
+}
+
 export function DevUnits() {
   const { projects, units } = useDeveloper();
   const [project, setProject] = useState("");
   const [state, setState] = useState<UnitState | "All">("All");
   const [most, setMost] = useState(30);
-  const here = units.filter((u) => !project || u.project === project);
+  const [use, setUse] = useState<"All" | "Residential" | "Commercial">("All");
+  const adding = useSearchParams().get("new") === "1";
+  const here = units.filter((u) => (!project || u.project === project) && (use === "All" || isShop(u.type) === (use === "Commercial")));
   const list = here.filter((u) => state === "All" || u.state === state);
   return (
     <>
       <PageTitle title="Units" sub={`${count(here, "Available")} available, ${count(here, "Booked")} booked, ${count(here, "Sold")} sold`}>
         <div className="flex flex-wrap gap-[10px]">
           <Dropdown label="Project" className="w-[240px] max-sm:w-full" value={project} onChange={setProject} options={[{ value: "", label: "All projects" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />
-          <Pills label="Status" value={state} options={["All", ...UNIT_STATES] as const} onChange={setState} />
+          <Link href="/developer/units?new=1" className="btn-primary flex h-[42px] items-center gap-[7px] rounded-full px-[18px] text-[14px] font-semibold max-sm:w-full max-sm:justify-center">
+            <Plus className="size-[17px]" /> Add units
+          </Link>
         </div>
       </PageTitle>
+      <div className="mb-[14px] flex flex-wrap gap-[10px]">
+        <Pills label="Use" value={use} options={["All", "Residential", "Commercial"] as const} onChange={setUse} />
+        <Pills label="Status" value={state} options={["All", ...UNIT_STATES] as const} onChange={setState} />
+      </div>
+      {adding && <NewUnits first={project} onClose={() => window.history.replaceState(null, "", "/developer/units")} />}
       <Card>
         {list.length ? (
           <ul>
@@ -350,29 +428,51 @@ export function DevInstalments() {
 }
 
 export function DevSettings() {
+  // Who is signed in is only known in the browser, so the form starts again once it is
+  return <Company key={useAccount().user?.phone ?? "sample"} />;
+}
+
+function Company() {
   const { user } = useAccount();
   const mine = user?.role === "developer" ? user.company : undefined;
-  const [f, setF] = useState({ name: mine?.name ?? SAMPLE_COMPANY.name, office: mine?.office ?? "Main Boulevard, Lahore" });
+  const all = useChanges();
+  // What buyers see now
+  const first = mine ? { name: mine.name, office: mine.office } : liveOf(all, "company", "sample-company", { name: SAMPLE_COMPANY.name as string, office: "Main Boulevard, Lahore" });
+  const last = lastOf(all, "company", mine ? user!.phone : "sample-company");
+  const [f, setF] = useState(last?.status === "Waiting" ? { ...first, ...last.next } : first);
+  const [papers, setPapers] = useState<Paper[]>(mine?.papers ?? []);
+  const [addedPapers, setAddedPapers] = useState(false);
   const [saved, setSaved] = useState(false);
   return (
     <>
-      <PageTitle title="Company settings" />
+      <PageTitle title="Company settings" sub="Changes to an approved company are checked again before buyers see them." />
       <Card className="max-w-[640px]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (mine && f.name.trim() && f.office.trim()) account.update({ company: { ...mine, name: f.name.trim(), office: f.office.trim() } });
+            const next = { name: f.name.trim(), office: f.office.trim() };
+            if (!next.name || !next.office) return;
+            if (mine) account.update({ company: { ...mine, papers, ...(mine.verified ? {} : next) } });
+            // Already approved, or the sample company: the team checks the new details first
+            if (!mine || mine.verified) propose({ kind: "company", key: mine ? user!.phone : "sample-company", name: first.name, was: first, next, papers });
             setSaved(true);
           }}
           className="space-y-[16px]"
         >
           <Field label="Company name" value={f.name} onChange={(e) => (setF({ ...f, name: e.target.value }), setSaved(false))} />
           <Field label="Office address" value={f.office} onChange={(e) => (setF({ ...f, office: e.target.value }), setSaved(false))} />
+          <div>
+            <p className="mb-[7px] text-[13.5px] font-medium text-ink">
+              Company papers <span className="font-normal text-muted">(only our team sees these)</span>
+            </p>
+            <PapersPicker value={papers} onChange={(p) => (setPapers(p), setAddedPapers(true), setSaved(false))} />
+          </div>
+          <ChangeNote last={last} />
           <div className="flex items-center gap-[14px]">
-            <button className="btn-primary h-[44px] rounded-[11px] px-[24px] text-[14.5px] font-semibold">Save</button>
+            <button disabled={!f.name.trim() || !f.office.trim() || saved || (!addedPapers && f.name.trim() === first.name && f.office.trim() === first.office)} className="btn-primary h-[44px] rounded-[11px] px-[24px] text-[14.5px] font-semibold disabled:opacity-50">{mine && !mine.verified ? "Save" : "Send for approval"}</button>
             {saved && (
               <span role="status" className="text-[13.5px] text-verified-dark">
-                {mine ? "Saved" : "This is the sample company, so nothing was changed."}
+                {mine && !mine.verified ? "Saved" : "Sent to our team"}
               </span>
             )}
           </div>
