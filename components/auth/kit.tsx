@@ -13,6 +13,7 @@ export const bigBtn = "btn-primary h-[52px] w-full rounded-[12px] text-[15px] fo
 const SAYS = {
   member: { title: "Find your place in Pakistan.", points: ["Save homes and book visits", "List your property in four short steps", "Every listing checked with its owner"] },
   agent: { title: "Run your agency from one place.", points: ["Leads, deals and commission together", "Listings with a verified green tick", "Your whole team on one desk"] },
+  developer: { title: "Sell your projects from one place.", points: ["Projects, units and instalments together", "Buyers see which approvals you hold", "Every enquiry in one list"] },
 };
 
 /** The full-screen page around every sign-in and sign-up step: the form, beside a brand panel on wide screens. */
@@ -218,11 +219,11 @@ export function CodeStep({ phone, onBack, onDone, title = "Enter your code" }: {
 }
 
 /** Tappable choices: one, or as many as fit. */
-export function Chips({ label, options, value, onChange }: { label: string; options: readonly string[]; value: string[]; onChange: (v: string) => void }) {
+export function Chips({ label, options, value, onChange, small }: { label: string; options: readonly string[]; value: string[]; onChange: (v: string) => void; small?: boolean }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-[8px]">
       {options.map((o) => (
-        <button key={o} type="button" aria-pressed={value.includes(o)} onClick={() => onChange(o)} className={`h-[40px] rounded-full border px-[16px] text-[14px] transition ${value.includes(o) ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-[#d6e0ec] text-ink hover:border-brand-400"}`}>
+        <button key={o} type="button" aria-pressed={value.includes(o)} onClick={() => onChange(o)} className={`rounded-full border transition ${small ? "h-[36px] px-[14px] text-[13.5px]" : "h-[40px] px-[16px] text-[14px]"} ${value.includes(o) ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-[#d6e0ec] text-ink hover:border-brand-400"}`}>
           {o}
         </button>
       ))}

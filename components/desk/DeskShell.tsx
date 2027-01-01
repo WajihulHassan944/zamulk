@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, Calculator, CheckCircle2, Coins, CornerDownLeft, Gavel, Handshake, House, ImageIcon, Layers, Plus, Search, Settings, Store, Target, UserPlus, Users, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DashShell, type DashLink } from "../dash/DashShell";
+import { Finish } from "../dash/Finish";
 import { DeskProvider, useDesk } from "./store";
 import { showPhone, useAccount } from "@/lib/account";
+import { pageFirst, pageOf, useChanges } from "@/lib/changes";
 import { fmtShort } from "@/lib/desk";
+import { AGENCY, answersOf } from "@/lib/profile";
 
 const MAIN: DashLink[] = [
   { href: "/desk", label: "Dashboard", icon: House },
@@ -48,6 +51,8 @@ function Frame({ children }: { children: ReactNode }) {
   const { user, ready } = useAccount();
   const { leads } = useDesk();
   const mine = user?.role === "agent";
+  const path = usePathname();
+  const changes = useChanges();
   const nav = MAIN.map((l) => (l.href === "/desk/leads" ? { ...l, count: leads.filter((x) => x.stage === "New").length } : l));
   return (
     <DashShell home="/desk" groups={[{ title: "Work", links: nav }, { title: "Agency", links: MORE }]} bar={nav.slice(0, 4)} search={<SearchField />} notices={NOTICES} user={{ name: mine ? user.name : "Ali Raza", sub: mine ? (user.agency?.name ?? showPhone(user.phone)) : "Owner, Enclave Properties", photo: mine ? user.agency?.photo : "/img/broker-4.jpg" }} tools={<Tools />}>
@@ -76,6 +81,7 @@ function Frame({ children }: { children: ReactNode }) {
           )}
         </div>
       )}
+      {path === "/desk" && mine && user.agency && <Finish pages={AGENCY} v={{ ...answersOf(AGENCY, user.agency), ...pageOf(changes, user.phone, pageFirst(user.agency)) }} papers={!!user.agency.papers?.length} href="/desk/settings" why="A full profile is checked sooner." />}
       {children}
     </DashShell>
   );

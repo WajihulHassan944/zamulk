@@ -6,13 +6,13 @@ import { ExternalLink, ImagePlus, X } from "lucide-react";
 import { AgencyWords, Pic } from "../agents/AgencyShow";
 import { Card, PageTitle } from "../dash/kit";
 import { ChangeNote } from "../ui/ChangeNote";
+import { InBrowser } from "../ui/InBrowser";
 import { PapersPicker } from "../ui/Papers";
 import { useAccount, account, type Paper } from "@/lib/account";
-import { changed, lastOf, pageOf, propose, useChanges, waitingOf, type Values } from "@/lib/changes";
+import { changed, lastOf, pageFirst, pageOf, propose, useChanges, waitingOf, type Values } from "@/lib/changes";
 import { shrink } from "@/lib/photo";
+import { LANGS, SERVICES } from "@/lib/profile";
 
-const SERVICES = ["Buying and selling", "Renting", "Plots and files", "Commercial", "Overseas buyers", "Legal papers", "Property care", "Price advice"];
-const LANGS = ["Urdu", "English", "Punjabi", "Pashto", "Sindhi", "Balochi", "Arabic"];
 const input = "w-full rounded-[11px] border border-[#d6e0ec] bg-white px-[13px] text-[16px] text-ink outline-none placeholder:text-muted focus:border-brand-400 focus:ring-4 focus:ring-brand-400/15 sm:text-[14.5px]";
 const flip = (all: string[], one: string) => (all.includes(one) ? all.filter((x) => x !== one) : [...all, one]);
 const Part = ({ label, note, children }: { label: string; note?: string; children: ReactNode }) => (
@@ -41,7 +41,8 @@ const SAMPLE_PAPERS: Paper[] = [{ kind: "Registration or licence", name: "Regist
 /** Where an agency makes its own page. Nothing reaches the site until the Zamulk team has checked it. */
 export function AgencyPage() {
   const me = useAccount().user;
-  return <Editor key={me?.phone ?? "sample"} />;
+  // The form starts from what was approved, which only the browser knows
+  return <InBrowser>{() => <Editor key={me?.phone ?? "sample"} />}</InBrowser>;
 }
 
 function Editor() {
@@ -50,7 +51,7 @@ function Editor() {
   const key = own?.phone ?? SAMPLE_PAGE.key;
   const name = own?.agency?.name ?? SAMPLE_PAGE.name;
   const all = useChanges();
-  const live = pageOf(all, key);
+  const live = pageOf(all, key, own?.agency && pageFirst(own.agency));
   const waiting = waitingOf(all, "page", key);
   const last = lastOf(all, "page", key);
   const [v, setV] = useState<Values>(() => ({ ...live, ...waiting?.next }));

@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Building2, Calculator, CalendarClock, Gavel, Grid3x3, LayoutGrid, MessageCircle, Plus, Settings, Tag, Wallet } from "lucide-react";
 import { DashShell } from "../dash/DashShell";
+import { Finish } from "../dash/Finish";
 import { showPhone, useAccount } from "@/lib/account";
 import { SAMPLE_COMPANY, useDeveloper } from "@/lib/developer";
+import { COMPANY, answersOf } from "@/lib/profile";
 
 export function DeveloperShell({ children }: { children: ReactNode }) {
   const { user, ready } = useAccount();
+  const path = usePathname();
   const { leads } = useDeveloper();
   const mine = user?.role === "developer" ? user : null;
   const main = [
@@ -46,6 +50,7 @@ export function DeveloperShell({ children }: { children: ReactNode }) {
           )}
         </div>
       )}
+      {path === "/developer" && mine?.company && <Finish pages={COMPANY} v={answersOf(COMPANY, mine.company)} papers={!!mine.company.papers?.length} href="/developer/settings" why="A full profile is checked sooner." />}
       {children}
     </DashShell>
   );

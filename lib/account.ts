@@ -6,6 +6,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { photosFor } from "./photoSets";
+import { SAMPLE_PERSON, type Told } from "./profile";
 import { NEW_PROPERTY, type PropertyDetails } from "./propertyShape";
 import { SAMPLE_HOMES, shortlist } from "./shortlist";
 
@@ -13,9 +14,10 @@ export type Role = "member" | "agent" | "developer";
 /** A paper the team checks an agency or company against. */
 export type Paper = { kind: string; name: string; /** a small copy, when it is a photo */ img?: string };
 export const PAPERS = ["Registration or licence", "NTN certificate", "Proof of office address"] as const;
+export const BUILDER_PAPERS = [...PAPERS, "Approval letter (NOC)", "Land papers"] as const;
 /** A developer's company, checked by the team before its projects go live. */
-export type Company = { name: string; city: string; office: string; photo?: string; papers?: Paper[]; verified: boolean };
-export type Agency = { name: string; city: string; office: string; areas: string[]; team: string; photo?: string; tagline?: string; phone?: string; papers?: Paper[]; verified: boolean };
+export type Company = { name: string; city: string; office: string; photo?: string; papers?: Paper[]; verified: boolean } & Told;
+export type Agency = { name: string; city: string; office: string; areas: string[]; photo?: string; tagline?: string; papers?: Paper[]; verified: boolean } & Told;
 export type Alerts = { homes: boolean; replies: boolean; prices: boolean };
 export type User = {
   name: string;
@@ -30,7 +32,7 @@ export type User = {
   alerts?: Alerts;
   agency?: Agency;
   company?: Company;
-};
+} & Omit<Told, "phone">;
 export type MyListing = {
   id: string; title: string; place: string; price: number; purpose: "Sell" | "Rent"; img: string;
   status: "In review" | "Live" | "Rejected" | "Sold"; views: number; enquiries: number; added: string; owner?: string;
@@ -55,7 +57,7 @@ export const EXAMPLES: MyListing[] = [
   { id: "ZM-2038", title: "2 bed flat", place: "E-11, Islamabad", price: 115_000, purpose: "Rent", img: "/img/px/flat-4.webp", status: "Live", views: 312, enquiries: 9, added: "9 Dec", photos: photosFor("flat", "/img/px/flat-4.webp"), details: { ...NEW_PROPERTY, kind: "flat", city: "islamabad", cityName: "Islamabad", areaName: "E-11", block: "E-11/2", street: "7", size: 1150, unit: "sq ft", beds: 2, baths: 2, floor: "high", facing: "North", age: "5", tags: ["Lift", "Parking"], has: ["TV lounge", "Electricity", "Backup power", "Security guards", "Market nearby"] } },
 ];
 /** Who you look around as from the sign-in page. */
-const SAMPLE: User = { name: "Sana Malik", phone: "+923000000000", role: "member", city: "rawalpindi", wants: ["Buy a home", "Sell or rent out"] };
+const SAMPLE: User = { name: "Sana Malik", phone: "+923000000000", role: "member", city: "rawalpindi", wants: ["Buy a home", "Sell or rent out"], ...SAMPLE_PERSON };
 export const ALERTS: Alerts = { homes: true, replies: true, prices: false };
 const EMPTY: State = { accounts: [], me: null, listings: [], visits: [] };
 

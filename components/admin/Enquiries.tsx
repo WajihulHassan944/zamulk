@@ -19,7 +19,7 @@ type Show = (typeof SHOW)[number];
 const IS: Record<Show, string> = { All: "", "To look at": "", Agents: "Agency", Developers: "Developer", Owners: "Owner", "Not answered": "", Sorted: "" };
 /** An example of what the team steps in for. */
 const FLAGGED: { t: Thread; hours: number; said: [Message["from"], string][] } = {
-  t: { id: "ask-sample-check", buyer: "Rabia Anwar", seller: "A private seller", as: "Owner", about: "5 Marla plot, Citi Housing Faisalabad", img: "/img/px/plot-3.webp" },
+  t: { id: "flag-sample-check", buyer: "Rabia Anwar", seller: "A private seller", as: "Owner", about: "5 Marla plot, Citi Housing Faisalabad", img: "/img/px/plot-3.webp" },
   hours: 3,
   said: [["buyer", "Is the plot still available? I would like to see the papers."], ["seller", "Yes, but many people want it. Send a token of 50,000 on Easypaisa today and I will hold it for you."], ["buyer", "Can I see the papers first?"]],
 };

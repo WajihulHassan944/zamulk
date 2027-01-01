@@ -8,9 +8,9 @@ import { PAPERS, type Paper } from "@/lib/account";
 import { shrink } from "@/lib/photo";
 
 /** The papers an agency or company is checked against. A photo keeps a small copy; a PDF keeps its name. */
-export function PapersPicker({ value, onChange }: { value: Paper[]; onChange: (p: Paper[]) => void }) {
+export function PapersPicker({ value, onChange, kinds = PAPERS }: { value: Paper[]; onChange: (p: Paper[]) => void; /** which papers to ask for */ kinds?: readonly string[] }) {
   const file = useRef<HTMLInputElement>(null);
-  const [kind, setKind] = useState<string>(PAPERS[0]);
+  const [kind, setKind] = useState<string>(kinds[0]);
   const [bad, setBad] = useState(false);
   const add = async (f?: File) => {
     if (!f) return;
@@ -23,7 +23,7 @@ export function PapersPicker({ value, onChange }: { value: Paper[]; onChange: (p
   return (
     <div>
       <ul className="divide-y divide-line rounded-[12px] border border-[#d6e0ec]">
-        {PAPERS.map((k) => {
+        {kinds.map((k) => {
           const got = value.find((p) => p.kind === k);
           return (
             <li key={k} className="flex items-center gap-[11px] px-[13px] py-[10px]">

@@ -16,21 +16,29 @@ import { ARTICLES, KIND_META, articlePath } from "@/lib/content";
 import { developer, useDeveloper } from "@/lib/developer";
 import { formatPKR, listings } from "@/lib/listings";
 import { LOTS, bidPrice } from "@/lib/market";
+import { AGENCY, COMPANY, PERSON, SAMPLE_AGENCY, SAMPLE_BUILDER, SAMPLE_PERSON, answersOf, missing, told, type Page, type Values } from "@/lib/profile";
 import { pkr, projects } from "@/lib/projects";
 import { REQUEST_KINDS, setRequest, useRequests, type SiteRequest } from "@/lib/requests";
 import { photosFor } from "@/lib/photoSets";
-import { useChanges } from "@/lib/changes";
+import { pageFirst, pageOf, useChanges } from "@/lib/changes";
 import { detailRows } from "@/lib/details";
+import { townName } from "@/lib/towns";
 import { requests as wanted } from "@/lib/wanted";
 
 const day = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const ROLE = { member: "Customer", agent: "Agent", developer: "Developer" } as const;
+/** What the example people answered at sign-up. */
+const SAMPLES = {
+  Customer: (i: number) => told(PERSON, { ...SAMPLE_PERSON, wants: [["Buy a home"], ["Rent a home"], ["Sell or rent out"], ["Invest"]][i % 4], kinds: [["House"], ["Flat"], ["Plot"]][i % 3], rent: "50,000 to 1 Lakh", budget: ["50 Lakh to 1 Crore", "1 to 2 Crore"][i % 2], job: ["Job", "Government", "Own business"][i % 3], trade: ["Bank officer", "Teacher", "Clothing shop"][i % 3], when: ["Now", "In 3 months", "This year"][i % 3] }),
+  Agent: () => told(AGENCY, { ...SAMPLE_AGENCY, website: undefined, email: "office@example.com", since: "2014", services: ["Buying and selling", "Renting"], langs: ["Urdu", "English"] }),
+  Developer: () => told(COMPANY, SAMPLE_BUILDER),
+};
 const PEOPLE: Line[] = (
   [
     ["Hamza Sheikh", "Rawalpindi", "Customer", "24 Dec"], ["Nadia Iqbal", "Lahore", "Customer", "23 Dec"], ["Usman Tariq", "Islamabad", "Agent", "21 Dec"], ["Ayesha Noor", "Karachi", "Customer", "20 Dec"],
     ["Omar Farooq", "Lahore", "Developer", "18 Dec"], ["Sadia Rauf", "Faisalabad", "Customer", "16 Dec"], ["Imran Qureshi", "Multan", "Customer", "12 Dec"], ["Bilal Aslam", "Peshawar", "Agent", "9 Dec"],
   ] as const
-).map(([title, city, group, at], i) => ({ id: `p${i}`, title, sub: `${group}, ${city}. Joined ${at}`, person: true, status: "Active", group, facts: [["Account", group], ["City", city], ["Joined", `${at} 2026`], ["Lives in", "Pakistan"], ["Listings", String((i * 3) % 4)], ["Visits booked", String((i * 5) % 3)], ["Enquiries sent", String((i * 7) % 6)]] }));
+).map(([title, city, group, at], i) => ({ id: `p${i}`, title, sub: `${group}, ${city}. Joined ${at}`, person: true, status: "Active", group, facts: [["Account", group], ["City", city], ["Joined", `${at} 2026`], ["Lives in", "Pakistan"], ...SAMPLES[group](i), ["Listings", String((i * 3) % 4)], ["Visits booked", String((i * 5) % 3)], ["Enquiries sent", String((i * 7) % 6)]] }));
 
 /* ---- What still needs someone, for the sidebar and the dashboard ---- */
 const BIDS = [
@@ -114,20 +122,27 @@ export function AdminReported() {
 
 const COMPANY_FACTS = (u: User): [string, string][] =>
   u.agency
-    ? [["Agency", u.agency.name], ["Agency city", u.agency.city], ["Office", u.agency.office], ["Areas", u.agency.areas.join(", ") || "None yet"], ["Team", u.agency.team], ["Agency checked", u.agency.verified ? "Yes" : "Not yet"]]
+    ? [["Agency", u.agency.name], ["Agency city", u.agency.city], ["Office", u.agency.office], ["Agency checked", u.agency.verified ? "Yes" : "Not yet"]]
     : u.company
       ? [["Company", u.company.name], ["Company city", u.company.city], ["Office", u.company.office], ["Company checked", u.company.verified ? "Yes" : "Not yet"]]
       : [];
+/** The answers to one kind of account's questions, then what they left out. */
+const answers = (pages: Page[], v: Values): [string, string][] => {
+  const left = missing(pages, v).map((a) => a.short ?? a.label);
+  return [...told(pages, v), ...(left.length ? [["Not answered yet", left.join(", ")] as [string, string]] : [])];
+};
 /** Everything a person told us, and what they have done here. */
 function usePerson() {
   const { listings: sent, visits } = useAccount().everyone;
+  const changes = useChanges();
   return (u: User): [string, string][] => {
     const theirs = sent.filter((l) => l.owner === u.phone);
     const seen = visits.filter((v) => v.owner === u.phone);
     return [
-      ["Name", u.name], ["Mobile", showPhone(u.phone)], ["Email", u.email || "Not given"], ["Account", ROLE[u.role]], ["City", u.city || "Not given"],
-      ["Lives in", u.overseas === undefined ? "Not asked" : u.overseas || "Pakistan"], ["Looking to", u.wants?.join(", ") || "Not said"],
+      ["Name", u.name], ["Mobile", showPhone(u.phone)], ["Email", u.email || "Not given"], ["Account", ROLE[u.role]], ...(u.role === "member" ? [] : [["City", townName(u.city ?? "") ?? "Not given"] as [string, string]]),
+      ["Lives in", u.overseas === undefined ? "Not asked" : u.overseas || "Pakistan"],
       ...COMPANY_FACTS(u),
+      ...(u.agency ? answers(AGENCY, { ...answersOf(AGENCY, u.agency), ...pageOf(changes, u.phone, pageFirst(u.agency)) }) : u.company ? answers(COMPANY, answersOf(COMPANY, u.company)) : answers(PERSON, answersOf(PERSON, u))),
       ["Listings", theirs.length ? theirs.map((l) => `${l.title} (${l.status.toLowerCase()})`).join(", ") : "None"], ["Visits booked", seen.length ? seen.map((v) => `${v.day}, ${v.time}`).join("; ") : "None"],
     ];
   };
@@ -148,7 +163,7 @@ export function AdminAgents() {
     const b = brokers.find((x) => x.id === a.id);
     return {
       id: a.id, title: a.name, sub: a.agency, more: b?.deals ? `${b.deals} deals this year` : u ? "Signed up here" : undefined, img: a.photo || undefined, person: true, status: a.verified ? "Verified" : "Waiting", phone: u?.phone,
-      facts: u ? person(u) : b && [["Agency", b.agency], ["Covers", b.areas.map(areaLabel).join(", ")], ["Deals this year", String(b.deals)], ["Rating", b.rating ? `${b.rating} from ${b.reviews} people` : "None yet"], ["Replies in", `${b.replyMins} min`], ["Speaks", b.langs.join(", ")], ["Works with", b.needs.join(", ")], ["Usual budget", `${b.budget[0]} to ${b.budget[1]} crore`]],
+      facts: u ? person(u) : b && [["Agency", b.agency], ["Covers", b.areas.map(areaLabel).join(", ")], ["Deals this year", String(b.deals)], ["Rating", b.rating ? `${b.rating} from ${b.reviews} people` : "None yet"], ["Replies in", `${b.replyMins} min`], ["Speaks", b.langs.join(", ")], ["Works with", b.needs.join(", ")], ["Usual budget", `${b.budget[0]} to ${b.budget[1]} crore`], ...told(AGENCY, { job: "Agent", kinds: SAMPLE_AGENCY.kinds, team: SAMPLE_AGENCY.team, business: b.verified ? "Partnership" : "Sole owner", registered: b.verified ? ["FBR (DNFBP)"] : ["Not yet"] })],
       papers: u ? (u.agency?.papers ?? []) : b?.verified ? [{ kind: "Registration or licence", name: "Registration.pdf" }, { kind: "Proof of office address", name: "Office.pdf" }] : [],
       href: b && `/agents/${b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     };

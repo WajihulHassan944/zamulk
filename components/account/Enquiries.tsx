@@ -12,6 +12,7 @@ import { EXAMPLES, VISIT_TIMES, account, useAccount, type Visit } from "@/lib/ac
 import { PEOPLE, dayName, enquiry, personTalk, priceAround, useMarks, type Mark } from "@/lib/enquiries";
 import { kindOf } from "@/lib/kinds";
 import { formatPKR, listings, type Listing } from "@/lib/listings";
+import { useAskedIds } from "@/lib/asked";
 import { askId, useTalks, type Message } from "@/lib/messages";
 import { pkr } from "@/lib/rates";
 import { BUY } from "@/lib/routes";
@@ -86,7 +87,7 @@ function useAsked(me: string): Row[] {
   const { leads } = useShortlist();
   const talks = useTalks();
   const marks = useMarks();
-  const ids = [...new Set([...leads.map((l) => l.id), ...Object.keys(talks).filter((k) => k.startsWith("ask-")).map((k) => k.slice(4))])];
+  const ids = useAskedIds();
   return ids.flatMap((id): Row[] => {
     const l = listings.find((x) => x.id === id);
     const kept = talks[askId(id)]?.t;

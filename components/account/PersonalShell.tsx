@@ -7,6 +7,7 @@ import { CalendarDays, Calculator, Gavel, Heart, LayoutGrid, MessageCircle, Plus
 import { DashShell, TopSearch } from "../dash/DashShell";
 import { SignedIn } from "./SignedIn";
 import { showPhone, useAccount } from "@/lib/account";
+import { useAskedIds } from "@/lib/asked";
 import { parse, searchHref } from "@/lib/search";
 import { useShortlist } from "@/lib/shortlist";
 
@@ -21,7 +22,8 @@ export function PersonalShell({ children }: { children: ReactNode }) {
 
 function Frame({ children }: { children: ReactNode }) {
   const { user, visits } = useAccount();
-  const { saved, leads } = useShortlist();
+  const { saved } = useShortlist();
+  const asked = useAskedIds().length;
   const router = useRouter();
   if (!user) return null;
   const home = { href: "/account", label: "Overview", icon: LayoutGrid };
@@ -32,7 +34,7 @@ function Frame({ children }: { children: ReactNode }) {
     <DashShell
       home="/account"
       groups={[
-        { title: "Buying", links: [home, saves, visit, { href: "/account/enquiries", label: "Enquiries", icon: MessageCircle, count: new Set(leads.map((l) => l.id)).size }, { href: "/account/auction", label: "Auction room", icon: Gavel }] },
+        { title: "Buying", links: [home, saves, visit, { href: "/account/enquiries", label: "Enquiries", icon: MessageCircle, count: asked }, { href: "/account/auction", label: "Auction room", icon: Gavel }] },
         { title: "Selling", links: [mine, { href: "/account/add", label: "Add property", icon: Plus }] },
         { title: "Useful", links: [{ href: "/account/calculators", label: "Calculators", icon: Calculator }, { href: "/account/settings", label: "Settings", icon: Settings }] },
       ]}

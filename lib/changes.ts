@@ -7,11 +7,12 @@
  */
 import { useSyncExternalStore } from "react";
 import { account, type Paper } from "./account";
+import { NAMES, type Told, type Values } from "./profile";
 
-export type Values = Record<string, string | string[] | undefined>;
+export type { Values } from "./profile";
 export type Change = { id: string; kind: "page" | "agency" | "company"; /** the account's phone, or the address of a page */ key: string; name: string; was: Values; next: Values; papers?: Paper[]; at: number; status: "Waiting" | "Approved" | "Refused"; why?: string };
 export const WHAT = { page: "Agency page", agency: "Agency details", company: "Company details" } as const;
-export const LABELS: Record<string, string> = { name: "Name", office: "Office address", phone: "Office phone", tagline: "Short line", areas: "Areas", team: "Team", photo: "Logo", cover: "Cover photo", logo: "Logo", about: "About", services: "What they do", hours: "Open", since: "Working since", langs: "Languages", gallery: "Office photos" };
+export const LABELS: Record<string, string> = { ...NAMES, name: "Name", office: "Office address", phone: "Office phone", tagline: "Short line", areas: "Areas", team: "Team", photo: "Logo", cover: "Cover photo", logo: "Logo", about: "About", services: "What they do", hours: "Open", since: "Working since", langs: "Languages", gallery: "Office photos" };
 export const isPhoto = (field: string) => ["photo", "cover", "logo", "gallery"].includes(field);
 
 const KEY = "zamulk-changes-v1";
@@ -77,10 +78,12 @@ export function settle(id: string, ok: boolean, why?: string) {
 export const waitingOf = (all: Change[], kind: Change["kind"], key: string) => all.find((c) => c.kind === kind && c.key === key && c.status === "Waiting");
 export const lastOf = (all: Change[], kind: Change["kind"], key: string) => all.find((c) => c.kind === kind && c.key === key);
 
+/** What an agency that signed up here starts its page with: its own answers. */
+export const pageFirst = (a: Told): Values => ({ services: a.services, since: a.since, langs: a.langs, hours: a.hours });
 /** What an agency's page says before it changes anything. */
 const PAGES: Record<string, Values> = {
   "enclave-properties": { about: "We help families buy and sell in Bahria Town and DHA. Every home we list has been visited by someone from our team.", services: ["Buying and selling", "Renting", "Plots and files", "Overseas buyers"], hours: "Monday to Saturday, 10 AM to 8 PM", since: "2011", langs: ["Urdu", "English"] },
 };
 /** What is on the site: the first version with everything approved since. */
 export const liveOf = <T extends Values>(all: Change[], kind: Change["kind"], key: string, first: T): T => all.filter((c) => c.kind === kind && c.key === key && c.status === "Approved").reduceRight<T>((v, c) => ({ ...v, ...c.next }), first);
-export const pageOf = (all: Change[], key: string): Values => liveOf(all, "page", key, PAGES[key] ?? {});
+export const pageOf = (all: Change[], key: string, /** what they said at sign-up */ first?: Values): Values => liveOf(all, "page", key, first ?? PAGES[key] ?? {});

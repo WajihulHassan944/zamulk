@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Building2, CalendarClock, Grid3x3, MessageCircle, Plus } from "lucide-react";
 import { Card, Greeting, Initials, Kpi, MoreLink, Nothing, PERIODS, PageTitle, Pills, SampleNote, Split, Stats, Status, TrendChart, series, total, type Period } from "../dash/kit";
 import { Dropdown } from "../ui/Dropdown";
@@ -11,8 +11,11 @@ import { Choice, Field, Labelled } from "../ui/Field";
 import { Sheet } from "../ui/Sheet";
 import { TownSelect } from "../ui/TownSelect";
 import { ChangeNote } from "../ui/ChangeNote";
+import { InBrowser } from "../ui/InBrowser";
 import { PapersPicker } from "../ui/Papers";
-import { account, useAccount, type Paper } from "@/lib/account";
+import { Questions, showFirst, without } from "../ui/Questions";
+import { BUILDER_PAPERS, account, useAccount, type Paper } from "@/lib/account";
+import { COMPANY, SAMPLE_BUILDER, answersOf, problems, tidy, type Values } from "@/lib/profile";
 import { lastOf, liveOf, propose, useChanges } from "@/lib/changes";
 import { SAMPLE_COMPANY, UNIT_STATES, developer, planFor, useDeveloper, type DevProject, type Unit, type UnitState } from "@/lib/developer";
 import { pkr } from "@/lib/projects";
@@ -429,47 +432,68 @@ export function DevInstalments() {
 
 export function DevSettings() {
   // Who is signed in is only known in the browser, so the form starts again once it is
-  return <Company key={useAccount().user?.phone ?? "sample"} />;
+  const me = useAccount().user?.phone ?? "sample";
+  // The form starts from what was approved, which only the browser knows
+  return <InBrowser>{() => <Company key={me} />}</InBrowser>;
 }
 
+const ASKS = COMPANY.flatMap((p) => p.asks);
 function Company() {
   const { user } = useAccount();
   const mine = user?.role === "developer" ? user.company : undefined;
   const all = useChanges();
   // What buyers see now
-  const first = mine ? { name: mine.name, office: mine.office } : liveOf(all, "company", "sample-company", { name: SAMPLE_COMPANY.name as string, office: "Main Boulevard, Lahore" });
+  const first: Values & { name: string; office: string } = mine ? { ...answersOf(COMPANY, mine), name: mine.name, office: mine.office } : liveOf(all, "company", "sample-company", { ...(SAMPLE_BUILDER as Values), name: SAMPLE_COMPANY.name, office: "Main Boulevard, Lahore" });
   const last = lastOf(all, "company", mine ? user!.phone : "sample-company");
   const [f, setF] = useState(last?.status === "Waiting" ? { ...first, ...last.next } : first);
   const [papers, setPapers] = useState<Paper[]>(mine?.papers ?? []);
-  const [addedPapers, setAddedPapers] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [bad, setBad] = useState<Record<string, string>>({});
+  const form = useRef<HTMLFormElement>(null);
+  const edit = (next: Values) => (setF({ ...f, ...next }), setBad(without(bad, next)), setDirty(true), setSaved(false));
   return (
     <>
       <PageTitle title="Company settings" sub="Changes to an approved company are checked again before buyers see them." />
-      <Card className="max-w-[640px]">
+      <Card className="max-w-[760px]">
         <form
+          ref={form}
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            const next = { name: f.name.trim(), office: f.office.trim() };
+            const next = { ...(tidy(COMPANY, f) as Values), name: f.name.trim(), office: f.office.trim() };
+            const wrong = problems(ASKS, f, first);
+            setBad(wrong);
+            if (Object.keys(wrong).length) return void showFirst(form.current);
             if (!next.name || !next.office) return;
             if (mine) account.update({ company: { ...mine, papers, ...(mine.verified ? {} : next) } });
             // Already approved, or the sample company: the team checks the new details first
             if (!mine || mine.verified) propose({ kind: "company", key: mine ? user!.phone : "sample-company", name: first.name, was: first, next, papers });
             setSaved(true);
+            setDirty(false);
           }}
           className="space-y-[16px]"
         >
-          <Field label="Company name" value={f.name} onChange={(e) => (setF({ ...f, name: e.target.value }), setSaved(false))} />
-          <Field label="Office address" value={f.office} onChange={(e) => (setF({ ...f, office: e.target.value }), setSaved(false))} />
+          <Field label="Company name" value={f.name} onChange={(e) => edit({ name: e.target.value })} />
+          <Field label="Office address" value={f.office} onChange={(e) => edit({ office: e.target.value })} />
+          {COMPANY.map((p) => (
+            <div key={p.id} className="border-t border-line pt-[20px]">
+              <h2 className="text-[16px] font-semibold text-ink">{p.id === "firm" ? "Role and contact" : p.title}</h2>
+              {p.id === "papers" && <p className="text-[13.5px] text-muted">Only our team sees these.</p>}
+              <div className="mt-[14px]">
+                <Questions small asks={p.asks} v={f} bad={bad} onChange={edit} />
+              </div>
+            </div>
+          ))}
           <div>
             <p className="mb-[7px] text-[13.5px] font-medium text-ink">
               Company papers <span className="font-normal text-muted">(only our team sees these)</span>
             </p>
-            <PapersPicker value={papers} onChange={(p) => (setPapers(p), setAddedPapers(true), setSaved(false))} />
+            <PapersPicker kinds={BUILDER_PAPERS} value={papers} onChange={(p) => (setPapers(p), setDirty(true), setSaved(false))} />
           </div>
           <ChangeNote last={last} />
           <div className="flex items-center gap-[14px]">
-            <button disabled={!f.name.trim() || !f.office.trim() || saved || (!addedPapers && f.name.trim() === first.name && f.office.trim() === first.office)} className="btn-primary h-[44px] rounded-[11px] px-[24px] text-[14.5px] font-semibold disabled:opacity-50">{mine && !mine.verified ? "Save" : "Send for approval"}</button>
+            <button disabled={!f.name.trim() || !f.office.trim() || !dirty} className="btn-primary h-[44px] rounded-[11px] px-[24px] text-[14.5px] font-semibold disabled:opacity-50">{mine && !mine.verified ? "Save" : "Send for approval"}</button>
             {saved && (
               <span role="status" className="text-[13.5px] text-verified-dark">
                 {mine && !mine.verified ? "Saved" : "Sent to our team"}

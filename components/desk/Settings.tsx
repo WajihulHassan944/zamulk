@@ -4,11 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, Bell, Building2, Check, CreditCard, Download, MapPin, MessageCircle, Phone, Star } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { WhatsAppIcon } from "../icons";
 import { account, showPhone, useAccount } from "@/lib/account";
 import { lastOf, liveOf, propose, useChanges } from "@/lib/changes";
+import { AGENCY, SAMPLE_AGENCY, answersOf, problems, tidy, type Values } from "@/lib/profile";
+import { areasIn } from "@/lib/search";
 import { ChangeNote } from "../ui/ChangeNote";
+import { Questions, showFirst, without } from "../ui/Questions";
 import { useDesk } from "./store";
 
 const TABS = [
@@ -49,6 +52,13 @@ export function Settings() {
   );
 }
 
+/** Asked at sign-up and kept here. Services, hours, languages and the year are on the agency page. */
+const asksOf = (id: string) => AGENCY.find((p) => p.id === id)!.asks.filter((a) => !a.page && a.key !== "phone" && a.key !== "areas");
+const MORE = [{ title: "Role and contact", asks: asksOf("firm") }, { title: "Your work", asks: asksOf("work") }, { title: "Registration", note: "Only our team sees this.", asks: asksOf("papers") }];
+const ASKS = MORE.flatMap((m) => m.asks);
+const KEYS = ASKS.map((a) => a.key as string);
+const onlyMore = (v: Values) => Object.fromEntries(KEYS.map((k) => [k, v[k]]));
+
 const input = "mt-[4px] h-[42px] w-full rounded-[10px] border border-[#d5deea] px-[12px] text-[14px] font-normal text-ink outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
 
 function Profile() {
@@ -62,6 +72,11 @@ function Profile() {
     ? { name: a?.name ?? "", tagline: a?.tagline ?? (a?.areas.length ? `Homes in ${a.areas.slice(0, 2).join(" and ")}`.slice(0, 60) : ""), office: a?.office ?? "", phone: a?.phone ?? showPhone(own.phone), areas: a?.areas ?? [] }
     : liveOf(all, "agency", "sample-enclave", { name: "Enclave Properties", tagline: "Bahria Town & DHA specialists since 2011", office: "Office 14, Business District, Bahria Town Phase 8", phone: "+92 51 •••• 4410", areas: ["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2"] });
   const last = lastOf(all, "agency", own?.phone ?? "sample-enclave");
+  const firstMore = onlyMore(own ? answersOf(AGENCY, a) : liveOf(all, "agency", "sample-enclave", SAMPLE_AGENCY as Values));
+  const [more, setMore] = useState<Values>(last?.status === "Waiting" ? { ...firstMore, ...onlyMore({ ...firstMore, ...last.next }) } : firstMore);
+  const [bad, setBad] = useState<Record<string, string>>({});
+  const box = useRef<HTMLElement>(null);
+  const areas = own ? [...new Set([...areasIn(own.city ?? "").map((x) => x.label).slice(0, 12), ...(a?.areas ?? [])])] : ["Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2", "Park View City", "Gulberg Greens"];
   const [f, setF] = useState(last?.status === "Waiting" ? { ...first, ...last.next } : first);
   const [dirty, setDirty] = useState(false);
   const set = (k: keyof typeof f, v: string) => {
@@ -71,7 +86,7 @@ function Profile() {
   const live = register.filter((r) => r.published).length;
   return (
     <div className="grid grid-cols-1 items-start gap-[14px] xl:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="desk-card p-[20px]">
+      <section ref={box} className="desk-card p-[20px]">
         <h2 className="text-[17px] font-bold text-ink">Agency profile</h2>
         <p className="text-[13px] text-muted">Shown on your listings and in the agency directory.</p>
         <ChangeNote last={last} className="mt-[12px]" />
@@ -96,7 +111,7 @@ function Profile() {
           <div className="sm:col-span-2">
             Areas you cover
             <div className="mt-[6px] flex flex-wrap gap-[6px]">
-              {[...new Set([...(own?.agency?.areas ?? []), "Bahria Town Ph 8", "Bahria Town Ph 7", "DHA Phase 2", "Park View City", "Gulberg Greens"])].map((a) => {
+              {areas.map((a) => {
                 const on = f.areas.includes(a);
                 return (
                   <button
@@ -115,17 +130,30 @@ function Profile() {
             </div>
           </div>
         </div>
+        {MORE.map((m) => (
+          <div key={m.title} className="mt-[24px] border-t border-line pt-[20px]">
+            <h3 className="text-[15.5px] font-semibold text-ink">{m.title}</h3>
+            {m.note && <p className="text-[13px] text-muted">{m.note}</p>}
+            <div className="mt-[14px]">
+              <Questions small asks={m.asks} v={more} bad={bad} onChange={(next) => (setMore({ ...more, ...next }), setBad(without(bad, next)), setDirty(true))} />
+            </div>
+          </div>
+        ))}
         <button
           disabled={!dirty}
           onClick={() => {
+            const wrong = { ...problems(ASKS, more, firstMore), ...(own && !f.name.trim() && { name: "Enter a name." }) };
+            setBad(wrong);
+            if (Object.keys(wrong).length) return void showFirst(box.current);
             setDirty(false);
+            const told = onlyMore(tidy(AGENCY, more) as Values);
             const next = { name: f.name.trim(), office: f.office.trim(), areas: f.areas, tagline: f.tagline.trim(), phone: f.phone.trim() };
             // Not approved yet: the team is still looking at it, so it can simply change
             if (own && !own.agency?.verified) {
-              account.update({ agency: { city: "", team: "Just me", verified: false, ...own.agency, ...next } });
+              account.update({ agency: { city: "", verified: false, ...own.agency, ...told, ...next } });
               return toast("Saved. We check these details before your green tick.");
             }
-            propose({ kind: "agency", key: own?.phone ?? "sample-enclave", name: first.name, was: first, next, papers: own?.agency?.papers });
+            propose({ kind: "agency", key: own?.phone ?? "sample-enclave", name: first.name, was: { ...first, ...firstMore }, next: { ...next, ...told }, papers: own?.agency?.papers });
             toast("Sent for approval. Buyers see the old details until then.", "info");
           }}
           className="btn-primary mt-[18px] h-[42px] rounded-[11px] px-[20px] text-[14px] font-semibold disabled:opacity-45"
@@ -133,7 +161,7 @@ function Profile() {
           {own && !own.agency?.verified ? "Save changes" : "Send for approval"}
         </button>
         <p className="mt-[10px] text-[13px] text-muted">
-          Photos, services and hours are on your{" "}
+          Photos, services, languages, hours and papers are on your{" "}
           <Link href="/desk/agency" className="font-medium text-brand-600 hover:underline">
             agency page
           </Link>

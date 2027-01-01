@@ -5,9 +5,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CalendarDays, Calculator, Gavel, Heart, MessageCircle, Tag, Wallet } from "lucide-react";
 import { Card, Greeting, Kpi, MoreLink, Nothing, PageTitle, Status } from "../dash/kit";
+import { Finish } from "../dash/Finish";
 import { HomeCard } from "../home/HomeListings";
 import { EXAMPLES, account, useAccount } from "@/lib/account";
+import { useAskedIds } from "@/lib/asked";
 import { formatPKR, listings, type Listing } from "@/lib/listings";
+import { PERSON, answersOf } from "@/lib/profile";
 import { BUY } from "@/lib/routes";
 import { useShortlist } from "@/lib/shortlist";
 
@@ -15,14 +18,12 @@ const byId = (ids: string[]) => ids.map((id) => listings.find((l) => l.id === id
 /** Visits and enquiries, each with the home it is about. */
 function useMine() {
   const { visits } = useAccount();
-  const { saved, leads, recent } = useShortlist();
+  const { saved, recent } = useShortlist();
   const home = (id: string) => listings.find((l) => l.id === id);
   return {
     homes: byId(saved),
     seen: byId(recent),
     visits: visits.flatMap((v) => (home(v.id) ? [{ ...v, home: home(v.id)! }] : [])),
-    /** Homes, however many times they were asked about */
-    asked: new Set(leads.filter((l) => home(l.id)).map((l) => l.id)).size,
   };
 }
 
@@ -49,12 +50,14 @@ const BEFORE = [
 ];
 export function Overview() {
   const { user, listings: listed } = useAccount();
-  const { homes, seen, visits, asked } = useMine();
+  const { homes, seen, visits } = useMine();
+  const asked = useAskedIds().length;
   const mine = [...listed, ...EXAMPLES];
   if (!user) return null;
   return (
     <div className="space-y-[16px] lg:space-y-[20px]">
       <Greeting name={user.name} />
+      <Finish pages={PERSON} v={answersOf(PERSON, user)} href="/account/settings#about" why="It helps us find the right homes and buyers for you." />
       <div className="grid grid-cols-2 gap-[10px] lg:grid-cols-4 lg:gap-[20px]">
         <Kpi icon={Heart} label="Saved homes" value={String(homes.length)} href="/account/saved" />
         <Kpi icon={CalendarDays} label="Visits" value={String(visits.length)} href="/account/visits" />

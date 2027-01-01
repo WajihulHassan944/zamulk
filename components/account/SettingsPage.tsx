@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BadgeCheck, Clock3 } from "lucide-react";
 import { CodeStep, Labelled, PhoneField, Problem, field, phoneOf, type PhoneValue } from "../auth/kit";
 import { Card } from "../dash/kit";
 import { Abroad } from "../ui/Abroad";
+import { Questions, showFirst, without } from "../ui/Questions";
 import { TownSelect } from "../ui/TownSelect";
 import { ALERTS, account, isEmail, showPhone, useAccount, type Alerts, type User } from "@/lib/account";
+import { PERSON, answersOf, problems, tidy, type Values } from "@/lib/profile";
 
 const small = "h-[42px] rounded-full px-[20px] text-[14px] font-semibold";
 const plain = `${small} text-ink ring-1 ring-line transition hover:ring-brand-400`;
@@ -26,6 +28,7 @@ export function SettingsPage() {
       <div className="mt-[18px] grid grid-cols-1 items-start gap-[16px] lg:gap-[20px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-[16px] lg:space-y-[20px]">
           <Details user={user} />
+          <About user={user} />
           <Alert user={user} />
         </div>
         <div className="space-y-[16px] lg:space-y-[20px]">
@@ -71,6 +74,40 @@ function Details({ user }: { user: User }) {
           <button className={`btn-primary ${small}`}>Save changes</button>
           <span role="status" className="text-[13.5px] text-verified-dark">
             {state === "saved" && "Saved"}
+          </span>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+const ABOUT = PERSON.flatMap((p) => p.asks).filter((a) => a.key !== "city");
+/** What they are looking for and how to reach them, as asked at sign-up. */
+function About({ user }: { user: User }) {
+  const [v, setV] = useState<Values>(() => answersOf(PERSON, user));
+  const [bad, setBad] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  return (
+    <Card id="about" title="About you and what you need">
+      <form
+        ref={form}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          const wrong = problems(ABOUT, v);
+          setBad(wrong);
+          if (Object.keys(wrong).length) return void showFirst(form.current);
+          // The city is changed in the card above
+          account.update({ ...(tidy(PERSON, v) as Partial<User>), city: user.city });
+          setSaved(true);
+        }}
+      >
+        <Questions small asks={ABOUT} v={v} bad={bad} onChange={(next) => (setV({ ...v, ...next }), setBad(without(bad, next)), setSaved(false))} />
+        <div className="mt-[20px] flex items-center gap-[14px]">
+          <button className={`btn-primary ${small}`}>Save changes</button>
+          <span role="status" className="text-[13.5px] text-verified-dark">
+            {saved && "Saved"}
           </span>
         </div>
       </form>
